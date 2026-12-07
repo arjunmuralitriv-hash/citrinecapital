@@ -2,6 +2,12 @@ import Link from "next/link";
 import { Logo } from "./logo";
 import { NAV } from "./nav";
 
+/** The year, cached so a static page can prerender it (Cache Components rejects a bare new Date() at prerender). */
+async function Year() {
+  "use cache";
+  return new Date().getFullYear();
+}
+
 const LEGAL = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
@@ -33,7 +39,7 @@ export function SiteFooter() {
           ))}
         </ul>
       </div>
-      <div className="wrap border-t border-line-subtle py-6 font-ui text-[13px] text-fg-muted">© {new Date().getFullYear()} Citrine</div>
+      <div className="wrap border-t border-line-subtle py-6 font-ui text-[13px] text-fg-muted">© <Year /> Citrine</div>
     </footer>
   );
 }
