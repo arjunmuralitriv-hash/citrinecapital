@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Citrine Capital: website proposal</title>
+<meta name="claude:search" content="A website proposal for a hotel and resort real estate site where visitors choose to buy or lease, with a back office for listings, enquiries, owners and confidential documents. It reads like a printed proposal in white and graphite with serif headings, photographs, screen mock-ups of the site, a diagram of how the system works, the price, payment stages, timeline and terms.">
+<meta name="description" content="Proposal for Citrine Capital, Citrine's hotel and resort real estate website: what it does, how it works, how it looks, what it costs and when it is delivered.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Outfit:wght@400;500;600&display=swap">
+<style>
+/* VOICE a careful client reads every line: calm, exact, nothing oversold
+   IDEA the proposal is set in the site's own design system, so reading it is a preview of the site
+   PICTURE the ecosystem as four journeys, then real-looking screens in laptop and phone frames
+   COLOUR AND TYPE Citrine neutral: white, grey, ink, graphite glass; Newsreader, Source Serif 4, Outfit
+   LAYOUT bands of white and grey; title and ask on top, journeys full width, key figures beneath */
+:root{color-scheme:light;--page:#fff;--band:#f5f5f7;--stone:#e8e8ed;--ink:#1d1d1f;--ink-2:#424245;--muted:#6e6e73;--line:#d2d2d7;--line-soft:#e5e5ea;--g-top:#3a3a3c;--g-bot:#1d1d1f;--card-a:#2c2c2e;--card-b:#111113;
+--display:"Newsreader",Georgia,serif;--read:"Source Serif 4",Georgia,serif;--ui:"Outfit",-apple-system,"Segoe UI",system-ui,sans-serif;--r-sm:10px;--r-md:16px;--r-lg:24px;--r-xl:32px}
+*{box-sizing:border-box;min-width:0}
+html,body{overflow-x:clip}html{scroll-padding-top:72px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.6 var(--read);-webkit-font-smoothing:antialiased}
+.band{padding:clamp(40px,6vw,96px) max(5vw,16px)}
+.band--grey{background:var(--band)}
+.wrap{max-width:1180px;margin:0 auto}.narrow{max-width:780px}
+h1,h2,h3{font-family:var(--display);font-weight:300;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:clamp(42px,6.4vw,80px);line-height:1.02}
+h2{font-size:clamp(32px,4.2vw,52px);line-height:1.05;margin-bottom:16px}
+h3{font-size:clamp(23px,2.4vw,29px);line-height:1.15;font-weight:400;margin-bottom:8px}
+p{margin:0 0 16px}
+.lede{font-size:19px;line-height:1.55;color:var(--ink-2);max-width:62ch}
+.muted{color:var(--muted)}.small{font:400 14px/1.5 var(--ui);color:var(--muted)}
+.ui{font-family:var(--ui)}
+b,strong{font-weight:600}
+a{color:var(--ink);text-underline-offset:3px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:40px;font:400 14px/1.4 var(--ui);color:var(--muted)}
+.topline img{height:44px;width:auto}
+.ask{margin-top:28px;padding:22px 24px;border-radius:var(--r-md);background:var(--band);max-width:860px;font-size:17px}
+.ask p{margin:0}
+/* journeys: the ecosystem */
+.legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin:28px 0 14px;font:400 14px/1.3 var(--ui);color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:22px;height:14px;border-radius:5px;display:inline-block}
+.j{display:grid;grid-template-columns:minmax(9.5em,11em) minmax(0,1fr);gap:12px 20px;align-items:center;padding:16px 0;border-top:1px solid var(--line-soft)}
+.j:last-child{border-bottom:1px solid var(--line-soft)}
+.j__who{font:500 15px/1.3 var(--ui)}.j__who small{display:block;font-weight:400;color:var(--muted);font-size:13px;margin-top:2px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px 0}.lk{display:inline-flex;align-items:center}
+.st{font:500 14px/1.25 var(--ui);padding:10px 14px;border-radius:12px;white-space:nowrap}
+.st--site,.legend .site{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),inset 0 1px 0 #fff}
+.st--office,.legend .office{background:linear-gradient(#3a3a3c,#1d1d1f);color:#fff;border:1px solid #1d1d1f}
+.st--mail,.legend .mail{background:var(--stone);border:1px dashed #86868b}
+.ar{width:26px;height:2px;background:#86868b;position:relative;flex:none}
+.ar::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid #86868b;border-right:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:22px;margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}
+.fig__n{font:300 clamp(34px,3.6vw,46px)/1 var(--display);white-space:nowrap}
+.fig__l{font:400 14px/1.4 var(--ui);color:var(--muted);margin-top:8px}
+.toc{display:flex;gap:8px 22px;flex-wrap:wrap;margin-top:34px;padding-top:20px;border-top:1px solid var(--line-soft);font:400 14px/1.4 var(--ui)}
+.toc a{color:var(--muted);text-decoration:none}.toc a b{color:var(--ink);font-weight:500;margin-right:6px}
+/* lists, tables, cards */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px}
+.rules{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.rules li{padding:16px 0;border-bottom:1px solid var(--line)}
+.rules b{font-family:var(--ui);font-weight:600}
+table{width:100%;border-collapse:collapse;font:400 15px/1.45 var(--ui)}
+th{text-align:left;font-weight:500;color:var(--muted);padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+td{padding:14px 14px 14px 0;border-bottom:1px solid var(--line-soft);vertical-align:top}
+td:first-child{font-weight:500;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.tw{overflow-x:auto}
+.card{background:#fff;border-radius:var(--r-lg);padding:24px;border:1px solid var(--line-soft)}
+.band--grey .card{border-color:transparent}
+.card h3{font-size:24px}
+.card p:last-child{margin-bottom:0}
+.tag{display:inline-block;font:500 12px/1 var(--ui);padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--ink-2);margin-bottom:12px}
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin:24px 0}
+.step{position:relative;padding:22px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line-soft)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(#3a3a3c,#1d1d1f);color:#fff;font:500 15px/1 var(--ui);margin-bottom:14px}
+.step b{display:block;font:500 17px/1.3 var(--ui);margin-bottom:6px}
+.step p{margin:0;font-size:15.5px;color:var(--ink-2)}
+.flowline{display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;margin:10px 0 24px}
+/* design language */
+.spec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.face{background:#fff;border-radius:var(--r-lg);padding:26px;border:1px solid var(--line-soft)}
+.face__big{font-size:62px;line-height:1;margin:6px 0 14px}
+.face__meta{font:400 13px/1.4 var(--ui);color:var(--muted)}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px}
+.sw div{border-radius:var(--r-md);height:96px;border:1px solid var(--line-soft);display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;font:500 13px/1.3 var(--ui)}
+.sw small{display:block;font-weight:400;opacity:.7}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.b{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:99px;font:500 16px/1 var(--ui);white-space:nowrap}
+.b--primary{color:#fff;background:linear-gradient(#3a3a3c,#1d1d1f);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.18)}
+.b--glass{color:var(--ink);background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 4px 14px rgba(0,0,0,.08);backdrop-filter:blur(20px) saturate(1.4)}
+.b--sm{height:38px;padding:0 16px;font-size:14px}
+.on-photo{position:relative;border-radius:var(--r-lg);overflow:hidden;padding:42px 28px;background:#000}
+.on-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
+.on-photo .btns{position:relative}
+.badge{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--ui);padding:7px 11px;border-radius:99px;background:rgba(255,255,255,.9);border:1px solid var(--line);white-space:nowrap}
+.badge--ink{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.75}
+.seg{display:inline-flex;padding:4px;border-radius:99px;background:rgba(255,255,255,.7);border:1px solid var(--line);box-shadow:inset 0 1px 0 #fff}
+.seg span{padding:9px 22px;border-radius:99px;font:500 14px/1 var(--ui);color:var(--ink-2)}
+.seg .on{background:linear-gradient(#3a3a3c,#1d1d1f);color:#fff}
+/* device frames and mock screens */
+.desk{max-width:1080px;margin:28px auto 0}
+.desk__screen{border-radius:18px 18px 4px 4px;border:12px solid #1d1d1f;border-bottom-width:16px;overflow:hidden;aspect-ratio:16/10;background:#fff;position:relative;container-type:inline-size}
+.desk__base{height:16px;margin:0 -5%;border-radius:0 0 18px 18px;background:linear-gradient(#d2d2d7,#a1a1a6)}
+.desk__cap,.shot__cap{font:400 14px/1.45 var(--ui);color:var(--muted);text-align:center;margin-top:16px}
+.phones{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 4px 24px;margin-top:28px}
+.shot{flex:none;width:300px;scroll-snap-align:start}
+.phone{width:300px;height:620px;border-radius:46px;border:11px solid #1d1d1f;overflow:hidden;position:relative;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.14)}
+.phone::before{content:"";position:absolute;top:9px;left:50%;translate:-50% 0;width:86px;height:24px;border-radius:14px;background:#1d1d1f;z-index:5}
+.scr{position:absolute;inset:0;overflow:hidden;font-family:var(--ui)}
+/* mock: site parts */
+.mnav{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2.2cqw 3cqw;z-index:3;background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);border-bottom:1px solid rgba(255,255,255,.7)}
+.mnav img{height:3.4cqw;width:auto}
+.mnav nav{display:flex;gap:2.4cqw;font:500 1.25cqw/1 var(--ui)}
+.mnav .b{height:3.4cqw;padding:0 2cqw;font-size:1.25cqw}
+.mhero{position:absolute;inset:0;color:#fff}
+.mhero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mhero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.55))}
+.mhero__in{position:absolute;left:5cqw;right:5cqw;bottom:5cqw;z-index:2}
+.mhero h4{font:300 6cqw/1 var(--display);margin:0 0 1cqw;letter-spacing:-.01em}
+.mhero p{font:400 1.5cqw/1.4 var(--read);margin:0 0 2.6cqw;max-width:52ch;opacity:.92}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw;max-width:64cqw}
+.ch{border-radius:2cqw;padding:2cqw 2.2cqw;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.ch b{display:block;font:300 3.2cqw/1 var(--display);margin-bottom:.6cqw}
+.ch span{font:400 1.2cqw/1.35 var(--ui);opacity:.9}
+/* mock: listing page (desktop) */
+.lp{position:absolute;inset:0;padding:8.4cqw 4cqw 0;overflow:hidden;background:#fff}
+.lp__gal{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:.8cqw;height:24cqw;border-radius:1.6cqw;overflow:hidden}
+.lp__gal img{width:100%;height:100%;min-height:0;object-fit:cover}.lp__gal img:first-child{grid-row:span 2}
+.lp__body{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:3cqw;margin-top:2.4cqw}
+.lp h4{font:300 3.4cqw/1.05 var(--display);margin:.8cqw 0 .6cqw}
+.lp .where{font:400 1.3cqw/1.3 var(--ui);color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.2cqw;margin-top:2cqw;padding-top:1.6cqw;border-top:1px solid var(--line-soft)}
+.facts b{display:block;font:300 2.2cqw/1 var(--display)}.facts span{font:400 1.05cqw/1.3 var(--ui);color:var(--muted)}
+.lp .badge{font-size:1.05cqw;padding:.6cqw 1cqw}
+.enq{border-radius:1.8cqw;padding:2.2cqw;color:#fff;background:linear-gradient(135deg,#2c2c2e,#111113)}
+.enq small{font:400 1.05cqw/1.3 var(--ui);opacity:.7}
+.enq b{display:block;font:300 2.6cqw/1.1 var(--display);margin:.6cqw 0 1.4cqw}
+.enq .b{width:100%;height:3.6cqw;font-size:1.25cqw;margin-top:.8cqw}
+.enq .b--glass{background:rgba(255,255,255,.92)}
+.enq .b--line{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35)}
+/* mock: phone screens */
+.pnav{position:absolute;top:0;left:0;right:0;height:84px;padding:40px 16px 0;display:flex;justify-content:space-between;align-items:center;z-index:3;background:rgba(255,255,255,.66);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.7)}
+.pnav img{height:24px;width:auto}.burger{width:20px;height:12px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
+.phero{position:absolute;inset:0;color:#fff}
+.phero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.phero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.6))}
+.phero__in{position:absolute;left:18px;right:18px;bottom:26px;z-index:2}
+.phero h4{font:300 36px/1.02 var(--display);margin:0 0 14px}
+.phero .ch{border-radius:18px;padding:14px 16px;margin-top:10px}
+.phero .ch b{font-size:26px}.phero .ch span{font-size:12.5px}
+.pin{position:absolute;inset:84px 0 0;padding:18px 16px;overflow:hidden}
+.pin h5{font:300 30px/1.05 var(--display);margin:6px 0 12px}
+.pin .seg{display:flex}.pin .seg span{flex:1;text-align:center;padding:8px 0;font-size:13px}
+.chips{display:flex;gap:6px;margin:12px 0 14px;overflow:hidden}
+.chips span{font:500 12px/1 var(--ui);padding:8px 11px;border-radius:99px;border:1px solid var(--line);white-space:nowrap}
+.lc{border-radius:18px;overflow:hidden;border:1px solid var(--line-soft);margin-bottom:14px;background:#fff}
+.lc__ph{position:relative;aspect-ratio:4/3}.lc__ph img{width:100%;height:100%;object-fit:cover}
+.lc__ph .badge{position:absolute;left:10px;top:10px}
+.lc__b{padding:12px 14px}
+.lc__t{font:400 19px/1.15 var(--display)}.lc__w{font:400 12px/1.3 var(--ui);color:var(--muted);margin:4px 0 10px}
+.lc__f{display:flex;justify-content:space-between;gap:8px;font:500 12.5px/1.2 var(--ui);padding-top:9px;border-top:1px solid var(--line-soft)}
+.empty{text-align:center;padding:26px 4px 0}
+.empty h5{font-size:28px}.empty p{font:400 14px/1.5 var(--read);color:var(--ink-2)}
+.fld{height:44px;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px;display:flex;align-items:center;font:400 14px/1 var(--ui);color:var(--muted);text-align:left}
+.empty .b{width:100%;margin-top:8px;height:46px;font-size:15px}
+.pg{display:grid;grid-template-columns:2fr 1fr;gap:4px;height:180px;border-radius:16px;overflow:hidden}
+.pg img{width:100%;height:100%;object-fit:cover}
+.pg div{display:grid;gap:4px}
+.pfacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.pfacts b{display:block;font:300 22px/1 var(--display)}.pfacts span{font:400 11.5px/1.3 var(--ui);color:var(--muted)}
+.penq{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,#2c2c2e,#111113)}
+.penq b{display:block;font:300 22px/1.1 var(--display);margin:4px 0 10px}
+.penq .b{width:100%;height:40px;font-size:14px;margin-top:6px}
+/* timeline */
+.gantt{display:grid;grid-template-columns:minmax(12em,15em) repeat(25,minmax(0,1fr));gap:6px 2px;align-items:center;font:400 14px/1.3 var(--ui);margin-top:26px;min-width:820px}
+.gantt .h{color:var(--muted);font-size:12px;text-align:center}
+.gantt .lab{padding-right:12px}
+.bar{height:26px;border-radius:8px;background:linear-gradient(#3a3a3c,#1d1d1f);display:flex;align-items:center;padding:0 8px;color:#fff;font-size:12px;white-space:nowrap;overflow:hidden}
+.bar--light{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.ms{height:26px;display:flex;align-items:center;justify-content:center}
+.ms i{width:14px;height:14px;transform:rotate(45deg);background:#1d1d1f;border-radius:2px}
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:20px 0 8px}
+.pay .card{padding:22px}
+.pay .amt{font:300 40px/1 var(--display);white-space:nowrap}
+.pay .when{font:500 15px/1.35 var(--ui);margin:10px 0 4px}
+.price{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:8px 0 22px}
+.price__n{font:300 clamp(64px,9vw,112px)/1 var(--display);white-space:nowrap}
+.price__l{font:400 17px/1.4 var(--ui);color:var(--muted)}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:24px 0}
+.three .card{background:linear-gradient(135deg,#2c2c2e,#111113);color:#fff;border:0}
+.three .card p{color:rgba(255,255,255,.78)}
+.three .tag{color:#fff;border-color:rgba(255,255,255,.35)}
+.next{counter-reset:n;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:20px}
+.pdf-cover,.print-only{display:none}
+@media (max-width:760px){.j{grid-template-columns:minmax(0,1fr)}.spec{grid-template-columns:minmax(0,1fr)}.st{white-space:normal}.desk__screen{border-width:7px}}
+@media (max-width:600px){table.stack thead{display:none}table.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line-soft)}table.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;white-space:normal}table.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--muted);font-weight:400}}
+@media (prefers-reduced-transparency:reduce){.mnav,.pnav,.b--glass,.ch,.seg{backdrop-filter:none}.ch{background:rgba(29,29,31,.72)}}
+/* PDF: html.pdf is set for ?pdf / #pdf and before printing; the script builds one A4-shaped sheet per section */
+html.pdf,html.pdf body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html.pdf body{width:1280px;margin:0}
+html.pdf .screen-only{display:none}
+html.pdf .sheet{position:relative;height:1810px;overflow:hidden;break-after:page;padding:72px 64px 104px;background:#fff}
+html.pdf .sheet.band--grey{background:var(--band)}
+html.pdf .sheet:last-of-type{break-after:auto}
+html.pdf .sheet__in{margin:0 auto}
+html.pdf .pdf-foot{position:absolute;left:64px;right:64px;bottom:36px;display:flex;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line);font:400 13px/1 var(--ui);color:var(--muted)}
+html.pdf .pdf-cover{display:flex;flex-direction:column;height:1810px;padding:72px 64px;break-after:page;background:#fff}
+.pdf-cover__top{display:flex;justify-content:space-between;gap:24px;font:400 15px/1.4 var(--ui);color:var(--muted)}
+.pdf-cover__logo{margin-top:120px;width:420px;height:auto}
+.pdf-cover__name{margin:34px 0 0;font:300 44px/1.15 var(--display)}
+.pdf-cover__photo{position:relative;flex:1;margin:56px 0 48px;border-radius:var(--r-xl);overflow:hidden;background:var(--stone)}
+.pdf-cover__photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pdf-cover__foot{display:flex;justify-content:space-between;align-items:flex-end;gap:48px}
+.pdf-cover__title{margin:0;max-width:22ch;font:300 48px/1.08 var(--display);text-wrap:balance}
+.pdf-cover__meta{margin:0;max-width:32ch;text-align:end;font:400 17px/1.5 var(--ui);color:var(--muted)}
+.pdf-cover__meta b{display:block;color:var(--ink);font-weight:600}
+html.pdf .phones{display:block;overflow:visible;text-align:center;font-size:0}
+html.pdf .phones .shot{display:inline-block;vertical-align:top;margin:0 12px 24px;text-align:start;zoom:.86}
+html.pdf .tw{overflow:visible}
+html.pdf .gantt{min-width:0}
+</style>
+</head>
+<body>
+
+<section class="pdf-cover" aria-hidden="true">
+<div class="pdf-cover__top"><span>Website proposal for Citrine Hospitality Ventures Pvt. Ltd.</span><span>December 2026 · Version 1, for discussion</span></div>
+<img class="pdf-cover__logo" src="img/logo.png" alt="">
+<p class="pdf-cover__name">Citrine Capital · Hotels and resorts, to buy or to lease</p>
+<div class="pdf-cover__photo"><img src="img/filitheyo-aerial-island.jpg" alt=""></div>
+<div class="pdf-cover__foot"><p class="pdf-cover__title">A private market for hotel and resort property, run by Citrine's own team</p><p class="pdf-cover__meta"><b>₹40,000 · two releases · 25 working days</b>Prepared by Arjun Murali, Thiruvananthapuram</p></div>
+</section>
+
+<section class="band" id="summary"><div class="wrap">
+<div class="topline"><img src="img/logo.png" alt="Citrine Hotels and Resorts"><span>Website proposal for Citrine Hospitality Ventures Pvt. Ltd. · Kind attn. Mr. Samson · December 2026 · Version 1, for discussion</span></div>
+<h1>A private market for hotel and resort property, run by Citrine's own team</h1>
+<p class="lede" style="margin-top:22px">I propose a second Citrine website through which Citrine sells and leases hotels and resorts. A visitor chooses <b>Buy</b> or <b>Lease</b>, finds a property, and asks for details, a viewing or the documents. Behind it sits a private back office where Citrine's team runs every listing, every enquiry and every owner who wants to sell, and decides who may see confidential papers, with a record of everything.</p>
+<div class="ask"><p><b>What I ask you to decide:</b> the site's name and domain (section 1), and acceptance of the scope and price (section 10). The price is <b>₹40,000, one time</b>, with no GST, delivered in two releases over 25 working days. Bills from hosting, database and email companies are paid by Citrine directly (section 10).</p></div>
+<div class="legend ui"><span><i class="site"></i>On the website</span><span><i class="office"></i>In Citrine's back office</span><span><i class="mail"></i>By email</span></div>
+<div class="j"><div class="j__who">A buyer or investor<small>wants to own a hotel or resort</small></div><div class="chain"><span class="st st--site">Chooses Buy</span><span class="lk"><i class="ar"></i><span class="st st--site">Filters by country, keys, price</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Opens a property</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Enquires or asks to view</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Lead in the pipeline</span></span></div></div>
+<div class="j"><div class="j__who">An operator or lessee<small>wants to run one on lease</small></div><div class="chain"><span class="st st--site">Chooses Lease</span><span class="lk"><i class="ar"></i><span class="st st--site">Reads the lease terms</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Requests documents, accepts the NDA</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Team approves</span></span><span class="lk"><i class="ar"></i><span class="st st--mail">Private link and code</span></span></div></div>
+<div class="j"><div class="j__who">An owner<small>wants Citrine to sell or lease</small></div><div class="chain"><span class="st st--site">List your property</span><span class="lk"><i class="ar"></i><span class="st st--office">Owner submission</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Draft listing</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Photos, terms, preview</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Live on the site</span></span></div></div>
+<div class="j"><div class="j__who">Someone still looking<small>nothing fits today</small></div><div class="chain"><span class="st st--site">Registers what they want</span><span class="lk"><i class="ar"></i><span class="st st--office">Interest register</span></span><span class="lk"><i class="ar"></i><span class="st st--office">A match goes live</span></span><span class="lk"><i class="ar"></i><span class="st st--mail">Alert sent to them</span></span></div></div>
+<div class="figs">
+<div><div class="fig__n">2 ways in</div><div class="fig__l">Buy or Lease, chosen on the first screen and kept through every page</div></div>
+<div><div class="fig__n">1 back office</div><div class="fig__l">listings, enquiries, owners, team, documents and an activity log</div></div>
+<div><div class="fig__n">4 locks</div><div class="fig__l">on a confidential document: NDA, staff approval, one-time code, expiring link</div></div>
+<div><div class="fig__n">8 widths</div><div class="fig__l">every screen checked by machine, from a small phone to a large desktop</div></div>
+<div><div class="fig__n">25 days</div><div class="fig__l">working days from signing to the second release</div></div>
+<div><div class="fig__n">₹40,000</div><div class="fig__l">one time, no GST</div></div>
+</div>
+<nav class="toc screen-only"><a href="#understood"><b>1</b>What I understood</a><a href="#ecosystem"><b>2</b>How it works</a><a href="#pages"><b>3</b>Pages</a><a href="#look"><b>4</b>Look and feel</a><a href="#snapshots"><b>5</b>Snapshots</a><a href="#office"><b>6</b>Back office</a><a href="#confidential"><b>7</b>Confidential deals</a><a href="#releases"><b>8</b>Releases</a><a href="#tech"><b>9</b>Technology</a><a href="#cost"><b>10</b>Investment</a><a href="#timeline"><b>11</b>Timeline</a><a href="#terms"><b>12</b>Terms</a></nav>
+</div></section>
+
+<section class="band band--grey" id="understood"><div class="wrap">
+<h2>1. What I understood, and the rules I will hold to</h2>
+<p class="lede">Please correct anything here first. Every later section depends on it.</p>
+<div class="cols" style="margin-top:28px">
+<ul class="rules">
+<li><b>Hotels and resorts only.</b> Citrine sells and leases hotel and resort property. No homes, offices, land or shops, now or by accident in a filter.</li>
+<li><b>Buy or Lease comes first.</b> The visitor chooses on the first screen; search, filters and every property page follow that choice. A property offered both ways shows a switch.</li>
+<li><b>It must work with no listings.</b> There are none yet. Empty pages explain what Citrine offers, invite owners to list, and let buyers register what they want. No fake cards, no invented figures, no testimonials.</li>
+<li><b>Discretion is the product.</b> A confidential property is shown without its name, exact place or identifying photos until the enquirer has accepted an NDA and Citrine has approved them.</li>
+</ul>
+<ul class="rules">
+<li><b>A hospitality advisory, not a property portal.</b> It must feel like a private bank's or a luxury hotel group's site, not a classifieds listing.</li>
+<li><b>One family with the hotel site.</b> Same white, grey and graphite, same glass buttons, same type, so the two sites read as one Citrine. The photographs and the logo carry the colour.</li>
+<li><b>Not tied to one place.</b> Country, region and city are data; currency and area units are set per property. A property in Spain or Malaysia fits without changing the site.</li>
+<li><b>Citrine owns everything.</b> The code, the data and the accounts are in Citrine's name. No licence fee to me, no lock-in.</li>
+</ul></div>
+<h3 style="margin-top:40px">A name that suits the business</h3>
+<p style="max-width:72ch">"Estates" sounds like homes and plots. Citrine is doing something closer to an investment house: it moves hotels and resorts worth crores between owners, investors and operators. The name should say capital and judgement, work in any country, and sit beside "Citrine Hotels and Resorts" as its sister.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Name</th><th>How it reads</th></tr></thead><tbody>
+<tr><td data-l="Name">Citrine Capital <span class="badge badge--ink" style="margin-left:6px">Recommended</span></td><td>Short and confident, like a private investment firm. Fits sale and lease, any country, and future work such as joint ventures.</td></tr>
+<tr><td data-l="Name">Citrine Hospitality Capital</td><td>Says hotels outright. Longer in the logo and the address bar.</td></tr>
+<tr><td data-l="Name">Citrine Hotel Investments</td><td>The plainest; reads more like a fund than an advisory.</td></tr>
+<tr><td data-l="Name">Citrine Asset Partners</td><td>Advisory and partnership in tone; says less about hotels.</td></tr>
+</tbody></table></div>
+<p class="small" style="margin-top:12px">If the name is also registered as a company name, words such as "Capital" or "Investments" can need extra approval in India. Citrine's lawyer or company secretary confirms before the domain is bought; I check which domains are free once Citrine shortlists.</p>
+<h3 style="margin-top:40px">Open with Citrine</h3>
+<ul class="rules">
+<li><b>Name and domain.</b> I recommend <b>Citrine Capital</b> (options above). Citrine chooses the name, the domain, and whether the site uses the Citrine logo as it is or a version for this arm.</li>
+<li><b>Legal texts.</b> The NDA, privacy notice and terms come from Citrine's lawyer. I build the places for them.</li>
+<li><b>People.</b> Who is Admin, who is Agent, and who receives new-enquiry emails.</li>
+<li><b>Launch markets.</b> The countries and currencies to offer in the filters at launch.</li>
+</ul>
+</div></section>
+
+<section class="band" id="ecosystem"><div class="wrap">
+<h2>2. How the whole system works</h2>
+<p class="lede">Three parts work as one: the public website that people see, the back office that Citrine's team uses, and a secure document room between them. Email ties them together.</p>
+<div class="three">
+<div class="card"><span class="tag">For visitors</span><h3>The website</h3><p>Home with the Buy or Lease choice, the property lists, one rich page per property, the owner form, About, Contact and the legal pages. Fast, quiet, made for phones first.</p></div>
+<div class="card"><span class="tag">For Citrine's team</span><h3>The back office</h3><p>Listings with photos and documents, every enquiry on a pipeline, owners who want to list, the team and its roles, settings and a log of who did what.</p></div>
+<div class="card"><span class="tag">Between them</span><h3>The document room</h3><p>Confidential papers sit behind an NDA, a staff approval, a one-time code and a link that expires. Every view and download is recorded against the person.</p></div>
+</div>
+<div class="cols">
+<div><h3>A property's life</h3><p>An owner's submission, or the team, creates a draft. The team adds facts, terms, photos and documents, previews it, and publishes. When a deal moves, the status moves with it, and the site updates at once.</p>
+<div class="flowline"><span class="st st--office">Draft</span><span class="lk"><i class="ar"></i><span class="st st--site">Available</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Under offer</span></span><span class="lk"><i class="ar"></i><span class="st st--site">Sold or Leased</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Archived</span></span></div></div>
+<div><h3>An enquiry's life</h3><p>Every enquiry, viewing request and document request lands in one list, linked to its property, with the person's company and role. The team moves it along, adds notes, assigns an owner and sets a follow-up date.</p>
+<div class="flowline"><span class="st st--office">New</span><span class="lk"><i class="ar"></i><span class="st st--office">Contacted</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Qualified</span></span><span class="lk"><i class="ar"></i><span class="st st--office">NDA signed</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Viewing</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Offer</span></span><span class="lk"><i class="ar"></i><span class="st st--office">Won or lost</span></span></div></div>
+</div>
+<div class="cols" style="margin-top:12px">
+<div><h3>What arrives by email</h3><ul class="rules"><li><b>To the team:</b> each new enquiry, viewing request, document request and owner submission, with a link straight to it.</li><li><b>To the enquirer:</b> a confirmation; for documents, the private link and a one-time code.</li><li><b>To people registered:</b> an alert when a property matching what they asked for goes live.</li></ul></div>
+<div><h3>What stays on record</h3><ul class="rules"><li>Every change to a listing, its status and its price, and who made it.</li><li>Every NDA acceptance, with the version of the text, the time and the IP address.</li><li>Every page a confidential viewer opened and every file they downloaded.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band band--grey" id="pages"><div class="wrap">
+<h2>3. Eleven public pages and nine back-office sections</h2>
+<p class="lede">The public pages are templates: the property page is one design that serves every property, however many Citrine lists.</p>
+<div class="cols" style="margin-top:24px">
+<div class="tw"><table class="stack"><thead><tr><th>Public page</th><th>What it does</th></tr></thead><tbody>
+<tr><td data-l="Page">Home</td><td>Full-screen photograph, the Buy and Lease choice as two glass panels, how Citrine works, featured properties, the owner invitation.</td></tr>
+<tr><td data-l="Page">Buy</td><td>Properties for sale. Filters: country, region, hotel or resort, keys, price, status. Sort and grid or list.</td></tr>
+<tr><td data-l="Page">Lease</td><td>Properties for lease, with the same filters and lease terms on each card.</td></tr>
+<tr><td data-l="Page">Property</td><td>Gallery, key facts, sale or lease terms, description, map, documents, enquiry card.</td></tr>
+<tr><td data-l="Page">List your property</td><td>The owner form, with photos. Arrives as a draft.</td></tr>
+<tr><td data-l="Page">Register interest</td><td>What a buyer or lessee is looking for, for alerts.</td></tr>
+<tr><td data-l="Page">About, Contact</td><td>Citrine in this business; how to reach the team, with WhatsApp and call.</td></tr>
+<tr><td data-l="Page">Privacy, Terms, NDA</td><td>Legal pages, from Citrine's lawyer.</td></tr>
+<tr><td data-l="Page">Document access</td><td>The private page an approved enquirer opens with the one-time code.</td></tr>
+</tbody></table></div>
+<div class="tw"><table class="stack"><thead><tr><th>Back office</th><th>What the team does there</th></tr></thead><tbody>
+<tr><td data-l="Section">Dashboard</td><td>Live listings, new enquiries, waiting requests, viewings this week, recent activity.</td></tr>
+<tr><td data-l="Section">Listings</td><td>Create, edit, duplicate, archive; photos, documents, terms, status, preview, search-engine text.</td></tr>
+<tr><td data-l="Section">Enquiries</td><td>The pipeline, notes, owner, follow-ups, history; export.</td></tr>
+<tr><td data-l="Section">Owner submissions</td><td>Review, contact, turn into a draft listing in one step.</td></tr>
+<tr><td data-l="Section">Document requests</td><td>Approve, decline, withdraw; see what each person viewed.</td></tr>
+<tr><td data-l="Section">Interest register</td><td>Who wants what; who matches a new listing.</td></tr>
+<tr><td data-l="Section">Team</td><td>Invite people as Admin or Agent.</td></tr>
+<tr><td data-l="Section">Settings</td><td>Contacts, NDA text and version, link length, notifications.</td></tr>
+<tr><td data-l="Section">Activity log</td><td>Who changed what, and when.</td></tr>
+</tbody></table></div>
+</div>
+</div></section>
+
+<section class="band" id="look"><div class="wrap">
+<h2>4. Look and feel: the calm of a private bank, built to Apple's standard</h2>
+<p class="lede">People who buy hotels move tens or hundreds of crores. The site has to feel as considered as the deal: quiet, exact, with nothing loud or cheap. It follows the hotel site's design system, which is already built and tested for this project.</p>
+<div class="cols" style="margin-top:28px">
+<ul class="rules">
+<li><b>Apple-level interface.</b> Generous space, one clear action per screen, clear glass on the navigation bar and buttons, soft depth, and motion that is smooth and short. Everything sized for a thumb on a phone.</li>
+<li><b>The photograph is the colour.</b> White, light grey, ink and graphite only. Hotels and resorts look their best against a quiet ground, and the Citrine logo stays the one mark of colour.</li>
+</ul>
+<ul class="rules">
+<li><b>One moment per page.</b> On the homepage the photograph settles and the two choices rise into place as the page loads. Elsewhere, motion only confirms what you did. Visitors who ask their device for less motion get none.</li>
+<li><b>Nothing collides.</b> No text or card may overlap, be crushed or run off the screen at any width, with any number of properties or length of name. A machine check enforces this at eight widths.</li>
+</ul></div>
+<h3 style="margin-top:44px">Typography: three faces, each with one job</h3>
+<p class="muted">Serif type signals heritage and judgement, the register of private banks, auction houses and grand hotels. A clean geometric sans keeps buttons and figures crisp.</p>
+<div class="spec">
+<div class="face"><div class="face__meta">Headings · Newsreader, light</div><div class="face__big" style="font-family:var(--display);font-weight:300">A resort by the sea</div><div class="face__meta">A refined editorial serif with optical sizes: delicate at display sizes, sturdy when small.</div></div>
+<div class="face"><div class="face__meta">Reading · Source Serif 4</div><p style="font-family:var(--read);font-size:19px;line-height:1.55;margin:10px 0 14px">Forty-two keys on a private lagoon, with two restaurants, a spa and a pool. Offered on a fixed-rent lease of fifteen years.</p><div class="face__meta">A calm book face for descriptions and terms, easy on long reading.</div></div>
+<div class="face"><div class="face__meta">Interface and figures · Outfit</div><div class="face__big" style="font-family:var(--ui);font-weight:500;font-size:44px">₹ 85,00,00,000</div><div class="face__meta">Geometric and exact, for buttons, labels, prices and tables. Figures line up.</div></div>
+<div class="face"><div class="face__meta">Scale</div><div style="font-family:var(--display);font-weight:300;font-size:44px;line-height:1.05">Display</div><div style="font-family:var(--display);font-size:30px;line-height:1.2">Heading</div><div style="font-family:var(--read);font-size:18px">Body text for reading</div><div style="font-family:var(--ui);font-weight:500;font-size:14px;margin-top:4px">Label and button</div></div>
+</div>
+<h3 style="margin-top:44px">Colour, surfaces and controls</h3>
+<div class="sw" style="margin-top:14px">
+<div style="background:#fff">White<small>the page, about 60%</small></div>
+<div style="background:#f5f5f7">Light grey<small>bands and panels</small></div>
+<div style="background:#d2d2d7">Line<small>dividers</small></div>
+<div style="background:#6e6e73;color:#fff">Grey<small>secondary text</small></div>
+<div style="background:#1d1d1f;color:#fff">Ink<small>text and actions</small></div>
+<div style="background:linear-gradient(135deg,#2c2c2e,#111113);color:#fff">Graphite<small>the enquiry card</small></div>
+</div>
+<div class="cols" style="margin-top:24px">
+<div class="card"><div class="small" style="margin-bottom:14px">Buttons on white</div><div class="btns"><span class="b b--primary">Enquire</span><span class="b b--glass" style="border-color:var(--line)">Request documents</span><span class="seg"><span class="on">Buy</span><span>Lease</span></span></div><div class="btns" style="margin-top:16px"><span class="badge">Available</span><span class="badge">Under offer</span><span class="badge badge--ink">Sold</span><span class="badge badge--ink">Leased</span></div></div>
+<div class="on-photo"><img src="img/canareef-beach-hut-sunset.jpg" alt=""><div class="small" style="position:relative;color:#fff;margin-bottom:14px">Clear glass on a photograph</div><div class="btns"><span class="b b--glass">View property</span><span class="b b--primary">Enquire</span></div></div>
+</div>
+</div></section>
+
+<section class="band band--grey" id="snapshots"><div class="wrap">
+<h2>5. Snapshots: how the finished site looks</h2>
+<p class="lede">These screens are drawn in the site's own design system. Text is sample text, and photographs from Citrine's hotel site stand in for future listings: no real property is shown for sale.</p>
+<div class="desk"><div class="desk__screen">
+<div class="mnav"><img src="img/logo.png" alt=""><nav><span>Buy</span><span>Lease</span><span>List your property</span><span>About</span><span>Contact</span></nav><span class="b b--primary">Enquire</span></div>
+<div class="mhero"><img src="img/canareef-aerial-pool.jpg" alt=""><div class="mhero__in"><h4>Hotels and resorts,<br>to own or to lease</h4><p>Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve.</p><div class="choice"><div class="ch"><b>Buy</b><span>Hotels and resorts for sale</span></div><div class="ch"><b>Lease</b><span>Properties to operate on lease</span></div></div></div></div>
+</div><div class="desk__base"></div><p class="desk__cap">The homepage on a laptop. The first screen is the choice; everything else follows from it.</p></div>
+
+<div class="phones">
+<div class="shot"><div class="phone"><div class="scr"><div class="pnav"><img src="img/logo.png" alt=""><span class="burger"></span></div><div class="phero"><img src="img/filitheyo-aerial-water-villas.jpg" alt=""><div class="phero__in"><h4>Hotels and resorts, to own or to lease</h4><div class="ch"><b>Buy</b><span>Hotels and resorts for sale</span></div><div class="ch"><b>Lease</b><span>Properties to operate on lease</span></div></div></div></div></div><p class="shot__cap">Home on a phone</p></div>
+<div class="shot"><div class="phone"><div class="scr"><div class="pnav"><img src="img/logo.png" alt=""><span class="burger"></span></div><div class="pin"><div class="seg"><span class="on">Buy</span><span>Lease</span></div><h5>Hotels and resorts for sale</h5><div class="chips"><span>Country</span><span>Keys</span><span>Price</span><span>Hotel or resort</span></div>
+<div class="lc"><div class="lc__ph"><img src="img/amritha-heritage-dusk.jpg" alt=""><span class="badge">Available</span></div><div class="lc__b"><div class="lc__t">Heritage hotel with garden bungalows</div><div class="lc__w">Sample region, India</div><div class="lc__f"><span>18 keys</span><span>Price on request</span></div></div></div>
+<div class="lc"><div class="lc__ph"><img src="img/anubhav-munnar-valley.jpg" alt=""><span class="badge">Under offer</span></div></div>
+</div></div></div><p class="shot__cap">The Buy list, filtered</p></div>
+<div class="shot"><div class="phone"><div class="scr"><div class="pnav"><img src="img/logo.png" alt=""><span class="burger"></span></div><div class="pin"><div class="pg"><img src="img/filitheyo-villa-veranda.jpg" alt=""><div><img src="img/canareef-reception.jpg" alt=""><img src="img/canareef-beach-hut-sunset.jpg" alt=""></div></div><h5 style="font-size:26px;margin-top:12px">Island resort with water villas</h5><span class="badge">Available</span><div class="pfacts"><div><b>42</b><span>keys</span></div><div><b>3.8 ha</b><span>land</span></div><div><b>2</b><span>restaurants</span></div><div><b>15 yrs</b><span>lease tenure</span></div></div><div class="penq"><span style="font-size:11.5px;opacity:.7">Lease · fixed rent</span><b>Terms on request</b><span class="b b--glass" style="background:rgba(255,255,255,.92)">Request documents</span><span class="b" style="border:1px solid rgba(255,255,255,.35);color:#fff">Enquire</span></div></div></div></div><p class="shot__cap">A property page</p></div>
+<div class="shot"><div class="phone"><div class="scr"><div class="pnav"><img src="img/logo.png" alt=""><span class="burger"></span></div><div class="pin"><div class="seg"><span>Buy</span><span class="on">Lease</span></div><div class="empty"><h5>New properties to lease are coming</h5><p>There are none to show right now. Tell us what you are looking for and we will write when one fits.</p><div class="fld">Countries</div><div class="fld">Keys, from and to</div><div class="fld">Email</div><span class="b b--primary">Register your interest</span><p class="small" style="margin-top:16px">Own a hotel or resort? <u>List it with Citrine</u></p></div></div></div></div><p class="shot__cap">The Lease page with no listings yet</p></div>
+</div>
+
+<div class="desk pdf-page" style="margin-top:44px"><div class="desk__screen">
+<div class="mnav"><img src="img/logo.png" alt=""><nav><span>Buy</span><span>Lease</span><span>List your property</span><span>About</span><span>Contact</span></nav><span class="b b--primary">Enquire</span></div>
+<div class="lp"><div class="lp__gal"><img src="img/filitheyo-villa-veranda.jpg" alt=""><img src="img/canareef-reception.jpg" alt=""><img src="img/filitheyo-aerial-island.jpg" alt=""></div>
+<div class="lp__body"><div><span class="badge">Available for sale</span><h4>Island resort with water villas</h4><div class="where">Sample atoll, Indian Ocean · Resort</div><div class="facts"><div><b>42</b><span>keys</span></div><div><b>3.8 ha</b><span>land area</span></div><div><b>2019</b><span>last renovated</span></div><div><b>12 km</b><span>to the airport</span></div></div><div class="facts" style="border-top:0;padding-top:0"><div><b>2</b><span>restaurants</span></div><div><b>1</b><span>spa</span></div><div><b>Yes</b><span>pool</span></div><div><b>180</b><span>event guests</span></div></div></div>
+<div class="enq"><small>Sale · asking price</small><b>₹ 85,00,00,000</b><span class="b b--glass">Request a viewing</span><span class="b b--line">Request documents</span><span class="b b--line">WhatsApp</span></div></div></div>
+</div><div class="desk__base"></div><p class="desk__cap">A property page on a laptop: facts first, the asking price or "Price on request", and the graphite enquiry card.</p></div>
+
+<div class="desk" style="margin-top:44px"><div class="desk__screen"><img src="img/admin-1440.png" alt="The back office leads screen with sample data" style="width:100%;height:100%;object-fit:cover;object-position:top left"></div><div class="desk__base"></div><p class="desk__cap">The back office, as already built in the design system, with sample data: navigation on the left, figures on top, every enquiry in a sortable, searchable table.</p></div>
+</div></section>
+
+<section class="band" id="office"><div class="wrap">
+<h2>6. The back office: one place for the whole deal</h2>
+<p class="lede">Citrine's team signs in with a link sent to their email; no passwords to forget or leak. Only people the team invites can sign in.</p>
+<div class="cols" style="margin-top:26px">
+<div class="card"><span class="tag">Admin</span><h3>Runs the system</h3><p>Everything an Agent does, plus the team, settings, withdrawing document access, exports and deleting records.</p></div>
+<div class="card"><span class="tag">Agent</span><h3>Runs the deals</h3><p>Sees and edits all listings and enquiries, uploads photos and documents, moves statuses, and approves document requests.</p></div>
+</div>
+<h3 style="margin-top:40px">What a listing holds</h3>
+<div class="cols"><ul class="rules"><li><b>Details:</b> hotel or resort, keys, land and built-up area (square metres or feet), year built or renovated, classification, restaurants and bars, event space, pool, spa, other amenities, distance to the airport.</li><li><b>Place:</b> country, region, city, address and a map area, approximate for confidential listings.</li></ul>
+<ul class="rules"><li><b>Sale terms:</b> asking price and currency, or "Price on request".</li><li><b>Lease terms:</b> rent and period, fixed rent, revenue share or both, tenure, lock-in, deposit, escalation, or "Terms on request".</li><li><b>Media:</b> ordered photos with captions, public documents, and SEO text for search engines and link previews.</li></ul></div>
+</div></section>
+
+<section class="band band--grey" id="confidential"><div class="wrap">
+<h2>7. Confidential deals: documents behind four locks</h2>
+<p class="lede">Hotel sales are often quiet. A listing marked confidential shows a description the team writes, for example "Boutique beach resort, 24 keys, South Goa", with only the photos marked safe and an approximate area on the map.</p>
+<div class="steps">
+<div class="step"><b>Request</b><p>The enquirer gives name, email, phone, company and role: investor, operator, broker or other.</p></div>
+<div class="step"><b>Accept the NDA</b><p>They read and accept Citrine's NDA on screen. The version, time and IP address are stored.</p></div>
+<div class="step"><b>Citrine approves</b><p>Every request is approved by a person on the team. Nothing opens automatically.</p></div>
+<div class="step"><b>Open with a code</b><p>They get a private link valid for 14 days. It opens only with a one-time code sent to the same email, so a forwarded link is useless.</p></div>
+</div>
+<ul class="rules"><li><b>Everything is logged:</b> each page opened and each file downloaded, against the person.</li><li><b>Access can be withdrawn</b> at any time, and the link stops working at once.</li><li><b>Files are never public.</b> Confidential documents are served only through the checked link, never from an open web address.</li></ul>
+</div></section>
+
+<section class="band" id="releases"><div class="wrap">
+<h2>8. Two releases, so the site is live sooner</h2>
+<div class="cols" style="margin-top:20px">
+<div class="card"><span class="tag">Release 1 · working day 15</span><h3>The site goes live</h3><ul class="rules"><li>The whole public site: home, Buy, Lease, property pages, no-listing pages, owner form, About, Contact, legal pages.</li><li>Back office: listings with photos, public documents, statuses and preview; enquiries pipeline; owner submissions; team and roles; settings; activity log.</li><li>Email to the team on every enquiry and submission.</li><li>Search-engine basics: titles, descriptions, share images, sitemap.</li></ul></div>
+<div class="card"><span class="tag">Release 2 · working day 25</span><h3>Confidential deals and alerts</h3><ul class="rules"><li>Confidential listings and the four-lock document room.</li><li>The interest register and email alerts when a match goes live.</li><li>Export of enquiries to a spreadsheet (CSV).</li><li>Dashboard figures for the team.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band band--grey" id="tech"><div class="wrap">
+<h2>9. Technology: modern, fast, secure, and owned by Citrine</h2>
+<div class="cols" style="margin-top:22px">
+<div><h3>Built with</h3><ul class="rules"><li><b>Next.js and TypeScript</b>, the same as the hotel site.</li><li><b>shadcn/ui</b> components, restyled to Citrine's design system.</li><li><b>A Postgres database</b> for listings, enquiries and records.</li><li><b>Private file storage</b> for photos and documents.</li><li><b>Transactional email</b> for notifications, links and codes.</li><li><b>Vercel</b> hosting, worldwide and fast.</li></ul></div>
+<div><h3>Measured promises</h3><ul class="rules"><li><b>Accessible</b> to WCAG 2.2 AA, public and back office.</li><li><b>Fast</b> on a mid-range phone on 4G.</li><li><b>Checked</b> at eight screen widths for overlap, and for keyboard focus and contrast.</li><li><b>Tested</b> with automatic tests for prices, statuses and who may see what.</li></ul></div>
+<div><h3>Privacy and ownership</h3><ul class="rules"><li>Enquirers' data is kept only to handle the enquiry, with a privacy notice for India's DPDP Act and the EU's GDPR where it applies.</li><li>No passwords or keys are ever written into the code.</li><li>All accounts are in Citrine's name; the code is handed over in full.</li></ul></div>
+</div>
+</div></section>
+
+<section class="band" id="cost"><div class="wrap">
+<h2>10. Investment</h2>
+<div class="price"><span class="price__n">₹40,000</span><span class="price__l">one fixed price for everything in this proposal. GST not applicable, as I am not registered under GST.</span></div>
+<h3>Why it costs this: three systems, built as one</h3>
+<p style="max-width:72ch">This is not a brochure site or a template. A brochure shows pages; this site runs a business. It is a premium website, a deal-management system and a secure document room, made for one purpose, in Citrine's name, with no monthly licence. Each of the three is usually bought separately as a yearly subscription, and none of them would know what a "key", a revenue-share lease or a confidential hotel sale is.</p>
+<div class="three">
+<div class="card"><span class="tag">Like a luxury hotel site</span><h3>The public website</h3><p>Eleven page templates in the hotel site's design system, Buy and Lease lists with real filters, property pages, owner and interest forms, legal pages and search-engine set-up.</p></div>
+<div class="card"><span class="tag">Like a property CRM</span><h3>The back office</h3><p>Listings with photos and documents, a seven-stage enquiry pipeline, owner submissions that become listings, roles, settings, an activity log, exports and dashboard figures.</p></div>
+<div class="card"><span class="tag">Like a virtual data room</span><h3>The document room</h3><p>NDA acceptance with versions, staff approval, one-time codes, links that expire and can be withdrawn, and a full record of every view and download.</p></div>
+</div>
+<h3 style="margin-top:36px">What ₹40,000 covers</h3>
+<div class="tw"><table class="stack"><thead><tr><th>Part</th><th>What it involves</th></tr></thead><tbody>
+<tr><td data-l="Part">Design system</td><td>Colours, type, glass buttons, forms, menus, tables, the Buy or Lease switch, property cards and the back-office frame. <b>Already built and checked</b> for this project.</td></tr>
+<tr><td data-l="Part">Data model</td><td>Properties for sale, lease or both; facts in any unit; prices in any currency; rents per month or year; confidential fields; enquiries, owners, people and records.</td></tr>
+<tr><td data-l="Part">Public website</td><td>All public pages for phone, tablet and desktop, with filters, sorting, gallery, map and the empty states.</td></tr>
+<tr><td data-l="Part">Back office</td><td>Every section in section 3, with sign-in by email link and the two roles.</td></tr>
+<tr><td data-l="Part">Document room</td><td>The four-lock flow, the private access page, withdrawal and the access log.</td></tr>
+<tr><td data-l="Part">Email</td><td>Notifications, confirmations, access links, one-time codes and interest alerts, in Citrine's style.</td></tr>
+<tr><td data-l="Part">Launch quality</td><td>Accessibility, speed, the overlap check, automatic tests, a security review of the document flow, launch on Citrine's domain.</td></tr>
+<tr><td data-l="Part">Handover</td><td>A set-up guide for Citrine's accounts, a short guide for the team, and a walkthrough call.</td></tr>
+</tbody></table></div>
+<div class="cols pdf-page" style="margin-top:36px">
+<div><h3>Free for life: anything about how the website works</h3><p>If something in the website I built stops working as designed, I fix it free of charge, for as long as the website runs. For example a page breaks, a form or email stops sending, a document link fails, or a phone or browser update breaks a layout.</p><p class="muted">Not covered: new features or pages, design changes, content edits, third-party outages or price changes, and problems caused by changes someone else makes to the code. Any new work is agreed separately.</p></div>
+<div><h3>Payments</h3><div class="pay" style="grid-template-columns:minmax(0,1fr)">
+<div class="card"><div class="amt">₹20,000</div><div class="when">50% on signing</div><p class="small">Work starts.</p></div>
+<div class="card"><div class="amt">₹12,000</div><div class="when">30% when Release 1 goes live</div><p class="small">Working day 15.</p></div>
+<div class="card"><div class="amt">₹8,000</div><div class="when">20% when Release 2 goes live</div><p class="small">Working day 25. Ownership of everything transfers on this payment.</p></div>
+</div></div>
+</div>
+<h3 style="margin-top:36px">Not included: bills Citrine pays directly</h3>
+<p style="max-width:72ch">These services are billed by other companies straight to Citrine, in Citrine's name. They are not part of the ₹40,000, and I do not pay, manage or renew them. Prices are approximate, set by each company, and may change.</p>
+<div class="tw"><table class="stack"><thead><tr><th>Service</th><th>Billed by</th><th>How often</th><th class="num">Approx. cost</th></tr></thead><tbody>
+<tr><td data-l="Service">Hosting</td><td data-l="Billed by">Vercel, Pro plan (the free plan does not allow commercial sites). If the hotel site already has a Pro team, this site joins it.</td><td data-l="How often">Monthly</td><td data-l="Approx. cost" class="num">US$ 20 a month per team member</td></tr>
+<tr><td data-l="Service">Database</td><td data-l="Billed by">Neon, through Vercel</td><td data-l="How often">Monthly, by use</td><td data-l="Approx. cost" class="num">Free plan to start</td></tr>
+<tr><td data-l="Service">File storage</td><td data-l="Billed by">Vercel Blob</td><td data-l="How often">Monthly, by use</td><td data-l="Approx. cost" class="num">Small; grows with photos</td></tr>
+<tr><td data-l="Service">Email</td><td data-l="Billed by">Resend</td><td data-l="How often">Monthly</td><td data-l="Approx. cost" class="num">Free up to 3,000 a month</td></tr>
+<tr><td data-l="Service">Domain</td><td data-l="Billed by">A registrar of Citrine's choice</td><td data-l="How often">Yearly</td><td data-l="Approx. cost" class="num">US$ 10–23 a year</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:36px">Also not included</h3>
+<div class="cols"><ul class="rules"><li>Photography, video or drone shoots of properties.</li><li>Writing property descriptions and facts: Citrine supplies them.</li><li>Legal drafting of the NDA, privacy notice and terms.</li></ul><ul class="rules"><li>Online payments, deposits, bidding or auctions; buyer accounts.</li><li>Valuation tools, market reports, feeds to property portals.</li><li>Languages other than English, and document watermarks.</li></ul></div>
+</div></section>
+
+<section class="band band--grey" id="timeline"><div class="wrap">
+<h2>11. Twenty-five working days, with four points where you approve</h2>
+<p class="lede">The design system is already done, so every day goes into building, testing and launching. You approve at four points: signing, Release 1 acceptance, Release 2 acceptance and launch.</p>
+<div class="tw"><div class="gantt" id="gantt"></div></div>
+<div class="cols" style="margin-top:34px">
+<div><h3>What could move the dates</h3><p>The plan assumes the name, domain and accounts within two days of signing, who is Admin and Agent by day 3, the privacy notice and terms by day 12 and the NDA text by day 16, and feedback on each review within one working day. I flag any slip in writing the day I see it.</p></div>
+<div><h3>How I work with you</h3><p>A written status every evening: done, next, risks, decisions needed. A preview link that always shows the latest build. A short call at each approval point. One named contact on each side.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="terms"><div class="wrap narrow">
+<h2>12. Assumptions and terms, stated plainly</h2>
+<ul class="rules" style="margin-top:20px">
+<li><b>Scope</b> is this document. Anything not listed here is out of scope until agreed in writing.</li>
+<li><b>Content.</b> Citrine supplies the facts, terms, photos and documents of each property and confirms they are accurate. I never invent listings, figures or testimonials.</li>
+<li><b>Revisions.</b> Two rounds of changes on each release's preview are included. Further rounds are agreed separately.</li>
+<li><b>Third parties.</b> Hosting, database, storage, email and the domain are billed to Citrine directly and are not included. Their prices and terms may change.</li>
+<li><b>Legal texts.</b> The NDA, privacy notice and terms are Citrine's lawyer's. The site records acceptance; it does not give legal advice.</li>
+<li><b>Browsers.</b> Latest two versions of Safari, Chrome, Edge and Firefox; iOS 16+ and Android 10+.</li>
+<li><b>Ownership.</b> All work transfers to Citrine on final payment. I may show the design in my portfolio only with Citrine's written permission, and never with property or client details.</li>
+<li><b>Confidentiality.</b> Everything Citrine shares, including property and owner details, is confidential. I will sign Citrine's NDA.</li>
+<li><b>Privacy.</b> Citrine is the data controller of enquirers' data; I handle it only to build and maintain the site.</li>
+<li><b>After launch.</b> Fixes to how the website works are free for life. There are no other commitments after launch.</li>
+<li><b>Validity.</b> This proposal and its price are valid for 30 days from December 2026.</li>
+</ul>
+</div></section>
+
+<section class="band band--grey" id="next"><div class="wrap">
+<h2>Next steps</h2>
+<p class="lede">I can start within two days of signing.</p>
+<div class="steps">
+<div class="step"><b>Read and mark up</b><p>Note any corrections to section 1, the understanding everything else rests on.</p></div>
+<div class="step"><b>Name the site</b><p>Choose the name, domain and logo version, and who is Admin and Agent.</p></div>
+<div class="step"><b>Confirm the price</b><p>Accept the scope and ₹40,000 (section 10); the first payment starts the work.</p></div>
+<div class="step"><b>Open the accounts</b><p>Create the hosting, database, storage and email accounts with my set-up guide.</p></div>
+</div>
+<p class="small">Arjun Murali · Freelance software developer · Thiruvananthapuram</p>
+</div></section>
+
+<script>
+{
+/* timeline rows: label, start day, end day, kind (bar, light, milestone) */
+const rows=[["Foundations: database, sign-in, storage, email",1,3,"bar"],["Back office: listings, enquiries, owners, team",3,8,"bar"],["Public site: all pages and filters",6,11,"bar"],["Testing, fixes, your review",12,14,"light"],["Release 1 live",15,15,"ms"],["Confidential listings and document room",16,20,"bar"],["Interest register, alerts, export, dashboard",21,22,"bar"],["Security review, testing, your review",23,24,"light"],["Release 2 live",25,25,"ms"]];
+const g=document.getElementById('gantt');
+let h='<div></div>';for(let d=1;d<=25;d++)h+=`<div class="h">${d===1||d%5===0?d:''}</div>`;
+h+=rows.map(([l,a,b,k])=>`<div class="lab">${l}</div>`+(a>1?`<div style="grid-column:span ${a-1}"></div>`:'')+(k==='ms'?`<div class="ms"><i></i></div>`:`<div class="bar${k==='light'?' bar--light':''}" style="grid-column:span ${b-a+1}">D${a}–${b}</div>`)+(b<25?`<div style="grid-column:span ${25-b}"></div>`:'')).join('');
+g.innerHTML=h;
+/* PDF pagination: a cover, then one sheet per section, each scaled to fit its page */
+let done=false;
+const paginate=()=>{if(done)return;done=true;document.documentElement.classList.add('pdf');
+const AVAIL=1810-72-104,WIDTH=1152;
+document.querySelectorAll('body > section.band').forEach(band=>{const wrap=band.querySelector(':scope > .wrap'),groups=[[]];[...wrap.children].forEach(el=>{if(el.classList.contains('pdf-page')&&groups.at(-1).length)groups.push([]);groups.at(-1).push(el)});band.replaceWith(...groups.map((g,i)=>{const sh=document.createElement('section');sh.className='sheet'+(band.classList.contains('band--grey')?' band--grey':'');if(!i)sh.id=band.id;const inn=document.createElement('div');inn.className='sheet__in '+wrap.className;g.forEach(el=>inn.append(el));if(i)inn.firstElementChild.style.marginTop='0';sh.append(inn);return sh}))});
+document.querySelectorAll('.sheet__in').forEach(inn=>{const W=inn.classList.contains('narrow')?780:WIDTH;let z=1.12;const set=()=>{inn.style.zoom=z;inn.style.width=(W/z)+'px'};set();for(let k=0;k<12;k++){const ht=inn.getBoundingClientRect().height;if(ht<=AVAIL)break;z=Math.max(.5,z*AVAIL/ht*.985);set()}});
+const all=[...document.querySelectorAll('.sheet')];all.forEach((sh,i)=>{const f=document.createElement('div');f.className='pdf-foot';f.innerHTML=`<span>Citrine Capital · Website proposal · December 2026</span><span>Page ${i+2} of ${all.length+1}</span>`;sh.append(f)});
+};
+if(/pdf/.test(location.search+location.hash)){const go=()=>Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(paginate);document.readyState==='complete'?go():addEventListener('load',go)}
+addEventListener('beforeprint',paginate);
+}
+</script>
+</body>
+</html>
