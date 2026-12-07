@@ -1,26 +1,52 @@
-@import "tailwindcss";
+/* Citrine Estates global styles. Tokens come from the hotel site, made neutral (design-system/DESIGN.md). */
+@import "tailwindcss" source(none);
+@import "../design-system/tokens.css";
+@import "../design-system/tailwind-theme.css";
+@import "./styles/neutral.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Only the app's own files are scanned for classes. */
+@source "../app";
+@source "../components";
 
+/* The theme file binds font utilities to the design system's families; point them at the roles set in neutral.css. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-heading);
+  --font-eyebrow: var(--font-eyebrow);
+  --font-ui: var(--font-ui);
+  --font-body: var(--font-body);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html, body { overflow-x: clip; }
+  :is(h1, h2, h3) { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: var(--nav-height-mobile); }
+  @media (min-width: 1024px) { html { scroll-padding-top: var(--nav-height); } }
+  body { -webkit-font-smoothing: antialiased; font-optical-sizing: auto; font-variant-numeric: lining-nums proportional-nums; }
+  /* ink ring with a white halo: visible on photos, on glass and on white */
+  :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 3px; box-shadow: 0 0 0 6px rgb(255 255 255 / 0.9); }
+  .on-photo :focus-visible { outline-color: var(--focus-ring-inverse); box-shadow: none; }
+}
+
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: calc(var(--layout-container-max) + 2 * var(--layout-gutter-desktop));
+    margin-inline: auto;
+    padding-inline: var(--layout-gutter-mobile);
   }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @media (min-width: 768px) { .wrap { padding-inline: var(--layout-gutter-tablet); } }
+  @media (min-width: 1024px) { .wrap { padding-inline: var(--layout-gutter-desktop); } }
+  .section { padding-block: 72px; }
+  @media (min-width: 1024px) { .section { padding-block: 120px; } }
+  /* Tracked caps, not small caps: the served fonts have no smcp */
+  .eyebrow { font-family: var(--font-eyebrow); font-size: var(--type-eyebrow-size); line-height: var(--type-eyebrow-leading); letter-spacing: var(--type-eyebrow-tracking); font-weight: var(--type-eyebrow-weight); text-transform: uppercase; }
+  .text-link {
+    display: inline-flex; align-items: center; gap: 0.5em; padding-block: 6px;
+    font-family: var(--font-ui); font-size: var(--type-ui-size); line-height: 20px; font-weight: 500; letter-spacing: var(--type-ui-tracking);
+    color: var(--text-primary); text-decoration: none; border-bottom: 1px solid currentColor;
+    transition: border-color var(--duration-fast) var(--easing-standard);
+  }
+  .text-link:hover { border-bottom-color: transparent; }
 }
