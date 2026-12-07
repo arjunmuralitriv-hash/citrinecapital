@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Outfit, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
+import { GlassHighlight } from "@/components/brand/glass-highlight";
 
 // Newsreader for display and headings, Source Serif 4 for reading, Outfit for UI (the hotel site's roles).
 const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap", style: ["normal", "italic"] });
@@ -17,7 +18,10 @@ export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${newsreader.variable} ${outfit.variable} ${sourceSerif.variable}`}>
-      <body className="bg-surface-page font-body text-body text-fg-primary">{children}</body>
+      <body className="bg-surface-page font-body text-body text-fg-primary">
+        <GlassHighlight />
+        {children}
+      </body>
     </html>
   );
 }
