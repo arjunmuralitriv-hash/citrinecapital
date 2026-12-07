@@ -46,7 +46,7 @@ export function ListingCard({ href, title, place, keys, price, status, image }: 
               {keys} keys
             </span>
           )}
-          <span className="font-medium [overflow-wrap:anywhere]">{formatPrice(price)}</span>
+          <span data-price className="font-medium [overflow-wrap:anywhere]">{formatPrice(price)}</span>
         </div>
       </div>
     </article>

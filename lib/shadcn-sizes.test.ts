@@ -19,3 +19,4 @@ for (const slot of ["popover-content", "dropdown-menu-content", "select-content"
   test(`${slot} is glass`, () => assert.match(rule(slot), /backdrop-filter/));
 test("dialogs are solid white", () => assert.match(rule("dialog-content"), /background:\s*var\(--surface-raised\)/));
 test("small controls are 44 px", () => assert.match(css, /\[data-size="sm"\][^{]*\{[^}]*height:\s*44px/));
+test("shadcn controls keep the ink focus ring", () => assert.match(css, /\[data-slot\]:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--focus-ring\)/));
