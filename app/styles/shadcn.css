@@ -1,0 +1,55 @@
+/* shadcn/ui restyled to the house system, keyed on the components' data-slot attributes so a re-added component keeps it.
+   Unlayered on purpose: it must win over the utility classes inside the components. */
+
+/* form controls: 48 px, 44 px small; the UI face at 15 px; 8 px radius */
+[data-slot="input"], [data-slot="select-trigger"], [data-slot="input-group"],
+[data-slot="toggle"], [data-slot="toggle-group-item"] {
+  height: 48px; border-radius: var(--radius-md); font-family: var(--font-ui); font-size: var(--type-ui-size);
+}
+[data-slot="input"], [data-slot="select-trigger"] { padding-inline: var(--space-4); background: var(--surface-raised); }
+[data-slot="select-trigger"] { width: 100%; }
+:is([data-slot="input"], [data-slot="select-trigger"], [data-slot="toggle"], [data-slot="toggle-group-item"], [data-slot="input-group"])[data-size="sm"] { height: 44px; }
+[data-slot="textarea"] { min-height: 96px; border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-family: var(--font-ui); font-size: var(--type-ui-size); background: var(--surface-raised); }
+[data-slot="input-group"] [data-slot="input-group-control"] { height: 100%; }
+[data-slot="label"], [data-slot="field-label"] { font-family: var(--font-ui); font-size: var(--type-ui-size); font-weight: 500; }
+[data-slot="field-description"], [data-slot="field-error"] { font-family: var(--font-ui); font-size: 14px; }
+/* errors are shown in words and an icon, never in red: weight and the ink border carry them */
+[data-slot="field-error"] { color: var(--text-primary); font-weight: 500; }
+[aria-invalid="true"]:is([data-slot="input"], [data-slot="select-trigger"], [data-slot="textarea"]) { border-color: var(--text-primary); border-width: 2px; }
+[data-slot="checkbox"], [data-slot="radio-group-item"] { width: 20px; height: 20px; }
+
+/* tables: rows at least 48 px, the UI face */
+[data-slot="table"] { font-family: var(--font-ui); font-size: var(--type-ui-size); }
+[data-slot="table-head"], [data-slot="table-cell"] { height: 48px; padding-inline: var(--space-3); }
+[data-slot="table-head"] { color: var(--text-muted); font-weight: 500; }
+
+/* floating surfaces: the header menus' glass (78 % white, blurred) */
+[data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"] {
+  background: rgb(var(--glass-light) / 0.78);
+  -webkit-backdrop-filter: blur(20px) saturate(0.7); backdrop-filter: blur(20px) saturate(0.7);
+  border: 1px solid rgb(0 0 0 / 0.08); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);
+  font-family: var(--font-ui); font-size: var(--type-ui-size);
+}
+:is([data-slot="dropdown-menu-item"], [data-slot="select-item"], [data-slot="command-item"]) { min-height: 44px; border-radius: var(--radius-md); }
+[data-slot="tooltip-content"] {
+  background: rgb(var(--glass-ink) / var(--glass-ink-a)); color: #FFFFFF;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  font-family: var(--font-ui); font-size: 13px; border-radius: var(--radius-md);
+}
+/* dialogs and sheets carry forms: solid white, so text never sits on a moving backdrop */
+[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"] {
+  background: var(--surface-raised); border-radius: var(--radius-xl); box-shadow: var(--shadow-xl); font-family: var(--font-ui);
+}
+[data-slot="sheet-content"] { border-radius: 0; }
+[data-slot="dialog-overlay"], [data-slot="alert-dialog-overlay"], [data-slot="sheet-overlay"] { background: rgb(0 0 0 / 0.32); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+:is([data-slot="dialog-title"], [data-slot="alert-dialog-title"], [data-slot="sheet-title"]) { font-family: var(--font-heading); font-size: var(--type-h4-size); line-height: var(--type-h4-leading); font-weight: 400; }
+
+/* badges: neutral pills; state is in the label and icon */
+[data-slot="badge"] { font-family: var(--font-ui); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; border-radius: var(--radius-pill); height: 24px; padding-inline: 10px; }
+[data-slot="card"] { border-radius: var(--card-radius); box-shadow: var(--shadow-sm); }
+[data-slot="tabs-list"] { font-family: var(--font-ui); }
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="select-content"] { background: var(--surface-raised); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  [data-slot="tooltip-content"] { background: #1B1B1B; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
