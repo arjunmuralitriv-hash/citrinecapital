@@ -1,0 +1,63 @@
+import Image from "next/image";
+import Link from "next/link";
+import { BedDoubleIcon, ImageOffIcon } from "lucide-react";
+import { formatPrice, type Price } from "@/lib/price";
+import type { ListingStatus } from "@/lib/status";
+import { StatusBadge } from "./status-badge";
+import type { Mode } from "./mode-switch";
+
+export type ListingCardProps = {
+  href: string;
+  title: string;
+  place: string;
+  keys?: number;
+  mode: Mode;
+  price: Price;
+  status: ListingStatus;
+  image?: { src: string; alt: string };
+};
+
+/** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
+export function ListingCard({ href, title, place, keys, price, status, image }: ListingCardProps) {
+  return (
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
+      <div className="relative aspect-[4/3] bg-surface-subtle">
+        {image ? (
+          <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+        ) : (
+          <div className="grid size-full place-items-center text-fg-muted">
+            <ImageOffIcon aria-hidden="true" className="size-8" />
+            <span className="sr-only">No photo yet</span>
+          </div>
+        )}
+        <div className="absolute top-3 left-3">
+          <StatusBadge status={status} />
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-5">
+        <h3 className="font-heading text-h4 [overflow-wrap:anywhere]">
+          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
+        </h3>
+        <p className="font-ui text-ui text-fg-secondary [overflow-wrap:anywhere]">{place}</p>
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui">
+          {keys !== undefined && (
+            <span className="inline-flex items-center gap-1.5 text-fg-secondary">
+              <BedDoubleIcon aria-hidden="true" className="size-4" />
+              {keys} keys
+            </span>
+          )}
+          <span className="font-medium [overflow-wrap:anywhere]">{formatPrice(price)}</span>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+/** The grid listings sit in: as many columns as fit at 20 rem, one on phones; grows by wrapping. */
+export function ListingGrid({ children }: { children: React.ReactNode }) {
+  return (
+    <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))]">
+      {children}
+    </div>
+  );
+}

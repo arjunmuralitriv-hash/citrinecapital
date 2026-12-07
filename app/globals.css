@@ -19,6 +19,15 @@
   --font-eyebrow: var(--font-eyebrow);
   --font-ui: var(--font-ui);
   --font-body: var(--font-body);
+  /* the radius scale shadcn's classes use, on the tokens (the theme file resets Tailwind's own) */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: 28px;
+  --radius-3xl: 32px;
+  --radius-4xl: 36px;
+  --radius-pill: var(--radius-pill);
   /* shadcn components use font-sans: the UI face */
   --font-sans: var(--font-ui);
   --color-sidebar-ring: var(--sidebar-ring);

@@ -42,3 +42,8 @@ test("light only: no dark: utilities in components (Tailwind's default dark vari
   const hits = readdirSync("components/ui").filter((f) => /(^|[\s"'`])dark:/.test(readFileSync(`components/ui/${f}`, "utf8")));
   assert.deepEqual(hits, []);
 });
+
+test("the radius utilities shadcn uses exist (the theme file resets Tailwind's)", () => {
+  const theme = css.match(/@theme inline \{([\s\S]*?)\n\}/)?.[1] ?? "";
+  for (const r of ["sm", "md", "lg", "xl", "2xl", "pill"]) assert.match(theme, new RegExp(`--radius-${r}:`), r);
+});
