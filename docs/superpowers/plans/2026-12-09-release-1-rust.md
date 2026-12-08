@@ -11,6 +11,8 @@ This replaces the stack, architecture, build order and checks in `2026-12-09-rel
 
 Only *how* it is built changes.
 
+**Decided (user, 2026-12-09): Rust, full scope, Release 1 on working day 20.**
+
 ## What changes for the client (decide before building)
 
 1. **Hosting moves off Vercel.** A long-running Rust server fits a container host better than Vercel's functions. Recommended host: **Fly.io**, Mumbai region (`bom`), about US$5–15 a month for one small machine plus Postgres egress. This replaces "Vercel Pro about US$20 a month per team member" in the proposal's third-party bills.
