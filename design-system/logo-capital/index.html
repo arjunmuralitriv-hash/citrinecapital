@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citrine Capital — logo directions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&family=Outfit:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#1D1D1F;--ink2:#6E6E73;--line:#E5E5EA;--grey:#F5F5F7}
+*{box-sizing:border-box;margin:0}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--ink);background:#fff;width:1600px}
+.sheet{padding:96px 112px;border-bottom:1px solid var(--line);break-after:page}
+.eyebrow{font:500 13px/1 Outfit;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+h1{font:300 76px/1.05 Newsreader;letter-spacing:-.01em;margin:20px 0 24px}
+h2{font:400 44px/1.1 Newsreader;margin:14px 0 14px}
+p.lede{font:400 20px/1.55 Outfit;color:var(--ink2);max-width:62ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:24px;margin-top:40px}
+.tile{border-radius:20px;min-height:360px;display:grid;place-items:center;padding:56px;position:relative}
+.cover .tile{padding:40px}.cover .b img{width:64px}.cover .b{gap:16px}.cover .b .t{font-size:38px}.cover .c .t1{font-size:44px}.cover .c .t2{font-size:12px}
+.tile.w{background:#fff;border:1px solid var(--line)}
+.tile.g{background:var(--grey)}
+.tile.d{background:linear-gradient(135deg,#2C2C2E,#111113);color:#fff}
+.tile .cap{position:absolute;left:24px;bottom:20px;font:500 12px/1 Outfit;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.tile.d .cap{color:#A1A1A6}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:32px;margin-top:40px;font:400 17px/1.6 Outfit;color:#3A3A3C}
+.notes b{display:block;font:500 13px/1 Outfit;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-bottom:10px}
+
+/* A: endorsed lockup */
+.a{display:flex;flex-direction:column;align-items:center;width:min(100%,520px);container-type:inline-size}
+.a img{width:100%}
+.a .word{font:600 8.4cqi/1 Cinzel;letter-spacing:.62em;margin:18px -.62em 0 0;color:var(--ink)}
+.d .a .word{color:#fff}
+
+/* B: butterfly + serif */
+.b{display:flex;align-items:center;gap:22px}
+.b img{width:92px}
+.b .t{font:400 58px/1 Newsreader;letter-spacing:-.005em;white-space:nowrap}
+.b .t span{font-weight:300;color:var(--ink2)}
+.d .b .t span{color:#A1A1A6}
+.bs{display:flex;flex-direction:column;align-items:center;gap:18px}
+.bs img{width:120px}
+.bs .t1{font:400 52px/1 Newsreader}
+.bs .t2{font:500 15px/1 Outfit;letter-spacing:.5em;margin-right:-.5em;text-transform:uppercase;color:var(--ink2)}
+.d .bs .t2{color:#A1A1A6}
+
+/* C: typographic */
+.c{display:flex;flex-direction:column;align-items:center}
+.c .t1{font:400 46px/1 Newsreader;letter-spacing:.32em;margin-right:-.32em}
+.c .rule{width:100%;height:1px;background:currentColor;opacity:.5;margin:20px 0 18px}
+.c .t2{font:500 15px/1 Outfit;letter-spacing:.9em;margin-right:-.9em}
+.cm{width:148px;height:148px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;font:300 64px/1 Newsreader;letter-spacing:-.04em}
+
+/* In use */
+.nav{width:100%;height:84px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;border:1px solid var(--line);background:rgba(255,255,255,.8)}
+.nav .links{display:flex;gap:28px;font:400 15px/1 Outfit;color:#3A3A3C}
+.nav .btn{font:500 14px/1 Outfit;color:#fff;background:linear-gradient(#3A3A3C,#1D1D1F);padding:13px 20px;border-radius:999px}
+.navs{display:grid;gap:16px;margin-top:40px}
+.nav .a{width:170px}.nav .a .word{margin-top:6px}
+.nav .b img{width:40px}.nav .b{gap:12px}.nav .b .t{font-size:28px}
+.nav .c .t1{font-size:26px}.nav .c .rule{margin:7px 0 6px}.nav .c .t2{font-size:8px}
+.icons{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-top:40px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:10px;font:500 12px/1 Outfit;color:var(--ink2);letter-spacing:.1em;text-transform:uppercase}
+.app{width:180px;height:180px;border-radius:40px;display:grid;place-items:center}
+.app.w{background:#fff;border:1px solid var(--line)}
+.app.d{background:linear-gradient(135deg,#2C2C2E,#111113);color:#fff}
+.app img{width:120px}
+.fav{display:flex;gap:16px;align-items:flex-end}
+.rec{margin-top:40px;border-radius:24px;padding:48px 56px;background:linear-gradient(135deg,#2C2C2E,#111113);color:#fff}
+.rec h2{color:#fff}.rec p{font:400 19px/1.6 Outfit;color:#D1D1D6;max-width:70ch;margin-top:10px}
+</style>
+</head>
+<body>
+
+<section class="sheet">
+  <div class="eyebrow">Citrine Capital · Identity · December 2026</div>
+  <h1>Three logo directions</h1>
+  <p class="lede">Citrine Capital sells and leases hotels and resorts to owners and investors. The mark has to do two things at once: show that it belongs to the Citrine family, and read as a firm you would trust with a property worth many crores. Each direction below takes a different balance. The Citrine wordmark and butterfly are used exactly as they appear in the client's master logo file, never redrawn or recoloured.</p>
+  <div class="row cover">
+    <div class="tile w"><div class="a"><img src="parts/citrine-wordmark.png" alt=""><div class="word">Capital</div></div><span class="cap">A · Endorsed</span></div>
+    <div class="tile w"><div class="b"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t">Citrine <span>Capital</span></div></div><span class="cap">B · Butterfly and serif</span></div>
+    <div class="tile w"><div class="c"><div class="t1">CITRINE</div><div class="rule"></div><div class="t2">CAPITAL</div></div><span class="cap">C · Type only</span></div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="eyebrow">Direction A</div>
+  <h2>Endorsed: the Citrine wordmark, with Capital</h2>
+  <p class="lede">The full Citrine wordmark and butterfly, cut from the master file without the "Hotels and Resorts Pvt. Ltd." line. "Capital" takes its place, set in Cinzel, a Roman capital close to the Trajan of the original tagline.</p>
+  <div class="row">
+    <div class="tile w"><div class="a"><img src="parts/citrine-wordmark.png" alt=""><div class="word">Capital</div></div><span class="cap">On white</span></div>
+    <div class="tile d"><div class="a"><img src="parts/citrine-wordmark.png" alt=""><div class="word">Capital</div></div><span class="cap">On graphite</span></div>
+  </div>
+  <div class="notes">
+    <div><b>For</b>Instant recognition: anyone who knows Citrine Hotels sees the same logo. No new artwork to approve.</div>
+    <div><b>Against</b>The pink-to-orange wordmark is a hotel guest's logo. On a site for buying a resort it can read as a booking site, and it fights the neutral, graphite design of the new site.</div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="eyebrow">Direction B</div>
+  <h2>The butterfly, with "Citrine Capital" in Newsreader</h2>
+  <p class="lede">The butterfly alone, in its own colours, as the family sign. The name is set in Newsreader, the display serif of the Citrine Capital design system, with "Capital" one step lighter. Horizontal for the site header, stacked for documents and the cover of a fact sheet.</p>
+  <div class="row">
+    <div class="tile w"><div class="b"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t">Citrine <span>Capital</span></div></div><span class="cap">Horizontal</span></div>
+    <div class="tile d"><div class="b"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t">Citrine <span>Capital</span></div></div><span class="cap">On graphite</span></div>
+  </div>
+  <div class="row">
+    <div class="tile g"><div class="bs"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t1">Citrine</div><div class="t2">Capital</div></div><span class="cap">Stacked</span></div>
+    <div class="tile d"><div class="bs"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t1">Citrine</div><div class="t2">Capital</div></div><span class="cap">Stacked, on graphite</span></div>
+  </div>
+  <div class="notes">
+    <div><b>For</b>The butterfly ties it to Citrine Hotels at a glance; the serif name reads like a private bank or an investment house. The only colour on the page is the butterfly, which is how the design system is meant to work.</div>
+    <div><b>Against</b>A new lockup for the client to approve. The butterfly is detailed, so below about 24 px it needs the favicon version already cut for the hotel site.</div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="eyebrow">Direction C</div>
+  <h2>Type only: CITRINE over a fine rule</h2>
+  <p class="lede">No artwork at all. Spaced Newsreader capitals, a hairline rule and "CAPITAL" in small spaced Outfit. Ink on white, white on graphite. A ringed "C" serves as the seal and app icon.</p>
+  <div class="row">
+    <div class="tile w"><div class="c"><div class="t1">CITRINE</div><div class="rule"></div><div class="t2">CAPITAL</div></div><span class="cap">On white</span></div>
+    <div class="tile d"><div class="c"><div class="t1">CITRINE</div><div class="rule"></div><div class="t2">CAPITAL</div></div><span class="cap">On graphite</span></div>
+    <div class="tile g"><div class="cm">C</div><span class="cap">Seal</span></div>
+  </div>
+  <div class="notes">
+    <div><b>For</b>The quietest and most "capital" of the three: it looks like a fund or a family office. Reproduces anywhere, in one colour.</div>
+    <div><b>Against</b>Loses the visible link to Citrine Hotels, which is part of what makes the firm credible to owners. Spaced serif capitals are also common among property firms.</div>
+  </div>
+</section>
+
+<section class="sheet">
+  <div class="eyebrow">In use</div>
+  <h2>In the site header, and as an icon</h2>
+  <div class="navs">
+    <div class="nav"><div class="a"><img src="parts/citrine-wordmark.png" alt=""><div class="word">Capital</div></div><div class="links"><span>Buy</span><span>Lease</span><span>List your property</span><span>About</span></div><span class="btn">Enquire</span></div>
+    <div class="nav"><div class="b"><img src="parts/butterfly@1200dpi.png" alt=""><div class="t">Citrine <span>Capital</span></div></div><div class="links"><span>Buy</span><span>Lease</span><span>List your property</span><span>About</span></div><span class="btn">Enquire</span></div>
+    <div class="nav"><div class="c"><div class="t1">CITRINE</div><div class="rule"></div><div class="t2">CAPITAL</div></div><div class="links"><span>Buy</span><span>Lease</span><span>List your property</span><span>About</span></div><span class="btn">Enquire</span></div>
+  </div>
+  <div class="icons">
+    <div class="ic"><div class="app w"><img src="parts/butterfly@1200dpi.png" alt=""></div>A and B · app icon</div>
+    <div class="ic"><div class="app d"><img src="parts/butterfly@1200dpi.png" alt=""></div>A and B · on graphite</div>
+    <div class="ic"><div class="app d"><div class="cm" style="width:120px;height:120px;font-size:54px">C</div></div>C · app icon</div>
+    <div class="ic"><div class="fav"><img src="parts/butterfly@1200dpi.png" alt="" style="width:32px"><img src="parts/butterfly@1200dpi.png" alt="" style="width:16px"></div>Favicon 32 · 16</div>
+  </div>
+  <div class="rec">
+    <div class="eyebrow" style="color:#A1A1A6">Recommendation</div>
+    <h2>Direction B</h2>
+    <p>It keeps the one part of the Citrine logo that works at every size and on every background, the butterfly, and pairs it with a name that looks at home on an investment memorandum. The new site stays neutral and graphite, with the butterfly as its only colour. Once a direction is chosen, I will prepare the master files: SVG and PNG for light and dark, favicon, app icon, social image and the email signature version.</p>
+  </div>
+</section>
+
+</body>
+</html>
