@@ -10,6 +10,12 @@ export class NotAllowed extends Error {
   }
 }
 
+/** For route handlers: the staff member if signed in and allowed `p`, else null (answer 401/403, don't redirect). */
+export async function staffWith(p: Permission) {
+  const s = await (await getAuth()).api.getSession({ headers: await headers() });
+  return s && !s.user.banned && can(s.user.role, p) ? s.user : null;
+}
+
 /** The signed-in staff member, or a redirect to sign in. Use at the top of every admin page. */
 export async function requireStaff() {
   const s = await (await getAuth()).api.getSession({ headers: await headers() });

@@ -47,3 +47,5 @@ next-env.d.ts
 /.pglite/
 /.mail/
 !.env.example
+/target/
+/public/uploads/
