@@ -10,7 +10,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test \"lib/**/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node lib/db/migrate.ts"
+    "db:migrate": "node lib/db/migrate.ts",
+    "db:seed": "node scripts/seed.ts",
+    "invite": "node scripts/invite.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "^1.7.30",
