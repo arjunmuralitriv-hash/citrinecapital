@@ -57,7 +57,7 @@ export default async function Home() {
                     <span className="block font-heading text-h2">{c.title}</span>
                     <span className="mt-1 block font-ui text-body">{c.line}</span>
                   </span>
-                  <span className="flex flex-wrap items-center justify-between gap-2 font-ui text-ui text-fg-secondary">
+                  <span className="flex flex-wrap items-center justify-between gap-2 font-ui text-ui">
                     {c.n ? count(c.n, c.mode) : "New properties coming"}
                     <ArrowRightIcon aria-hidden="true" className="size-5 text-fg-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                   </span>

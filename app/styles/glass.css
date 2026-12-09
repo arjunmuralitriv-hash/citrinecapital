@@ -64,6 +64,10 @@
   }
   :is(.glass, .btn-secondary, .icon-btn):not(.glass-ink, .glass-dark, .icon-btn-plain):hover::after { opacity: 1; }
   .lg-refract :is(.btn-primary, .btn-secondary, .icon-btn:not(.icon-btn-plain)) { backdrop-filter: url(#lg-refract) blur(var(--g-blur)) saturate(var(--g-sat)); }
+  /* No glass on glass (Apple's Liquid Glass rule): a control on a glass bar (Enquire in the header, the phone bar's action,
+     the compare dock, the active option of a segmented control) is a fill on that pane, not a second pane sampling the
+     first. It keeps its colour, edge and highlight; only its own backdrop goes, which also saves a blur per control. */
+  .glass :is(.btn-primary, .btn-secondary, .icon-btn:not(.icon-btn-plain)) { -webkit-backdrop-filter: none; backdrop-filter: none; }
   :is(a, button):is(.btn, .icon-btn:not(.icon-btn-plain)):hover { transform: translateY(-1px); }
   :is(a, button):is(.btn, .icon-btn:not(.icon-btn-plain)):active { transform: translateY(0) scale(0.985); box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.6); }
   :is(.btn, .icon-btn):focus-visible { outline-offset: 2px; }
