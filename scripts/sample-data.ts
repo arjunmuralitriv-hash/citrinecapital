@@ -16,12 +16,14 @@ const PHOTOS: Record<string, string> = {
 };
 export const photosFor = (slug: string): string[] => (PHOTOS[slug] ? [PHOTOS[slug]] : []);
 
+import type { LeaseModel, Setting } from "../lib/search.ts";
 type Status = "draft" | "live" | "under_offer" | "sold" | "leased";
 export type SampleListing = {
   slug: string; type: "hotel" | "resort"; forSale?: boolean; forLease?: boolean; status: Status; daysAgo: number;
   title: string; country: string; region: string; city: string; lat: number; lng: number; airportKm: number;
   keys: number; builtAreaM2: number; landAreaM2: number; areaUnit: "sqm" | "acre" | "hectare"; yearBuilt: number;
-  classification?: string; amenities: string[]; currency: string;
+  classification?: string; amenities: string[]; settings: Setting[]; currency: string;
+  leaseModel?: LeaseModel; leaseMinYears?: number;
   salePrice?: number; rent?: number; rentPeriod?: "month" | "year";
   saleTerms?: string; leaseTerms?: string; highlights: string[]; about: string;
 };
@@ -31,7 +33,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-cliffside-beach-resort", type: "resort", forSale: true, status: "live", daysAgo: 6,
     title: "Cliffside beach resort with sea-view villas", country: "India", region: "Kerala", city: "Varkala",
     lat: 8.7379, lng: 76.7163, airportKm: 42, keys: 48, builtAreaM2: 6200, landAreaM2: 20234, areaUnit: "acre", yearBuilt: 2014,
-    classification: "4-star", amenities: ["Pool", "Spa", "Beach access", "Restaurant", "Event lawn"], currency: "INR",
+    classification: "4-star", amenities: ["Pool", "Spa", "Beach access", "Restaurant", "Event lawn"], settings: ["beach"], currency: "INR",
     salePrice: crore(62), saleTerms: "Freehold. Sold with furniture, fittings and the operating licence; staff transfer to be agreed.",
     highlights: ["Direct steps to the beach", "48 keys incl. 12 pool villas", "Ayurveda spa with 6 treatment rooms", "Room for 20 more keys on the upper plot"],
     about: "A terraced resort on the cliff, with most rooms facing the sea and a lawn that hosts weddings of up to 250 guests.",
@@ -40,7 +42,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-tea-estate-bungalow-hotel", type: "hotel", forLease: true, status: "leased", daysAgo: 40,
     title: "Tea estate bungalow hotel in the hills", country: "India", region: "Kerala", city: "Munnar",
     lat: 10.0889, lng: 77.0595, airportKm: 110, keys: 22, builtAreaM2: 2400, landAreaM2: 40469, areaUnit: "acre", yearBuilt: 1938,
-    classification: "Heritage", amenities: ["Restaurant", "Library", "Walking trails", "Fireplace lounge"], currency: "INR",
+    classification: "Heritage", amenities: ["Restaurant", "Library", "Walking trails", "Fireplace lounge"], settings: ["hills", "heritage"], leaseModel: "fixed_rent", leaseMinYears: 15, currency: "INR",
     rent: lakh(9.5), rentPeriod: "month", leaseTerms: "15-year lease, 3-year lock-in, 5% escalation every 3 years. Security deposit of 12 months.",
     highlights: ["Restored 1930s planter's bungalow", "10 acres of tea and cardamom", "Valley views from every room"],
     about: "A planter's bungalow and two newer wings, run as a small country hotel. Lessee takes over operations and staff.",
@@ -49,7 +51,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-backwater-lake-resort", type: "resort", forSale: true, forLease: true, status: "live", daysAgo: 8,
     title: "Backwater lake resort with private jetty", country: "India", region: "Kerala", city: "Kumarakom",
     lat: 9.6175, lng: 76.4301, airportKm: 85, keys: 36, builtAreaM2: 4100, landAreaM2: 32375, areaUnit: "acre", yearBuilt: 2009,
-    classification: "4-star", amenities: ["Pool", "Spa", "Jetty", "Restaurant", "Houseboat mooring"], currency: "INR",
+    classification: "4-star", amenities: ["Pool", "Spa", "Jetty", "Restaurant", "Houseboat mooring"], settings: ["backwater"], leaseModel: "fixed_plus_share", leaseMinYears: 10, currency: "INR",
     salePrice: crore(41), rent: lakh(14), rentPeriod: "month",
     saleTerms: "Freehold, clear title. Price includes two houseboats.", leaseTerms: "Minimum 10 years. Fixed rent plus 8% of room revenue above an agreed base.",
     highlights: ["400 m of lake frontage", "Private jetty and two houseboats", "Infinity pool over the water"],
@@ -59,7 +61,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-palace-heritage-hotel", type: "hotel", forSale: true, status: "under_offer", daysAgo: 21,
     title: "Lakeside palace heritage hotel", country: "India", region: "Rajasthan", city: "Udaipur",
     lat: 24.5854, lng: 73.7125, airportKm: 24, keys: 64, builtAreaM2: 11800, landAreaM2: 16187, areaUnit: "acre", yearBuilt: 1890,
-    classification: "Heritage Grand", amenities: ["Pool", "Spa", "Banquet hall", "Rooftop restaurant", "Courtyards"], currency: "INR",
+    classification: "Heritage Grand", amenities: ["Pool", "Spa", "Banquet hall", "Rooftop restaurant", "Courtyards"], settings: ["heritage", "city"], currency: "INR",
     salePrice: crore(118), saleTerms: "Sale of the operating company. Heritage listing restrictions apply to the façade.",
     highlights: ["19th-century palace on the lake", "Banquet hall for 600 guests", "Steady wedding calendar"],
     about: "A restored palace with suites around three courtyards and a rooftop restaurant looking across the lake.",
@@ -68,7 +70,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-goa-boutique-hotel", type: "hotel", forLease: true, status: "live", daysAgo: 1,
     title: "Boutique hotel in a Portuguese villa", country: "India", region: "Goa", city: "Assagao",
     lat: 15.5946, lng: 73.7685, airportKm: 38, keys: 14, builtAreaM2: 1650, landAreaM2: 4047, areaUnit: "acre", yearBuilt: 1902,
-    amenities: ["Pool", "Restaurant", "Bar", "Garden"], currency: "INR",
+    amenities: ["Pool", "Restaurant", "Bar", "Garden"], settings: ["heritage", "beach"], leaseModel: "fixed_rent", leaseMinYears: 9, currency: "INR",
     rent: lakh(78), rentPeriod: "year", leaseTerms: "9-year lease, renewable. Fit-out allowance negotiable.",
     highlights: ["Restored Indo-Portuguese villa", "Restaurant with its own following", "Ten minutes from the beach"],
     about: "A small, design-led hotel in a restored villa with a courtyard pool and a well-known restaurant.",
@@ -77,7 +79,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-mountain-lodge", type: "resort", forSale: true, status: "draft", daysAgo: 0,
     title: "Mountain lodge with orchard and river frontage", country: "India", region: "Himachal Pradesh", city: "Manali",
     lat: 32.2432, lng: 77.1892, airportKm: 50, keys: 28, builtAreaM2: 3000, landAreaM2: 24281, areaUnit: "acre", yearBuilt: 2017,
-    amenities: ["Restaurant", "Spa", "Orchard", "River access"], currency: "INR",
+    amenities: ["Restaurant", "Spa", "Orchard", "River access"], settings: ["hills", "forest"], currency: "INR",
     salePrice: crore(27.5), saleTerms: "Freehold. Seller open to a staged payment over 12 months.",
     highlights: ["Six acres of apple orchard", "River frontage", "Open year-round"],
     about: "Stone-and-timber cottages between an orchard and the river, busy in summer and the snow season.",
@@ -86,7 +88,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-langkawi-island-resort", type: "resort", forSale: true, status: "live", daysAgo: 10,
     title: "Island resort on a private bay", country: "Malaysia", region: "Kedah", city: "Langkawi",
     lat: 6.35, lng: 99.8, airportKm: 18, keys: 96, builtAreaM2: 14500, landAreaM2: 60703, areaUnit: "hectare", yearBuilt: 2006,
-    classification: "5-star", amenities: ["Pool", "Spa", "Beach access", "Kids' club", "Three restaurants", "Marina"], currency: "MYR",
+    classification: "5-star", amenities: ["Pool", "Spa", "Beach access", "Kids' club", "Three restaurants", "Marina"], settings: ["island", "beach", "forest"], currency: "MYR",
     salePrice: cents(148_000_000), saleTerms: "Leasehold to 2091. Sale includes the management contract option.",
     highlights: ["Private bay and beach", "96 keys incl. 30 villas", "Room to add 40 villas"],
     about: "A resort on its own bay, with villas in the rainforest above the beach.",
@@ -95,7 +97,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-mallorca-finca-hotel", type: "hotel", forSale: true, forLease: true, status: "live", daysAgo: 2,
     title: "Finca hotel among olive groves", country: "Spain", region: "Balearic Islands", city: "Mallorca",
     lat: 39.6953, lng: 2.9131, airportKm: 35, keys: 24, builtAreaM2: 2900, landAreaM2: 120000, areaUnit: "hectare", yearBuilt: 1750,
-    amenities: ["Pool", "Restaurant", "Olive groves", "Event courtyard"], currency: "EUR",
+    amenities: ["Pool", "Restaurant", "Olive groves", "Event courtyard"], settings: ["heritage", "hills"], leaseModel: "fixed_rent", leaseMinYears: 20, currency: "EUR",
     salePrice: cents(18_500_000), rent: cents(1_150_000), rentPeriod: "year",
     saleTerms: "Freehold with tourist licence for 24 keys.", leaseTerms: "20-year operating lease, rent indexed to CPI.",
     highlights: ["18th-century finca", "12 hectares of olive groves", "Licensed for 24 keys"],
@@ -105,7 +107,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-city-business-hotel", type: "hotel", forSale: true, status: "live", daysAgo: 4,
     title: "City-centre business hotel", country: "India", region: "Karnataka", city: "Bengaluru",
     lat: 12.9716, lng: 77.5946, airportKm: 35, keys: 120, builtAreaM2: 9800, landAreaM2: 3200, areaUnit: "sqm", yearBuilt: 2012,
-    classification: "4-star", amenities: ["Restaurant", "Bar", "Meeting rooms", "Gym"], currency: "INR",
+    classification: "4-star", amenities: ["Restaurant", "Bar", "Meeting rooms", "Gym"], settings: ["city"], currency: "INR",
     salePrice: crore(95), highlights: ["120 keys", "Eight meeting rooms", "Steady corporate base"],
     about: "A business hotel close to the central business district.",
   },
@@ -113,7 +115,7 @@ export const LISTINGS: SampleListing[] = [
     slug: "sample-desert-camp-resort", type: "resort", forLease: true, status: "live", daysAgo: 3,
     title: "Luxury desert camp among the dunes", country: "India", region: "Rajasthan", city: "Jaisalmer",
     lat: 26.9157, lng: 70.9083, airportKm: 17, keys: 30, builtAreaM2: 1500, landAreaM2: 40469, areaUnit: "acre", yearBuilt: 2019,
-    amenities: ["Pool", "Restaurant", "Stargazing deck"], currency: "INR",
+    amenities: ["Pool", "Restaurant", "Stargazing deck"], settings: ["desert"], leaseModel: "fixed_rent", leaseMinYears: 10, currency: "INR",
     rent: lakh(6), rentPeriod: "month", leaseTerms: "Seasonal operation, October to March. 10-year lease with a 3-year lock-in.",
     highlights: ["30 tented suites on raised decks", "Dune views at sunset", "Pool and open-air dining"],
     about: "Tented suites on timber decks among the dunes, run as a winter-season camp.",
@@ -139,3 +141,12 @@ export const OWNERS = [
   { ownerName: "Lucía Ferrer", email: "lucia.ferrer@example.test", company: null, state: "contacted", facts: { type: "hotel", keys: 18, country: "Spain", region: "Andalusia", city: "Ronda", offer: "lease" } },
   { ownerName: "S. Pillai", email: "s.pillai@example.test", company: "Pillai Hotels", state: "declined", declineReason: "Outside the hotels-and-resorts brief (serviced apartments).", facts: { type: "hotel", keys: 60, country: "India", region: "Tamil Nadu", city: "Chennai", offer: "sale" } },
 ] as const;
+
+// Searches that found nothing, as the Demand panel counts them (made up, like everything here).
+export const MISSES = [
+  { search: "mode=buy&country=India&setting=island", count: 9 },
+  { search: "mode=buy&region=Kerala&setting=hills&keysMin=40", count: 6 },
+  { search: "mode=lease&region=Goa&setting=beach", count: 5 },
+  { search: "mode=buy&currency=INR&priceMax=300000000&setting=beach", count: 4 },
+  { search: "mode=lease&country=Spain&lease=revenue_share", count: 2 },
+];

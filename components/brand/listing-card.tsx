@@ -15,10 +15,14 @@ export type ListingCardProps = {
   price: Price;
   status: ListingStatus;
   image?: { src: string; alt: string };
+  /** A control over the photo's top-right corner (the shortlist heart); sits above the card's link. */
+  action?: React.ReactNode;
+  /** Extra facts under the place (setting, land, price per key), shown in search results. */
+  extra?: React.ReactNode;
 };
 
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
-export function ListingCard({ href, title, place, keys, price, status, image }: ListingCardProps) {
+export function ListingCard({ href, title, place, keys, price, status, image, action, extra }: ListingCardProps) {
   return (
     <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
       <div className="relative aspect-[4/3] bg-surface-subtle">
@@ -33,12 +37,14 @@ export function ListingCard({ href, title, place, keys, price, status, image }: 
         <div className="absolute top-3 left-3">
           <StatusBadge status={status} />
         </div>
+        {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="font-heading text-h4 [overflow-wrap:anywhere]">
           <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
         </h3>
         <p className="font-ui text-ui text-fg-secondary [overflow-wrap:anywhere]">{place}</p>
+        {extra}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui">
           {keys !== undefined && (
             <span className="inline-flex items-center gap-1.5 text-fg-secondary">

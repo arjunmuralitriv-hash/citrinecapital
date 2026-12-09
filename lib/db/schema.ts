@@ -6,6 +6,7 @@ import {
   smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { LISTING_STATUSES } from "../status.ts";
+import { LEASE_MODELS, SETTINGS } from "../search.ts";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const now = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
@@ -15,6 +16,8 @@ const money = (name: string) => bigint(name, { mode: "number" });
 export const listingType = pgEnum("listing_type", ["hotel", "resort"]);
 export const listingStatus = pgEnum("listing_status", LISTING_STATUSES);
 export const rentPeriod = pgEnum("rent_period", ["month", "year"]);
+export const listingSetting = pgEnum("listing_setting", SETTINGS);
+export const leaseModel = pgEnum("lease_model", LEASE_MODELS);
 export const areaUnit = pgEnum("area_unit", ["sqm", "sqft", "acre", "hectare", "cent"]);
 export const leadKind = pgEnum("lead_kind", ["enquiry", "viewing", "documents", "general"]);
 export const leadMode = pgEnum("lead_mode", ["buy", "lease"]);
@@ -136,6 +139,7 @@ export const listing = pgTable("listing", {
   yearBuilt: smallint("year_built"),
   classification: text("classification"),
   amenities: text("amenities").array().notNull().default(sql`'{}'::text[]`),
+  settings: listingSetting("settings").array().notNull().default(sql`'{}'::listing_setting[]`), // for search: beach, hills, heritage…
   extraFacts: jsonb("extra_facts").$type<{ label: string; value: string }[]>().notNull().default(sql`'[]'::jsonb`),
   currency: text("currency").notNull(),
   salePrice: money("sale_price"), // null: "Price on request"
@@ -143,6 +147,8 @@ export const listing = pgTable("listing", {
   rentPeriod: rentPeriod("rent_period"),
   rentYearly: money("rent_yearly"), // rent normalised to a year, for filters and sort
   leaseTerms: text("lease_terms"),
+  leaseModel: leaseModel("lease_model"),
+  leaseMinYears: smallint("lease_min_years"),
   saleTerms: text("sale_terms"),
   description: text("description").notNull().default(""), // sanitised HTML
   highlights: text("highlights").array().notNull().default(sql`'{}'::text[]`),
@@ -160,6 +166,7 @@ export const listing = pgTable("listing", {
   check("listing_currency", sql`${t.currency} ~ '^[A-Z]{3}$'`),
   check("listing_money", sql`coalesce(${t.salePrice}, 0) >= 0 and coalesce(${t.rent}, 0) >= 0`),
   check("listing_rent_period", sql`(${t.rent} is null) = (${t.rentPeriod} is null)`),
+  check("listing_lease_years", sql`${t.leaseMinYears} is null or ${t.leaseMinYears} > 0`),
   check("listing_keys", sql`${t.keys} is null or ${t.keys} > 0`),
   check("listing_public_dated", sql`${t.status} = 'draft' or ${t.status} = 'archived' or ${t.publishedAt} is not null`),
   index("listing_public").on(t.status, t.publishedAt.desc()), // Buy/Lease lists and the home page
@@ -274,10 +281,18 @@ export const interestProfile = pgTable("interest_profile", {
   budgetMax: money("budget_max"),
   keysMin: integer("keys_min"),
   keysMax: integer("keys_max"),
+  search: text("search"), // the saved Buy/Lease search, as its query string
   consentAt: at("consent_at").notNull(),
   unsubscribedAt: at("unsubscribed_at"),
   createdAt: now("created_at"),
 }, (t) => [index("interest_email").on(t.email)]);
+
+/** Searches on Buy and Lease that found nothing, counted with no personal data: what buyers want that isn't listed. */
+export const searchMiss = pgTable("search_miss", {
+  search: text("search").primaryKey(), // canonical query string, mode included
+  count: integer("count").notNull().default(1),
+  lastAt: now("last_at"),
+});
 
 // ---- Release 2: confidential access (spec §11) ----
 

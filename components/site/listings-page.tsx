@@ -1,42 +1,47 @@
 import Link from "next/link";
-import { EmptyState } from "@/components/brand/empty-state";
+import { Suspense } from "react";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
 import { ModeSwitch, type Mode } from "@/components/brand/mode-switch";
 import { Section } from "@/components/brand/section";
-import { Button } from "@/components/ui/button";
-import { publicListings } from "@/lib/listings";
+import { RegisterInterest } from "@/components/search/register-interest";
+import { SearchView } from "@/components/search/search-view";
+import { searchEntries } from "@/lib/listings";
 
 const COPY = {
-  buy: { title: "Hotels and resorts for sale", noun: "for sale" },
-  lease: { title: "Hotels and resorts to lease", noun: "to lease" },
+  buy: { title: "Hotels and resorts for sale", empty: "New properties for sale are coming" },
+  lease: { title: "Hotels and resorts to lease", empty: "New properties to lease are coming" },
 } as const;
 
-/** The Buy or Lease list. Filters, map and sorting come with the public-site phase. */
+/**
+ * Buy or Lease, as in the proposal: the switch above the title, then search. The page is prerendered with every
+ * listing; the search (which reads the address bar) takes over in the browser, so the cards are there without JavaScript.
+ */
 export async function ListingsPage({ mode }: { mode: Mode }) {
-  const listings = await publicListings(mode);
-  const n = listings.length;
+  const entries = await searchEntries(mode);
   return (
     <Section>
-      <div data-no-overlap className="flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
-        <div>
-          <h1 className="font-heading text-h1">{COPY[mode].title}</h1>
-          <p className="mt-3 font-ui text-ui text-fg-secondary" aria-live="polite">
-            {n === 1 ? "1 property" : `${n} properties`} {COPY[mode].noun}
-          </p>
+      <ModeSwitch value={mode} hrefs={{ buy: "/buy", lease: "/lease" }} />
+      <h1 className="mt-8 font-heading text-h1">{COPY[mode].title}</h1>
+      {entries.length ? (
+        <div className="mt-8">
+          <Suspense fallback={<ListingGrid>{entries.map((e) => <ListingCard key={e.slug} {...e.card} />)}</ListingGrid>}>
+            <SearchView entries={entries} mode={mode} />
+          </Suspense>
         </div>
-        <ModeSwitch value={mode} hrefs={{ buy: "/buy", lease: "/lease" }} />
-      </div>
-      <div className="mt-10">
-        {n ? (
-          <ListingGrid>{listings.map((l) => <ListingCard key={l.href} {...l} />)}</ListingGrid>
-        ) : (
-          <EmptyState
-            title={`No properties ${COPY[mode].noun} right now`}
-            body="New hotels and resorts come to us privately. Tell us what you're looking for and we'll be in touch when something fits."
-            actions={<Button asChild><Link href="/contact">Tell us what you need</Link></Button>}
-          />
-        )}
-      </div>
+      ) : (
+        <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(min(100%,22rem),1fr)_minmax(min(100%,22rem),1fr)]">
+          <div>
+            <h2 className="font-heading text-h3">{COPY[mode].empty}</h2>
+            <p className="mt-3 max-w-prose font-body text-body-lg text-fg-secondary">
+              There are none to show right now. Tell us what you are looking for and we will write when one fits.
+            </p>
+            <p className="mt-6 font-ui text-ui text-fg-secondary">
+              Own a hotel or resort? <Link href="/list-your-property" className="text-link">List it with Citrine</Link>
+            </p>
+          </div>
+          <RegisterInterest mode={mode} query="" title="Register your interest" />
+        </div>
+      )}
     </Section>
   );
 }

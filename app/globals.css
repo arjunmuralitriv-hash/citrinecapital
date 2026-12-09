@@ -145,3 +145,8 @@
 
 /* White glass on the graphite card must read as white, not muddy grey (the glass default is too clear on dark). */
 .btn-inverse { --g-a: max(0.92, var(--glass-light-a)); }
+
+/* Map pins on the Buy and Lease map: ink dots, larger and ringed when their card is hovered. */
+.map-pin { display: block; width: 18px; height: 18px; border-radius: 9999px; background: #1d1d1f; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); transition: transform 150ms; }
+.map-pin[data-active], .map-pin:hover, .map-pin:focus-visible { transform: scale(1.45); outline: 2px solid #1d1d1f; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .map-pin { transition: none; } }

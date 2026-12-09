@@ -5,6 +5,7 @@ import type { ListingCardProps } from "@/components/brand/listing-card";
 import type { Mode } from "@/components/brand/mode-switch";
 import { getDb, t } from "@/lib/db";
 import type { Price } from "@/lib/price";
+import type { Item } from "@/lib/search";
 
 const ON_SITE = ["live", "under_offer"] as const; // in the Buy and Lease lists
 const VIEWABLE = ["live", "under_offer", "sold", "leased"] as const; // a property page still answers once a deal is done
@@ -41,6 +42,35 @@ export async function publicListings(mode?: Mode): Promise<ListingCardProps[]> {
   )).orderBy(desc(t.listing.publishedAt));
   const covers = rows.length ? await db.select().from(t.media).where(and(inArray(t.media.listingId, rows.map((r) => r.id)), eq(t.media.position, 0))) : [];
   return rows.map((r) => toCard(r, covers.find((c) => c.listingId === r.id), mode ?? (r.forSale ? "buy" : "lease")));
+}
+
+/** A listing as Buy, Lease, compare and the finder use it: search facts, the card, and the facts compare shows. */
+export type Entry = Item & {
+  card: ListingCardProps; forSale: boolean; forLease: boolean;
+  builtM2: number | null; year: number | null; airportKm: number | null; classification: string | null;
+};
+const num = (v: string | null) => (v === null ? null : Number(v));
+
+/** Every listing on the site for one mode, for search to filter in place (counts update as the visitor chooses). */
+export async function searchEntries(mode: Mode): Promise<Entry[]> {
+  "use cache";
+  cacheTag("listings");
+  cacheLife("hours");
+  const db = await getDb();
+  const rows = await db.select().from(t.listing).where(and(
+    inArray(t.listing.status, [...ON_SITE]), mode === "buy" ? eq(t.listing.forSale, true) : eq(t.listing.forLease, true),
+  )).orderBy(desc(t.listing.publishedAt));
+  const covers = rows.length ? await db.select().from(t.media).where(and(inArray(t.media.listingId, rows.map((r) => r.id)), eq(t.media.position, 0))) : [];
+  return rows.map((l) => ({
+    slug: l.slug, title: l.title, type: l.type, status: l.status as Item["status"],
+    country: l.country, region: l.region, city: l.city, lat: l.lat, lng: l.lng,
+    settings: l.settings, amenities: l.amenities, highlights: l.highlights,
+    keys: l.keys, landM2: num(l.landAreaM2), areaUnit: l.areaUnit, publishedAt: l.publishedAt?.getTime() ?? 0,
+    currency: l.currency, leaseModel: l.leaseModel, leaseMinYears: l.leaseMinYears,
+    price: mode === "buy" ? (l.salePrice === null ? null : l.salePrice / 100) : (l.rentYearly === null ? null : l.rentYearly / 100),
+    card: toCard(l, covers.find((c) => c.listingId === l.id), mode), forSale: l.forSale, forLease: l.forLease,
+    builtM2: num(l.builtAreaM2), year: l.yearBuilt, airportKm: num(l.airportKm), classification: l.classification,
+  }));
 }
 
 /** One property for its page, with its photos in order; null when it isn't public. */

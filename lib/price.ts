@@ -9,3 +9,9 @@ export function formatPrice({ amount, currency, period }: Price): string {
   const text = new Intl.NumberFormat(locale(currency), { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
   return period ? `${text} / ${period}` : text;
 }
+
+/** A short figure for filters and chips: ₹62 Cr, ₹95 L, €18.5M. */
+export function formatCompact(amount: number, currency: string): string {
+  return new Intl.NumberFormat(locale(currency), { notation: "compact", style: "currency", currency, maximumFractionDigits: 1 })
+    .format(amount).replace(/(\d)(Cr|L)$/, "$1 $2");
+}

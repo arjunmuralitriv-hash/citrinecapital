@@ -49,3 +49,6 @@ next-env.d.ts
 !.env.example
 /target/
 /public/uploads/
+
+# MapLibre worker, copied from node_modules on install (package.json postinstall)
+/public/vendor/
