@@ -8,6 +8,7 @@ import { thumbHashToDataURL } from "thumbhash";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
 import { ModeSwitch, type Mode } from "@/components/brand/mode-switch";
 import { StatusBadge } from "@/components/brand/status-badge";
+import { Item, Reveal } from "@/components/motion/motion";
 import { TrackView } from "@/components/search/property-client";
 import { HeartButton } from "@/components/search/result-parts";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -102,14 +103,15 @@ async function Property({ params, searchParams }: PageProps<"/properties/[slug]"
         <div className="min-w-0">
           <section aria-labelledby="facts">
             <h2 id="facts" className="font-heading text-h3">Key facts</h2>
-            <dl data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))]">
+            {/* the large figures rise one after another, as a factsheet being laid down */}
+            <Reveal as="dl" stagger={0.06} data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))]">
               {facts.map(([k, v]) => (
-                <div key={k} className="flex flex-col-reverse border-t border-black/10 pt-4">
+                <Item key={k} className="flex flex-col-reverse border-t border-black/10 pt-4">
                   <dt className="mt-1 font-ui text-ui text-fg-secondary">{k}</dt>
                   <dd className="font-heading text-h2 tabular-nums [overflow-wrap:anywhere]">{v}</dd>
-                </div>
+                </Item>
               ))}
-            </dl>
+            </Reveal>
           </section>
 
           {l.highlights.length > 0 && (
@@ -156,7 +158,15 @@ async function Property({ params, searchParams }: PageProps<"/properties/[slug]"
       {alike.length > 0 && (
         <section aria-labelledby="similar" className="wrap pb-16 lg:pb-24">
           <h2 id="similar" className="font-heading text-h2">Similar properties</h2>
-          <div className="mt-8"><ListingGrid>{alike.map((e) => <ListingCard key={e.slug} {...e.card} />)}</ListingGrid></div>
+          <Reveal className="mt-8">
+            <ListingGrid>
+              {alike.map((e) => (
+                <Item key={e.slug} className="grid">
+                  <ListingCard {...e.card} />
+                </Item>
+              ))}
+            </ListingGrid>
+          </Reveal>
         </section>
       )}
 

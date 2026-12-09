@@ -19,6 +19,7 @@ import { RegisterInterest } from "./register-interest";
 import { ResultMap, type Pin } from "./result-map";
 import { CompareDock, Facts, HeartButton, RecentStrip, ResultRow } from "./result-parts";
 import { useFilters } from "./use-filters";
+import { Result, Results } from "@/components/motion/motion";
 
 const GROUPS: { key: string; label: (m: Mode) => string; active: (f: Filters) => boolean; C: (p: GroupProps) => React.ReactNode; only?: Mode; wide?: boolean }[] = [
   { key: "where", label: () => "Where", active: (f) => !!(f.country?.length || f.region?.length), C: WhereGroup },
@@ -183,11 +184,24 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
           </div>
         ) : view === "list" ? (
           <div data-no-overlap className="grid gap-4">
-            {shown.map((e) => <ResultRow key={e.slug} e={e} mode={mode} />)}
+            <Results>
+              {shown.map((e) => (
+                <Result key={e.slug}>
+                  <ResultRow e={e} mode={mode} />
+                </Result>
+              ))}
+            </Results>
           </div>
         ) : (
           <ListingGrid>
-            {shown.map((e) => <ListingCard key={e.slug} {...e.card} action={<HeartButton slug={e.slug} title={e.title} />} extra={<Facts e={e} mode={mode} />} />)}
+            <Results>
+              {/* grid: the card fills its cell, so cards in a row keep one height */}
+              {shown.map((e) => (
+                <Result key={e.slug} className="grid">
+                  <ListingCard {...e.card} action={<HeartButton slug={e.slug} title={e.title} />} extra={<Facts e={e} mode={mode} />} />
+                </Result>
+              ))}
+            </Results>
           </ListingGrid>
         )}
       </div>
