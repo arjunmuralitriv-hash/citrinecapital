@@ -1,12 +1,14 @@
-// Development sample data: clearly labelled samples so screens can be built and checked. Never production.
-//   node scripts/seed.ts            local PGlite (stop the dev server first)
-//   node scripts/seed.ts --remote   the DATABASE_URL database, if it is not production (e.g. a Neon preview branch)
+// Development and demo sample data (scripts/sample-data.ts): made-up listings, enquiries and owners. Never production.
+//   node scripts/seed.ts                    local PGlite (stop the dev server first)
+//   node scripts/seed.ts --reset            replace the sample data with a fresh copy
+//   node scripts/seed.ts --remote [--reset] the DATABASE_URL database, if it is not production (e.g. a Neon preview branch)
 import { readFile } from "node:fs/promises";
-import { like } from "drizzle-orm";
+import { inArray, like } from "drizzle-orm";
 import { connect } from "../lib/db/connect.ts";
 import * as t from "../lib/db/schema.ts";
 import { describeImage } from "../lib/media/describe.ts";
 import { seedRefusal } from "../lib/seed-guard.ts";
+import { describe, LEADS, LISTINGS, OWNERS, photosFor } from "./sample-data.ts";
 
 const refusal = seedRefusal(process.env, process.argv);
 if (refusal) {
@@ -14,29 +16,45 @@ if (refusal) {
   process.exit(1);
 }
 const db = await connect();
-if ((await db.select({ id: t.listing.id }).from(t.listing).where(like(t.listing.slug, "sample-%")).limit(1)).length) {
-  console.log("Sample data is already there.");
+const samples = like(t.listing.slug, "sample-%");
+
+if (process.argv.includes("--reset")) {
+  await db.delete(t.lead).where(like(t.lead.email, "%@example.test"));
+  await db.delete(t.ownerSubmission).where(like(t.ownerSubmission.email, "%@example.test"));
+  await db.delete(t.listing).where(samples); // media cascade
+} else if ((await db.select({ id: t.listing.id }).from(t.listing).where(samples).limit(1)).length) {
+  console.log("Sample data is already there. Use --reset to replace it.");
   process.exit(0);
 }
 
-const day = 864e5;
-const listings = [
-  { slug: "sample-beach-resort", type: "resort", forSale: true, title: "Sample beach resort", country: "India", region: "Sample region", city: "Sample town", currency: "INR", salePrice: 45_00_00_000_00, keys: 42, status: "live", publishedAt: new Date(Date.now() - 3 * day), photo: "sample-1.webp" },
-  { slug: "sample-hill-hotel", type: "hotel", forLease: true, title: "Sample hill hotel", country: "India", region: "Another sample region", city: "Hill town", currency: "INR", rent: 6_00_000_00, rentPeriod: "month", rentYearly: 72_00_000_00, keys: 18, status: "live", publishedAt: new Date(Date.now() - day), photo: "sample-2.webp" },
-  { slug: "sample-overseas-resort", type: "resort", forSale: true, forLease: true, title: "A sample resort with a very long name to test wrapping", country: "Malaysia", city: "Sample coast", currency: "MYR", keys: 120, status: "draft", photo: "sample-3.jpg" },
-] as const;
+const facts = new Map<string, Awaited<ReturnType<typeof describeImage>>>();
+for (const f of new Set(LISTINGS.flatMap((_, i) => photosFor(i)))) facts.set(f, await describeImage(await readFile(`public/design-system/${f}`)));
 
-for (const { photo, ...l } of listings) {
-  const [row] = await db.insert(t.listing).values({ ...l, description: "<p>Sample listing for development. Not a real property.</p>" }).returning();
-  const bytes = await readFile(`public/design-system/${photo}`);
-  await db.insert(t.media).values({ listingId: row.id, url: `/design-system/${photo}`, position: 0, alt: `${l.title} (sample photo)`, ...(await describeImage(bytes)) });
+const day = 864e5;
+const ids = new Map<string, string>();
+for (const [i, l] of LISTINGS.entries()) {
+  const { daysAgo, about, builtAreaM2, landAreaM2, airportKm, ...rest } = l; // about goes into the description
+  const [row] = await db.insert(t.listing).values({
+    ...rest,
+    rentYearly: l.rent === undefined ? undefined : l.rentPeriod === "month" ? l.rent * 12 : l.rent,
+    builtAreaM2: String(builtAreaM2), landAreaM2: String(landAreaM2), airportKm: String(airportKm),
+    description: describe({ ...l, about }),
+    publishedAt: l.status === "draft" ? null : new Date(Date.now() - daysAgo * day),
+  }).returning({ id: t.listing.id });
+  ids.set(l.slug, row.id);
+  await db.insert(t.media).values(photosFor(i).map((f, position) => ({
+    listingId: row.id, url: `/design-system/${f}`, position, alt: `${l.title} (sample photo ${position + 1})`, ...facts.get(f)!,
+  })));
 }
-const [beach] = await db.select().from(t.listing).where(like(t.listing.slug, "sample-beach%"));
-await db.insert(t.lead).values([
-  { name: "Sample Person", email: "sample.person@example.test", company: "Sample Hospitality Holdings", listingId: beach.id, kind: "enquiry", mode: "buy", message: "Sample enquiry.", consentAt: new Date() },
-  { name: "Another Sample", email: "another.sample@example.test", company: "Sample Capital", kind: "viewing", mode: "lease", stage: "contacted", consentAt: new Date() },
-]);
-await db.insert(t.ownerSubmission).values({ ownerName: "Sample Owner", email: "owner.sample@example.test", facts: { type: "hotel", keys: 30, country: "India" }, consentAt: new Date() });
+
+await db.insert(t.lead).values(LEADS.map(({ listing, ...l }, i) => ({
+  ...l, listingId: listing ? ids.get(listing) : null,
+  createdAt: new Date(Date.now() - i * 1.5 * day), consentAt: new Date(Date.now() - i * 1.5 * day),
+  followUpAt: ["new", "contacted", "qualified", "viewing"].includes(l.stage) ? new Date(Date.now() + (i % 3) * day) : null,
+})));
+await db.insert(t.ownerSubmission).values(OWNERS.map((o) => ({ ...o, consentAt: new Date() })));
 await db.insert(t.setting).values({ currencies: ["INR", "MYR", "EUR"], countries: ["India", "Malaysia", "Spain"] }).onConflictDoNothing();
-console.log("Seeded 3 sample listings, 2 leads, 1 owner submission and settings.");
+
+const shown = await db.select({ id: t.listing.id }).from(t.listing).where(inArray(t.listing.status, ["live", "under_offer"]));
+console.log(`Seeded ${LISTINGS.length} sample listings (${shown.length} on the site), ${LEADS.length} enquiries and ${OWNERS.length} owner submissions.`);
 process.exit(0);
