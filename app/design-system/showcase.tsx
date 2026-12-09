@@ -95,7 +95,7 @@ export function Showcase() {
       <Toaster />
       <main>
         <Section>
-          <p className="eyebrow text-fg-muted">Citrine Estates</p>
+          <p className="eyebrow text-fg-muted">Citrine Capitals</p>
           <h1 className="mt-3 font-display text-display">Design system</h1>
           <p className="mt-4 max-w-2xl font-body text-body-lg text-fg-secondary">
             The hotel site&rsquo;s neutral system: white, greys and ink, colourless glass, Newsreader, Source Serif and Outfit, with shadcn/ui restyled to match.{" "}

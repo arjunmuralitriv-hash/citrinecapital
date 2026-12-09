@@ -33,7 +33,7 @@ export function AdminShell({ nav, user, children }: { nav: AdminNavItem[]; user?
   return (
     <div className="min-h-dvh bg-surface-page font-ui text-ui lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="hidden border-r border-line-subtle bg-surface-subtle p-4 lg:flex lg:flex-col lg:gap-6">
-        <Link href={nav[0]?.href ?? "/"} className="px-3 pt-2"><Logo alt="Citrine Estates admin" /></Link>
+        <Link href={nav[0]?.href ?? "/"} className="px-3 pt-2"><Logo alt="Citrine Capitals admin" /></Link>
         <nav aria-label="Admin"><NavList nav={nav} path={path} /></nav>
         {user && <div className="mt-auto px-3">{user}</div>}
       </aside>
@@ -48,7 +48,7 @@ export function AdminShell({ nav, user, children }: { nav: AdminNavItem[]; user?
               <nav aria-label="Admin" className="mt-10"><NavList nav={nav} path={path} /></nav>
             </SheetContent>
           </Sheet>
-          <Logo alt="Citrine Estates admin" />
+          <Logo alt="Citrine Capitals admin" />
         </div>
         <main className="px-4 py-8 md:px-8 lg:px-10">{children}</main>
       </div>

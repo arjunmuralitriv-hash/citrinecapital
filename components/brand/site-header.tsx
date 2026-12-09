@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <header className="glass sticky top-0 z-40 rounded-none border-x-0 border-t-0">
       <div className="wrap flex h-16 items-center gap-6 lg:h-[68px]">
-        <Link href="/" aria-label="Citrine Estates, home" className="shrink-0">
+        <Link href="/" aria-label="Citrine Capitals, home" className="shrink-0">
           <Logo alt="" />
         </Link>
         <nav aria-label="Main" className="ml-auto hidden lg:block">

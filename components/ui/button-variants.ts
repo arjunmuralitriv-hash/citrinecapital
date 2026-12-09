@@ -8,7 +8,7 @@ export const buttonVariants = cva("btn", {
       primary: "btn-primary",
       secondary: "btn-secondary",
       // clear white glass with an ink label, for use on the graphite enquiry card
-      inverse: "glass text-fg-primary",
+      inverse: "btn-inverse glass text-fg-primary",
       ghost: "bg-transparent text-fg-primary hover:bg-black/5",
       link: "text-link h-auto rounded-none px-0",
     },

@@ -9,7 +9,7 @@ const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: 
 const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-source-serif", display: "swap", axes: ["opsz"] });
 
 export const metadata: Metadata = {
-  title: { default: "Citrine Estates", template: "%s · Citrine Estates" },
+  title: { default: "Citrine Capitals", template: "%s · Citrine Capitals" },
   description: "Hotels and resorts to buy or lease, with Citrine.",
 };
 

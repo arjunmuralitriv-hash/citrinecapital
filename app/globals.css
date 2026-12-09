@@ -1,4 +1,4 @@
-/* Citrine Estates global styles. Tokens come from the hotel site, made neutral (design-system/DESIGN.md). */
+/* Citrine Capitals global styles. Tokens come from the hotel site, made neutral (design-system/DESIGN.md). */
 @import "tailwindcss" source(none);
 @import "../design-system/tokens.css";
 @import "../design-system/tailwind-theme.css";
@@ -14,6 +14,9 @@
 
 /* The theme file binds font utilities to the design system's families; point them at the roles set in neutral.css. */
 @theme inline {
+  /* tailwind-theme.css resets every --color-*; without these, text-white and ring-black/… render as nothing. */
+  --color-white: #FFFFFF;
+  --color-black: #000000;
   --font-display: var(--font-display);
   --font-heading: var(--font-heading);
   --font-eyebrow: var(--font-eyebrow);
@@ -141,3 +144,6 @@
   --sidebar-ring: var(--focus-ring);
 }
 
+
+/* White glass on the graphite card must read as white, not muddy grey (the glass default is too clear on dark). */
+.btn-inverse { --g-a: max(0.92, var(--glass-light-a)); }

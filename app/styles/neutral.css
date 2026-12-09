@@ -48,10 +48,9 @@
   --type-ui-size: 15px; --type-ui-tracking: 0.02em;
   --type-eyebrow-size: 12px; --type-eyebrow-leading: 16px; --type-eyebrow-tracking: 0.14em; --type-eyebrow-weight: 500;
 
-  /* a slimmer bar (user): the logo sets the height */
-  --nav-height: 68px; --nav-height-mobile: 64px; --nav-logo-width: 140px;
-  /* the PDF lockup is 2.49 : 1, so these keep about 6 px of air above and below it in the bar */
-  --nav-logo-width-mobile: 132px;
+  /* The Citrine Capitals lockup (2.23 : 1) is taller than the hotel one: 72/76 px bars keep its clear space (USAGE.md). */
+  --nav-height: 76px; --nav-height-mobile: 72px; --nav-logo-width: 132px;
+  --nav-logo-width-mobile: 124px;
   --layout-gutter-mobile: 20px; --layout-gutter-tablet: 40px; --layout-gutter-desktop: 80px;
   --button-height: 48px; --button-height-sm: 44px; --button-font-weight: 500;
   --hero-drift-scale: 1.04; --hero-settle-scale: 1.02; --hero-parallax: 0.12;
