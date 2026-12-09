@@ -36,6 +36,6 @@ test("only one open invitation per email; roles are admin or agent", async () =>
 
 test("search finds a listing by city", async () => {
   await db.insert(t.listing).values({ ...base, slug: "kovalam", title: "Sea view", city: "Kovalam" });
-  const r = await db.execute(sql`select slug from listing where search_vector @@ plainto_tsquery('simple', 'kovalam')`);
-  assert.deepEqual(r.rows, [{ slug: "kovalam" }]);
+  const r = await db.select({ slug: t.listing.slug }).from(t.listing).where(sql`search_vector @@ plainto_tsquery('simple', 'kovalam')`);
+  assert.deepEqual(r, [{ slug: "kovalam" }]);
 });
