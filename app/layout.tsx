@@ -20,10 +20,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${newsreader.variable} ${outfit.variable} ${sourceSerif.variable}`}>
       <body className="bg-surface-page font-body text-body text-fg-primary">
-        {/* entrances start hidden in the server HTML; without script they never run, so show their items */}
-        <noscript>
-          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
-        </noscript>
         <GlassHighlight />
         <MotionRoot>{children}</MotionRoot>
       </body>

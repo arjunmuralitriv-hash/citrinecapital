@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 const base = process.argv[2] ?? "http://localhost:3000";
 const script = readFileSync(new URL("./no-overlap.js", import.meta.url), "utf8");
 const widths = [320, 375, 414, 768, 1024, 1280, 1440, 1920];
-const paths = ["/design-system", "/design-system/admin"];
+// PATHS=/,/buy,... checks other pages (comma-separated); the design-system pages are the default
+const paths = process.env.PATHS ? process.env.PATHS.split(",") : ["/design-system", "/design-system/admin"];
 let failed = 0;
 
 const browser = await chromium.launch({ channel: "chrome" });

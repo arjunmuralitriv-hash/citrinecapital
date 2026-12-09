@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { BedDoubleIcon, ImageOffIcon } from "lucide-react";
 import { formatPrice, type Price } from "@/lib/price";
 import type { ListingStatus } from "@/lib/status";
@@ -23,11 +24,17 @@ export type ListingCardProps = {
 
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
 export function ListingCard({ href, title, place, keys, price, status, image, action, extra }: ListingCardProps) {
+  const slug = href.split("?")[0].split("/").pop();
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
+    <article className="card-press group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
       <div className="relative aspect-[4/3] bg-surface-subtle">
         {image ? (
-          <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+          // the same photo becomes the property page's cover: one object moving closer, not two swapping (see .morph in globals.css)
+          <ViewTransition name={`photo-${slug}`} share="morph" default="none">
+            <div className="absolute inset-0 overflow-hidden">
+              <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
+            </div>
+          </ViewTransition>
         ) : (
           <div className="grid size-full place-items-center text-fg-muted">
             <ImageOffIcon aria-hidden="true" className="size-8" />

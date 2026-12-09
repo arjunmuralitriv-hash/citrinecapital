@@ -4,7 +4,6 @@ import { ArrowRightIcon } from "lucide-react";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
 import { Section } from "@/components/brand/section";
-import { Item, Reveal, Settle } from "@/components/motion/motion";
 import { Button } from "@/components/ui/button";
 import { searchEntries, type Entry } from "@/lib/listings";
 import { SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
@@ -42,19 +41,17 @@ export default async function Home() {
     <>
       {/* As in the proposal: the first screen is the choice; everything else follows from it */}
       <section className="on-photo relative isolate grid min-h-[min(92svh,60rem)] items-end overflow-hidden text-white">
-        <Settle className="absolute inset-0 -z-10">
-          <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="object-cover" />
-        </Settle>
+        <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="hero-settle -z-10 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
-        {/* the one choreographed moment: headline, line, the two choices, then the finder, rising in turn */}
-        <Reveal now stagger={0.09} delay={0.15} className="wrap pt-32 pb-12 lg:pb-20">
-          <Item as="h1" className="max-w-4xl font-display text-display text-balance">Hotels and resorts, to own or to lease</Item>
-          <Item as="p" className="mt-5 max-w-xl font-body text-body-lg text-white/85">
+        {/* headline, line, the two choices, then the finder arrive in turn (.hero-in in globals.css, --i is the order) */}
+        <div className="wrap pt-32 pb-12 lg:pb-20">
+          <h1 className="hero-in max-w-4xl font-display text-display text-balance" style={{ "--i": 0 } as React.CSSProperties}>Hotels and resorts, to own or to lease</h1>
+          <p className="hero-in mt-5 max-w-xl font-body text-body-lg text-white/85" style={{ "--i": 1 } as React.CSSProperties}>
             Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
-          </Item>
+          </p>
           <ul data-no-overlap className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))] lg:max-w-4xl">
-            {choices.map((c) => (
-              <Item as="li" key={c.mode}>
+            {choices.map((c, i) => (
+              <li key={c.mode} className="hero-in" style={{ "--i": 2 + i } as React.CSSProperties}>
                 <Link href={`/${c.mode}`} className="glass group flex h-full min-h-40 flex-col justify-between gap-6 rounded-card p-6 text-fg-primary transition-transform hover:-translate-y-0.5 motion-reduce:transition-none lg:p-8">
                   <span>
                     <span className="block font-heading text-h2">{c.title}</span>
@@ -65,11 +62,11 @@ export default async function Home() {
                     <ArrowRightIcon aria-hidden="true" className="size-5 text-fg-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                   </span>
                 </Link>
-              </Item>
+              </li>
             ))}
           </ul>
-          <Item as="p" className="mt-6 font-ui text-ui text-white/85">Not sure where to start? <Link href="/find" className="underline underline-offset-4">Help me find a property</Link></Item>
-        </Reveal>
+          <p className="hero-in mt-6 font-ui text-ui text-white/85" style={{ "--i": 4 } as React.CSSProperties}>Not sure where to start? <Link href="/find" className="underline underline-offset-4">Help me find a property</Link></p>
+        </div>
       </section>
 
       {recent.length > 0 && (
@@ -81,15 +78,7 @@ export default async function Home() {
             </Button>
           </div>
           <div className="mt-10">
-            <Reveal>
-              <ListingGrid>
-                {recent.map((e) => (
-                  <Item key={e.slug} className="grid">
-                    <ListingCard {...e.card} />
-                  </Item>
-                ))}
-              </ListingGrid>
-            </Reveal>
+            <ListingGrid>{recent.map((e) => <ListingCard key={e.slug} {...e.card} />)}</ListingGrid>
           </div>
         </Section>
       )}
@@ -100,18 +89,18 @@ export default async function Home() {
           {settings.length > 0 && (
             <>
               <h3 className="mt-10 font-heading text-h4">Setting</h3>
-              <Reveal as="ul" stagger={0.06} data-no-overlap className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+              <ul data-no-overlap className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
                 {settings.map((s) => (
-                  <Item as="li" key={s.href}>
+                  <li key={s.href}>
                     <Link href={s.href} className="on-photo group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card bg-surface-raised p-5 text-white">
                       {s.cover && <Image src={s.cover.src} alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
                       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 to-black/0" />
                       <span className="font-heading text-h4">{s.label}</span>
                       <span className="font-ui text-ui text-white/85">{count(s.n, s.mode)}</span>
                     </Link>
-                  </Item>
+                  </li>
                 ))}
-              </Reveal>
+              </ul>
             </>
           )}
           {[["Market", regions], ["Size", sizes]].map(([title, tiles]) => (tiles as typeof regions).length > 0 && (
