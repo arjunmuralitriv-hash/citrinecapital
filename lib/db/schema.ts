@@ -2,7 +2,7 @@
 // Money is integer minor units with an ISO 4217 code; instants are timestamptz; areas are m² with the unit shown kept.
 import { sql } from "drizzle-orm";
 import {
-  bigint, boolean, check, customType, doublePrecision, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey,
+  bigint, boolean, check, customType, doublePrecision, index, integer, jsonb, numeric, pgEnum, pgTable,
   smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { LISTING_STATUSES } from "../status.ts";
@@ -332,9 +332,10 @@ export const setting = pgTable("setting", {
   updatedAt: now("updated_at"),
 }, (t) => [check("setting_single_row", sql`${t.id}`)]);
 
-/** Fixed-window limits per IP and per email for public forms. */
+/** Fixed-window request counts per key (IP or email); Better Auth's limiter uses it too, so the shape is its own. */
 export const rateLimit = pgTable("rate_limit", {
-  key: text("key").notNull(),
-  windowStart: at("window_start").notNull(),
-  count: integer("count").notNull().default(0),
-}, (t) => [primaryKey({ columns: [t.key, t.windowStart] })]);
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(), // epoch ms
+});

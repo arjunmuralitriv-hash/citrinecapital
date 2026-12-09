@@ -1,5 +1,5 @@
 {
-  "id": "49ffcb8d-533e-470d-b769-e3fe37f6ae52",
+  "id": "84ac7003-649c-4dd2-8f35-b8ba28c6341d",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -2010,15 +2010,15 @@
       "name": "rate_limit",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
         "key": {
           "name": "key",
           "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "window_start": {
-          "name": "window_start",
-          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true
         },
@@ -2026,22 +2026,27 @@
           "name": "count",
           "type": "integer",
           "primaryKey": false,
-          "notNull": true,
-          "default": 0
+          "notNull": true
+        },
+        "last_request": {
+          "name": "last_request",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
         }
       },
       "indexes": {},
       "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "rate_limit_key_window_start_pk": {
-          "name": "rate_limit_key_window_start_pk",
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "rate_limit_key_unique": {
+          "name": "rate_limit_key_unique",
+          "nullsNotDistinct": false,
           "columns": [
-            "key",
-            "window_start"
+            "key"
           ]
         }
       },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

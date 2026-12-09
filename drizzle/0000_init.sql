@@ -239,10 +239,11 @@ CREATE TABLE "passkey" (
 );
 --> statement-breakpoint
 CREATE TABLE "rate_limit" (
+	"id" text PRIMARY KEY NOT NULL,
 	"key" text NOT NULL,
-	"window_start" timestamp with time zone NOT NULL,
-	"count" integer DEFAULT 0 NOT NULL,
-	CONSTRAINT "rate_limit_key_window_start_pk" PRIMARY KEY("key","window_start")
+	"count" integer NOT NULL,
+	"last_request" bigint NOT NULL,
+	CONSTRAINT "rate_limit_key_unique" UNIQUE("key")
 );
 --> statement-breakpoint
 CREATE TABLE "session" (
