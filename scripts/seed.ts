@@ -8,7 +8,7 @@ import { connect } from "../lib/db/connect.ts";
 import * as t from "../lib/db/schema.ts";
 import { describeImage } from "../lib/media/describe.ts";
 import { seedRefusal } from "../lib/seed-guard.ts";
-import { describe, LEADS, LISTINGS, MISSES, OWNERS, photosFor } from "./sample-data.ts";
+import { describe, INTEREST, LEADS, LISTINGS, MISSES, OWNERS, photosFor } from "./sample-data.ts";
 
 const refusal = seedRefusal(process.env, process.argv);
 if (refusal) {
@@ -22,6 +22,7 @@ if (process.argv.includes("--reset")) {
   await db.delete(t.lead).where(like(t.lead.email, "%@example.test"));
   await db.delete(t.ownerSubmission).where(like(t.ownerSubmission.email, "%@example.test"));
   await db.delete(t.listing).where(samples); // media cascade
+  await db.delete(t.interestProfile).where(like(t.interestProfile.email, "%@example.test"));
   await db.delete(t.searchMiss).where(inArray(t.searchMiss.search, MISSES.map((m) => m.search)));
 } else if ((await db.select({ id: t.listing.id }).from(t.listing).where(samples).limit(1)).length) {
   console.log("Sample data is already there. Use --reset to replace it.");
@@ -55,6 +56,7 @@ await db.insert(t.lead).values(LEADS.map(({ listing, ...l }, i) => ({
   followUpAt: ["new", "contacted", "qualified", "viewing"].includes(l.stage) ? new Date(Date.now() + (i % 3) * day) : null,
 })));
 await db.insert(t.ownerSubmission).values(OWNERS.map((o) => ({ ...o, consentAt: new Date() })));
+await db.insert(t.interestProfile).values(INTEREST.map((i) => ({ ...i, consentAt: new Date() })));
 await db.insert(t.searchMiss).values(MISSES.map((m, i) => ({ ...m, lastAt: new Date(Date.now() - i * day) }))).onConflictDoNothing();
 await db.insert(t.setting).values({ currencies: ["INR", "MYR", "EUR"], countries: ["India", "Malaysia", "Spain"] }).onConflictDoNothing();
 

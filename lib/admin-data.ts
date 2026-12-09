@@ -1,8 +1,10 @@
 import "server-only";
-import { and, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { getDb, t } from "@/lib/db";
 import { formatPrice } from "@/lib/price";
 import { placeOf, priceFor } from "@/lib/listings";
+import { chipsFor } from "@/lib/search-chips";
+import { parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
 
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
@@ -34,11 +36,38 @@ export async function dashboardFigures() {
   const db = await getDb();
   const endOfToday = new Date(); endOfToday.setHours(23, 59, 59, 999);
   const weekAgo = new Date(Date.now() - 7 * 864e5);
-  const [[live], [fresh], [due], [owners]] = await Promise.all([
+  const [[live], [fresh], [viewings], [due], [owners]] = await Promise.all([
     db.select({ n: count() }).from(t.listing).where(inArray(t.listing.status, ["live", "under_offer"])),
     db.select({ n: count() }).from(t.lead).where(gte(t.lead.createdAt, weekAgo)),
+    db.select({ n: count() }).from(t.lead).where(and(eq(t.lead.kind, "viewing"), gte(t.lead.createdAt, weekAgo))),
     db.select({ n: count() }).from(t.lead).where(and(lte(t.lead.followUpAt, endOfToday), inArray(t.lead.stage, ["new", "contacted", "qualified", "nda_signed", "viewing", "offer"]))),
     db.select({ n: count() }).from(t.ownerSubmission).where(eq(t.ownerSubmission.state, "new")),
   ]);
-  return { live: live.n, fresh: fresh.n, due: due.n, owners: owners.n };
+  return { live: live.n, fresh: fresh.n, viewings: viewings.n, due: due.n, owners: owners.n };
+}
+
+/** A stored search query ("mode=buy&region=…") in the words the search chips use. */
+function describe(search: string | null) {
+  const q = new URLSearchParams(search ?? "");
+  const mode = q.get("mode") === "lease" ? "lease" : "buy";
+  const words = chipsFor(parseFilters(q), mode, "hectare").map((c) => c.label).join(" · ");
+  return { mode: mode === "buy" ? "Buy" : "Lease", what: words || "Anything" };
+}
+
+export type MissRow = { mode: string; what: string; count: number; last: string };
+export type InterestRow = { name: string; email: string; mode: string; what: string; received: string };
+/** What visitors looked for and didn't find, and who asked to hear when it comes: the Demand panel. */
+export async function demandRows(): Promise<{ misses: MissRow[]; interest: InterestRow[] }> {
+  const db = await getDb();
+  const [misses, interest] = await Promise.all([
+    db.select().from(t.searchMiss).orderBy(desc(t.searchMiss.count), desc(t.searchMiss.lastAt)).limit(100),
+    db.select().from(t.interestProfile).where(isNull(t.interestProfile.unsubscribedAt)).orderBy(desc(t.interestProfile.createdAt)).limit(200),
+  ]);
+  return {
+    misses: misses.map((m) => ({ ...describe(m.search), count: m.count, last: day(m.lastAt) })),
+    interest: interest.map((i) => ({
+      name: i.name, email: i.email, received: day(i.createdAt),
+      ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease"].filter(Boolean).join(" · "), what: [...i.regions, ...i.countries].join(", ") || "Anything" }),
+    })),
+  };
 }

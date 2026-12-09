@@ -150,3 +150,9 @@ export const MISSES = [
   { search: "mode=buy&currency=INR&priceMax=300000000&setting=beach", count: 4 },
   { search: "mode=lease&country=Spain&lease=revenue_share", count: 2 },
 ];
+
+// People who saved a search (made up; example.test addresses, so --reset clears them).
+export const INTEREST = [
+  { name: "Sample buyer", email: "buyer.one@example.test", buy: true, search: "mode=buy&region=Kerala&setting=backwater" },
+  { name: "Sample operator", email: "operator.two@example.test", lease: true, search: "mode=lease&country=India&keysMin=26&keysMax=100" },
+];

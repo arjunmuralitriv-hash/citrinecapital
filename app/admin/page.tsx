@@ -25,10 +25,11 @@ async function Dashboard() {
     <AdminFrame name={me.name || me.email} role={me.role}>
       <PageHeader title="Dashboard" description={`Signed in as ${me.email}.`} />
       <StatGrid>
-        <StatTile label="On the site" value={f.live} note="Available or under offer" />
-        <StatTile label="New enquiries" value={f.fresh} note="Last 7 days" />
-        <StatTile label="Follow-ups due" value={f.due} note="Today or overdue" />
+        <StatTile label="Live listings" value={f.live} note="Available or under offer" />
+        <StatTile label="New leads" value={f.fresh} note="Last 7 days" />
+        <StatTile label="Viewings this week" value={f.viewings} note="Viewing requests, last 7 days" />
         <StatTile label="Owner submissions" value={f.owners} note="Waiting for review" />
+        <StatTile label="Follow-ups due" value={f.due} note="Today or overdue" />
       </StatGrid>
       <section className="mt-12 grid max-w-prose gap-3">
         <h2 className="font-heading text-h4">Sign in faster</h2>

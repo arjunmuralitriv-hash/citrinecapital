@@ -1,5 +1,5 @@
 "use client";
-import { Building2Icon, FileInputIcon, InboxIcon, LayoutDashboardIcon, ScrollTextIcon, SettingsIcon, UsersIcon } from "lucide-react";
+import { Building2Icon, FileInputIcon, InboxIcon, LayoutDashboardIcon, ScrollTextIcon, SettingsIcon, UsersIcon, TrendingUpIcon } from "lucide-react";
 import { AdminShell, type AdminNavItem } from "./admin-shell";
 import { can, type Role } from "@/lib/roles";
 
@@ -8,6 +8,7 @@ const NAV: (AdminNavItem & { adminOnly?: boolean })[] = [
   { label: "Listings", href: "/admin/listings", icon: Building2Icon },
   { label: "Enquiries", href: "/admin/enquiries", icon: InboxIcon },
   { label: "Owner submissions", href: "/admin/owners", icon: FileInputIcon },
+  { label: "Demand", href: "/admin/demand", icon: TrendingUpIcon },
   { label: "Team", href: "/admin/team", icon: UsersIcon, adminOnly: true },
   { label: "Settings", href: "/admin/settings", icon: SettingsIcon, adminOnly: true },
   { label: "Activity", href: "/admin/activity", icon: ScrollTextIcon },
