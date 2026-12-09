@@ -34,7 +34,6 @@
   --font-heading: var(--font-newsreader), Georgia, serif;
   --font-body: var(--font-source-serif), Georgia, serif;
   --font-ui: var(--font-outfit), system-ui, sans-serif;
-  --font-eyebrow: var(--font-outfit), system-ui, sans-serif;
   /* Modular scale, ratio 1.25 on an 18 px body; line heights on a 4 px grid */
   --type-display-size: clamp(42px, 4.7vw, 68px); --type-display-leading: 1.06; --type-display-weight: 300; --type-display-tracking: -0.022em;
   --type-h1-size: clamp(40px, 4.2vw, 60px); --type-h1-leading: 1.06; --type-h1-weight: 300; --type-h1-tracking: -0.02em;
@@ -46,7 +45,6 @@
   --type-body-size: 18px; --type-body-leading: 28px; --type-body-weight: 400;
   --type-body-sm-size: 15px; --type-body-sm-leading: 24px;
   --type-ui-size: 15px; --type-ui-tracking: 0.02em;
-  --type-eyebrow-size: 12px; --type-eyebrow-leading: 16px; --type-eyebrow-tracking: 0.14em; --type-eyebrow-weight: 500;
 
   /* The Citrine Capitals lockup (2.23 : 1) is taller than the hotel one: 72/76 px bars keep its clear space (USAGE.md). */
   --nav-height: 76px; --nav-height-mobile: 72px; --nav-logo-width: 132px;

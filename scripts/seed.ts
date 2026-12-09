@@ -28,11 +28,11 @@ if (process.argv.includes("--reset")) {
 }
 
 const facts = new Map<string, Awaited<ReturnType<typeof describeImage>>>();
-for (const f of new Set(LISTINGS.flatMap((_, i) => photosFor(i)))) facts.set(f, await describeImage(await readFile(`public/design-system/${f}`)));
+for (const f of new Set(LISTINGS.flatMap((l) => photosFor(l.slug)))) facts.set(f, await describeImage(await readFile(`public/samples/${f}`)));
 
 const day = 864e5;
 const ids = new Map<string, string>();
-for (const [i, l] of LISTINGS.entries()) {
+for (const l of LISTINGS) {
   const { daysAgo, about, builtAreaM2, landAreaM2, airportKm, ...rest } = l; // about goes into the description
   const [row] = await db.insert(t.listing).values({
     ...rest,
@@ -42,8 +42,9 @@ for (const [i, l] of LISTINGS.entries()) {
     publishedAt: l.status === "draft" ? null : new Date(Date.now() - daysAgo * day),
   }).returning({ id: t.listing.id });
   ids.set(l.slug, row.id);
-  await db.insert(t.media).values(photosFor(i).map((f, position) => ({
-    listingId: row.id, url: `/design-system/${f}`, position, alt: `${l.title} (sample photo ${position + 1})`, ...facts.get(f)!,
+  const photos = photosFor(l.slug);
+  if (photos.length) await db.insert(t.media).values(photos.map((f, position) => ({
+    listingId: row.id, url: `/samples/${f}`, position, alt: `${l.title} (AI-generated sample image)`, ...facts.get(f)!,
   })));
 }
 

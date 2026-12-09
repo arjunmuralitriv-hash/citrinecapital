@@ -7,7 +7,7 @@ import { ModeSwitch } from "@/components/brand/mode-switch";
 import { Section } from "@/components/brand/section";
 import { Button } from "@/components/ui/button";
 import { publicListings } from "@/lib/listings";
-import hero from "@/public/design-system/sample-1.webp";
+import hero from "@/public/samples/mallorca-finca.webp"; // sample image until Citrine supplies its own
 
 const HREFS = { buy: "/buy", lease: "/lease" } as const;
 
@@ -19,8 +19,7 @@ export default async function Home() {
         <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="-z-10 object-cover" />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
         <div className="wrap pb-16 lg:pb-24">
-          <p className="eyebrow text-white/80">Citrine Capitals</p>
-          <h1 className="mt-4 max-w-3xl font-display text-display text-balance">Hotels and resorts to buy or lease</h1>
+          <h1 className="max-w-3xl font-display text-display text-balance">Hotels and resorts to buy or lease</h1>
           <p className="mt-5 max-w-xl font-body text-body-lg text-white/85">
             Advice, confidentiality and hospitality knowledge, for buyers, lessees and owners.
           </p>
@@ -30,16 +29,13 @@ export default async function Home() {
 
       <Section>
         <div data-no-overlap className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <p className="eyebrow text-fg-muted">On the market</p>
-            <h2 className="mt-3 font-heading text-h2">Recently added</h2>
-          </div>
+          <h2 className="font-heading text-h2">Recently added</h2>
           <Button asChild variant="secondary">
             <Link href="/buy">See all properties <ArrowRightIcon aria-hidden="true" /></Link>
           </Button>
         </div>
         <div className="mt-10">
-          <ListingGrid>{listings.slice(0, 6).map((l) => <ListingCard key={l.href} {...l} />)}</ListingGrid>
+          <ListingGrid>{listings.slice(0, 3).map((l) => <ListingCard key={l.href} {...l} />)}</ListingGrid>
         </div>
       </Section>
 

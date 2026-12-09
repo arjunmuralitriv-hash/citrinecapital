@@ -68,8 +68,8 @@ async function Property({ params, searchParams }: PageProps<"/properties/[slug]"
         </div>
 
         {cover && (
-          <div className="mt-8 grid gap-3 lg:grid-cols-[2fr_1fr] lg:grid-rows-2">
-            <div className="relative aspect-[4/3] overflow-hidden rounded-card lg:row-span-2 lg:aspect-auto">
+          <div className={rest.length ? "mt-8 grid gap-3 lg:grid-cols-[2fr_1fr] lg:grid-rows-2" : "mt-8"}>
+            <div className={rest.length ? "relative aspect-[4/3] overflow-hidden rounded-card lg:row-span-2 lg:aspect-auto" : "relative aspect-[4/3] overflow-hidden rounded-card lg:aspect-[21/9]"}>
               <Image src={cover.url} alt={cover.alt} fill priority sizes="(min-width: 1024px) 66vw, 100vw" placeholder={blur(cover.thumbhash)} className="object-cover" />
             </div>
             {rest.slice(0, 2).map((p) => (
@@ -85,7 +85,7 @@ async function Property({ params, searchParams }: PageProps<"/properties/[slug]"
         <div className="min-w-0">
           <section aria-labelledby="facts">
             <h2 id="facts" className="font-heading text-h3">Key facts</h2>
-            <dl data-no-overlap className="mt-6 grid gap-x-8 gap-y-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr))]">
+            <dl data-no-overlap className="mt-6 grid gap-x-6 gap-y-5 [grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))]">
               {facts.map(([k, v]) => (
                 <div key={k} className="border-t border-black/10 pt-3">
                   <dt className="font-ui text-ui text-fg-secondary">{k}</dt>

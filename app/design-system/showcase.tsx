@@ -36,8 +36,8 @@ import { LISTING_STATUSES } from "@/lib/status";
 
 // Sample data for the style guide only: clearly fictional, never shown on the public site.
 const SAMPLE: ListingCardProps[] = [
-  { href: "#", title: "Sample beach resort", place: "Sample region, Country", keys: 42, mode: "buy", price: { amount: 1250000000, currency: "INR" }, status: "live", image: { src: "/design-system/sample-1.webp", alt: "Sample photograph: a resort by the sea from the air" } },
-  { href: "#", title: "Sample hill hotel", place: "Sample region, Country", keys: 18, mode: "lease", price: { amount: 350000, currency: "INR", period: "month" }, status: "under_offer", image: { src: "/design-system/sample-3.jpg", alt: "Sample photograph: forest around a hotel" } },
+  { href: "#", title: "Sample beach resort", place: "Sample region, Country", keys: 42, mode: "buy", price: { amount: 1250000000, currency: "INR" }, status: "live", image: { src: "/samples/goa-villa.webp", alt: "AI-generated sample image: a villa hotel around a pool" } },
+  { href: "#", title: "Sample hill hotel", place: "Sample region, Country", keys: 18, mode: "lease", price: { amount: 350000, currency: "INR", period: "month" }, status: "under_offer", image: { src: "/samples/mallorca-finca.webp", alt: "AI-generated sample image: a stone country hotel among olive trees" } },
   { href: "#", title: "A sample resort with a very long name that has to wrap across lines", place: "A long sample region name, Another country", keys: 120, mode: "buy", price: { amount: 4800000, currency: "MYR" }, status: "sold" },
 ];
 
@@ -55,7 +55,6 @@ const TYPE = [
   ["font-body text-body-lg", "Body large", "Every listing holds what a serious buyer needs before a call."],
   ["font-body text-body", "Body", "Photographs carry the colour; the interface stays neutral and calm."],
   ["font-ui text-ui", "UI", "Request a viewing"],
-  ["eyebrow", "Eyebrow", "For sale"],
 ] as const;
 
 function Block({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -95,8 +94,7 @@ export function Showcase() {
       <Toaster />
       <main>
         <Section>
-          <p className="eyebrow text-fg-muted">Citrine Capitals</p>
-          <h1 className="mt-3 font-display text-display">Design system</h1>
+          <h1 className="font-display text-display">Design system</h1>
           <p className="mt-4 max-w-2xl font-body text-body-lg text-fg-secondary">
             The hotel site&rsquo;s neutral system: white, greys and ink, colourless glass, Newsreader, Source Serif and Outfit, with shadcn/ui restyled to match.{" "}
             <Link href="/design-system/admin" className="text-link">See the admin screens</Link>
@@ -133,7 +131,7 @@ export function Showcase() {
                 <ButtonRow />
                 <div className="rounded-card bg-surface-subtle p-6"><ButtonRow /></div>
                 <div className="on-photo relative overflow-hidden rounded-card p-6">
-                  <Image src="/design-system/sample-2.webp" alt="" fill sizes="100vw" className="-z-10 object-cover" />
+                  <Image src="/samples/desert-camp.webp" alt="" fill sizes="100vw" className="-z-10 object-cover" />
                   <ButtonRow />
                 </div>
                 <EnquiryCard title="Thinking of selling or leasing?" body="Tell us about your hotel or resort. We reply within two working days." action={<ButtonRow inverse />} />
@@ -265,7 +263,6 @@ export function Showcase() {
                 </div>
                 <div className="rounded-card bg-surface-subtle px-6">
                   <EmptyState
-                    eyebrow="For sale"
                     title="New hotels and resorts are coming"
                     body="There are no listings to buy right now. Tell us what you are looking for and we will write when one fits."
                     actions={<><Button>Register your interest</Button><Button variant="secondary">List your property</Button></>}

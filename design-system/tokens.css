@@ -216,7 +216,6 @@
   --font-heading: var(--font-family-sans);
   --font-body: var(--font-family-serif);
   --font-ui: var(--font-family-sans);
-  --font-eyebrow: var(--font-family-serif);
   --type-display-size: var(--font-size-6xl);
   --type-display-leading: var(--font-line-height-tight);
   --type-display-tracking: var(--font-tracking-tighter);
@@ -265,10 +264,6 @@
   --type-caption-leading: var(--font-line-height-normal);
   --type-caption-tracking: var(--font-tracking-normal);
   --type-caption-weight: var(--font-weight-regular);
-  --type-eyebrow-size: var(--font-size-sm);
-  --type-eyebrow-leading: var(--font-line-height-snug);
-  --type-eyebrow-tracking: var(--font-tracking-caps);
-  --type-eyebrow-weight: var(--font-weight-semibold);
   --type-heading-weight: var(--font-weight-semibold);
   --motion-hover: var(--duration-fast);
   --motion-enter: var(--duration-base);

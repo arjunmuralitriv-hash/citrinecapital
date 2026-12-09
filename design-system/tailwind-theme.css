@@ -65,7 +65,6 @@
   --font-heading: var(--font-family-sans);
   --font-body: var(--font-family-serif);
   --font-ui: var(--font-family-sans);
-  --font-eyebrow: var(--font-family-serif);
   --font-sans: var(--font-family-sans);
   --font-serif: var(--font-family-serif);
   --text-xs: var(--font-size-xs);
@@ -126,10 +125,6 @@
   --text-caption--line-height: var(--type-caption-leading);
   --text-caption--letter-spacing: var(--type-caption-tracking);
   --text-caption--font-weight: var(--type-caption-weight);
-  --text-eyebrow: var(--type-eyebrow-size);
-  --text-eyebrow--line-height: var(--type-eyebrow-leading);
-  --text-eyebrow--letter-spacing: var(--type-eyebrow-tracking);
-  --text-eyebrow--font-weight: var(--type-eyebrow-weight);
   --leading-tight: var(--font-line-height-tight);
   --leading-snug: var(--font-line-height-snug);
   --leading-normal: var(--font-line-height-normal);

@@ -19,7 +19,6 @@
   --color-black: #000000;
   --font-display: var(--font-display);
   --font-heading: var(--font-heading);
-  --font-eyebrow: var(--font-eyebrow);
   --font-ui: var(--font-ui);
   --font-body: var(--font-body);
   /* the radius scale shadcn's classes use, on the tokens (the theme file resets Tailwind's own) */
@@ -98,7 +97,6 @@
   .section { padding-block: 72px; }
   @media (min-width: 1024px) { .section { padding-block: 120px; } }
   /* Tracked caps, not small caps: the served fonts have no smcp */
-  .eyebrow { font-family: var(--font-eyebrow); font-size: var(--type-eyebrow-size); line-height: var(--type-eyebrow-leading); letter-spacing: var(--type-eyebrow-tracking); font-weight: var(--type-eyebrow-weight); text-transform: uppercase; }
   .text-link {
     display: inline-flex; align-items: center; gap: 0.5em; padding-block: 6px;
     font-family: var(--font-ui); font-size: var(--type-ui-size); line-height: 20px; font-weight: 500; letter-spacing: var(--type-ui-tracking);

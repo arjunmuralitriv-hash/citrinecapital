@@ -31,7 +31,6 @@ export async function ListingsPage({ mode }: { mode: Mode }) {
           <ListingGrid>{listings.map((l) => <ListingCard key={l.href} {...l} />)}</ListingGrid>
         ) : (
           <EmptyState
-            eyebrow="Nothing listed yet"
             title={`No properties ${COPY[mode].noun} right now`}
             body="New hotels and resorts come to us privately. Tell us what you're looking for and we'll be in touch when something fits."
             actions={<Button asChild><Link href="/contact">Tell us what you need</Link></Button>}

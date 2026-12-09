@@ -3,7 +3,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 
 // The theme's own type sizes (design-system/tailwind-theme.css), so `text-h1` is not mistaken for a colour and dropped.
 const twMerge = extendTailwindMerge({
-  extend: { theme: { text: ["display", "h1", "h2", "h3", "h4", "h5", "body-lg", "body", "body-sm", "ui", "label", "caption", "eyebrow"] } },
+  extend: { theme: { text: ["display", "h1", "h2", "h3", "h4", "h5", "body-lg", "body", "body-sm", "ui", "label", "caption"] } },
 });
 
 export function cn(...inputs: ClassValue[]) {

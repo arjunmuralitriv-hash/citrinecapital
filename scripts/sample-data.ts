@@ -6,9 +6,15 @@ const lakh = (n: number) => paise(n * 1e5);
 const cents = (n: number) => Math.round(n * 100); // EUR, MYR, AED minor units
 
 const NOTE = "<p><em>Sample listing for demonstration. Not a real property.</em></p>";
-const PHOTOS = ["sample-1.webp", "sample-2.webp", "sample-3.jpg"];
-/** Three photos per listing, starting at a different one each time so the grid doesn't repeat. */
-export const photosFor = (i: number) => [0, 1, 2].map((k) => PHOTOS[(i + k) % PHOTOS.length]);
+// AI-generated (Higgsfield) photos of made-up places, in public/samples/. Listings without one show the "no photo yet" placeholder.
+// Never use photos of Citrine's own hotels here: beside sample listings they would read as those hotels being for sale.
+const PHOTOS: Record<string, string> = {
+  "sample-goa-boutique-hotel": "goa-villa.webp",
+  "sample-mallorca-finca-hotel": "mallorca-finca.webp",
+  "sample-desert-camp-resort": "desert-camp.webp",
+  "sample-city-business-hotel": "city-hotel.webp",
+};
+export const photosFor = (slug: string): string[] => (PHOTOS[slug] ? [PHOTOS[slug]] : []);
 
 type Status = "draft" | "live" | "under_offer" | "sold" | "leased";
 export type SampleListing = {
@@ -22,7 +28,7 @@ export type SampleListing = {
 
 export const LISTINGS: SampleListing[] = [
   {
-    slug: "sample-cliffside-beach-resort", type: "resort", forSale: true, status: "live", daysAgo: 2,
+    slug: "sample-cliffside-beach-resort", type: "resort", forSale: true, status: "live", daysAgo: 6,
     title: "Cliffside beach resort with sea-view villas", country: "India", region: "Kerala", city: "Varkala",
     lat: 8.7379, lng: 76.7163, airportKm: 42, keys: 48, builtAreaM2: 6200, landAreaM2: 20234, areaUnit: "acre", yearBuilt: 2014,
     classification: "4-star", amenities: ["Pool", "Spa", "Beach access", "Restaurant", "Event lawn"], currency: "INR",
@@ -31,7 +37,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A terraced resort on the cliff, with most rooms facing the sea and a lawn that hosts weddings of up to 250 guests.",
   },
   {
-    slug: "sample-tea-estate-bungalow-hotel", type: "hotel", forLease: true, status: "live", daysAgo: 5,
+    slug: "sample-tea-estate-bungalow-hotel", type: "hotel", forLease: true, status: "leased", daysAgo: 40,
     title: "Tea estate bungalow hotel in the hills", country: "India", region: "Kerala", city: "Munnar",
     lat: 10.0889, lng: 77.0595, airportKm: 110, keys: 22, builtAreaM2: 2400, landAreaM2: 40469, areaUnit: "acre", yearBuilt: 1938,
     classification: "Heritage", amenities: ["Restaurant", "Library", "Walking trails", "Fireplace lounge"], currency: "INR",
@@ -40,7 +46,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A planter's bungalow and two newer wings, run as a small country hotel. Lessee takes over operations and staff.",
   },
   {
-    slug: "sample-backwater-lake-resort", type: "resort", forSale: true, forLease: true, status: "live", daysAgo: 9,
+    slug: "sample-backwater-lake-resort", type: "resort", forSale: true, forLease: true, status: "live", daysAgo: 8,
     title: "Backwater lake resort with private jetty", country: "India", region: "Kerala", city: "Kumarakom",
     lat: 9.6175, lng: 76.4301, airportKm: 85, keys: 36, builtAreaM2: 4100, landAreaM2: 32375, areaUnit: "acre", yearBuilt: 2009,
     classification: "4-star", amenities: ["Pool", "Spa", "Jetty", "Restaurant", "Houseboat mooring"], currency: "INR",
@@ -68,7 +74,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A small, design-led hotel in a restored villa with a courtyard pool and a well-known restaurant.",
   },
   {
-    slug: "sample-mountain-lodge", type: "resort", forSale: true, status: "live", daysAgo: 12,
+    slug: "sample-mountain-lodge", type: "resort", forSale: true, status: "draft", daysAgo: 0,
     title: "Mountain lodge with orchard and river frontage", country: "India", region: "Himachal Pradesh", city: "Manali",
     lat: 32.2432, lng: 77.1892, airportKm: 50, keys: 28, builtAreaM2: 3000, landAreaM2: 24281, areaUnit: "acre", yearBuilt: 2017,
     amenities: ["Restaurant", "Spa", "Orchard", "River access"], currency: "INR",
@@ -77,7 +83,7 @@ export const LISTINGS: SampleListing[] = [
     about: "Stone-and-timber cottages between an orchard and the river, busy in summer and the snow season.",
   },
   {
-    slug: "sample-langkawi-island-resort", type: "resort", forSale: true, status: "live", daysAgo: 7,
+    slug: "sample-langkawi-island-resort", type: "resort", forSale: true, status: "live", daysAgo: 10,
     title: "Island resort on a private bay", country: "Malaysia", region: "Kedah", city: "Langkawi",
     lat: 6.35, lng: 99.8, airportKm: 18, keys: 96, builtAreaM2: 14500, landAreaM2: 60703, areaUnit: "hectare", yearBuilt: 2006,
     classification: "5-star", amenities: ["Pool", "Spa", "Beach access", "Kids' club", "Three restaurants", "Marina"], currency: "MYR",
@@ -86,7 +92,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A resort on its own bay, with villas in the rainforest above the beach.",
   },
   {
-    slug: "sample-mallorca-finca-hotel", type: "hotel", forSale: true, forLease: true, status: "live", daysAgo: 15,
+    slug: "sample-mallorca-finca-hotel", type: "hotel", forSale: true, forLease: true, status: "live", daysAgo: 2,
     title: "Finca hotel among olive groves", country: "Spain", region: "Balearic Islands", city: "Mallorca",
     lat: 39.6953, lng: 2.9131, airportKm: 35, keys: 24, builtAreaM2: 2900, landAreaM2: 120000, areaUnit: "hectare", yearBuilt: 1750,
     amenities: ["Pool", "Restaurant", "Olive groves", "Event courtyard"], currency: "EUR",
@@ -96,7 +102,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A stone finca turned country hotel, with its own olive oil and a courtyard used for weddings.",
   },
   {
-    slug: "sample-city-business-hotel", type: "hotel", forSale: true, status: "sold", daysAgo: 60,
+    slug: "sample-city-business-hotel", type: "hotel", forSale: true, status: "live", daysAgo: 4,
     title: "City-centre business hotel", country: "India", region: "Karnataka", city: "Bengaluru",
     lat: 12.9716, lng: 77.5946, airportKm: 35, keys: 120, builtAreaM2: 9800, landAreaM2: 3200, areaUnit: "sqm", yearBuilt: 2012,
     classification: "4-star", amenities: ["Restaurant", "Bar", "Meeting rooms", "Gym"], currency: "INR",
@@ -104,12 +110,13 @@ export const LISTINGS: SampleListing[] = [
     about: "A business hotel close to the central business district.",
   },
   {
-    slug: "sample-desert-camp-resort", type: "resort", forLease: true, status: "draft", daysAgo: 0,
-    title: "Luxury desert camp (draft)", country: "India", region: "Rajasthan", city: "Jaisalmer",
+    slug: "sample-desert-camp-resort", type: "resort", forLease: true, status: "live", daysAgo: 3,
+    title: "Luxury desert camp among the dunes", country: "India", region: "Rajasthan", city: "Jaisalmer",
     lat: 26.9157, lng: 70.9083, airportKm: 17, keys: 30, builtAreaM2: 1500, landAreaM2: 40469, areaUnit: "acre", yearBuilt: 2019,
     amenities: ["Pool", "Restaurant", "Stargazing deck"], currency: "INR",
-    rent: lakh(6), rentPeriod: "month", highlights: ["30 tented suites", "Dune views"],
-    about: "Draft: photos and terms still to come.",
+    rent: lakh(6), rentPeriod: "month", leaseTerms: "Seasonal operation, October to March. 10-year lease with a 3-year lock-in.",
+    highlights: ["30 tented suites on raised decks", "Dune views at sunset", "Pool and open-air dining"],
+    about: "Tented suites on timber decks among the dunes, run as a winter-season camp.",
   },
 ];
 
