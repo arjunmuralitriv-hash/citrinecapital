@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useLayoutEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 export type Mode = "buy" | "lease";
@@ -10,7 +11,7 @@ const MODES: { value: Mode; label: string }[] = [
 
 /**
  * The Buy / Lease choice as a glass segmented control. With `hrefs` each option is a link (navigation, aria-current);
- * otherwise a radio group that calls `onChange`.
+ * otherwise a radio group that calls `onChange`. One graphite thumb slides to the chosen option (ease-out, 450 ms).
  */
 export function ModeSwitch({
   value,
@@ -25,19 +26,50 @@ export function ModeSwitch({
   label?: string;
   className?: string;
 }) {
-  const item = "relative z-10 flex h-11 min-w-28 flex-1 items-center justify-center rounded-pill px-6 font-ui text-ui font-medium transition-colors";
-  const on = "btn-primary text-white";
+  const box = useRef<HTMLElement>(null);
+  const thumb = useRef<HTMLSpanElement>(null);
+  const i = MODES.findIndex((m) => m.value === value);
+  const at = (n: number) => `translateX(calc(${n} * (100% + 0.25rem)))`; // one option's width plus the gap-1 between them
+
+  // As links, Buy and Lease are two pages: the switch on the new page starts where the old one was and slides over,
+  // so it reads as one control (only straight after a click on it: the click notes where it left, kept 2 s in this tab).
+  const key = `cc:mode:${label}`;
+  useLayoutEffect(() => {
+    if (!hrefs || !box.current || !thumb.current) return;
+    const [prev, when] = (sessionStorage.getItem(key) ?? "").split("|");
+    sessionStorage.removeItem(key);
+    const from = MODES.findIndex((m) => m.value === prev);
+    if (from < 0 || from === i || Date.now() - Number(when) > 2000 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const items = [...box.current.querySelectorAll<HTMLElement>("a")];
+    const [white, ink] = [getComputedStyle(items[i]).color, getComputedStyle(items[from]).color];
+    const moving = [thumb.current, items[from], items[i]];
+    moving.forEach((e) => (e.style.transition = "none"));
+    thumb.current.style.transform = at(from);
+    items[from].style.color = white;
+    items[i].style.color = ink;
+    void thumb.current.offsetWidth; // commit the start position before letting it go
+    moving.forEach((e) => (e.style.transition = ""));
+    thumb.current.style.transform = at(i);
+    items[from].style.color = items[i].style.color = "";
+  }, [hrefs, key, value, i]);
+
+  // the labels' colour changes over the thumb's own time, so a label is never white on white mid-slide
+  const item = "relative z-10 flex h-11 min-w-28 flex-1 items-center justify-center rounded-pill px-6 font-ui text-ui font-medium transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
+  const on = "text-white";
   const off = "text-fg-primary hover:bg-black/5";
+  const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb btn-primary pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;
   return hrefs ? (
-    <nav aria-label={label} className={cn("glass inline-flex w-full max-w-sm gap-1 rounded-pill p-1", className)}>
+    <nav ref={box} aria-label={label} className={cn("glass inline-flex w-full max-w-sm gap-1 rounded-pill p-1", className)}>
+      {slider}
       {MODES.map((m) => (
-        <Link key={m.value} href={hrefs[m.value]} aria-current={m.value === value ? "page" : undefined} className={cn(item, m.value === value ? on : off)}>
+        <Link key={m.value} href={hrefs[m.value]} onClick={() => m.value !== value && sessionStorage.setItem(key, `${value}|${Date.now()}`)} aria-current={m.value === value ? "page" : undefined} className={cn(item, m.value === value ? on : off)}>
           {m.label}
         </Link>
       ))}
     </nav>
   ) : (
     <div role="radiogroup" aria-label={label} className={cn("glass inline-flex w-full max-w-sm gap-1 rounded-pill p-1", className)}>
+      {slider}
       {MODES.map((m) => (
         <button
           key={m.value}
