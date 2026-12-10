@@ -170,9 +170,11 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
               {(Object.keys(SORTS) as Sort[]).filter((s) => mode === "buy" || s !== "ppk").map((s) => <SelectItem key={s} value={s}>{SORTS[s]}</SelectItem>)}
             </SelectContent>
           </Select>
-          <div role="group" aria-label="View" className="glass inline-flex gap-1 rounded-pill p-1">
+          {/* equal columns, so one graphite thumb can glide between them as on the Buy / Lease switch (.mode-thumb) */}
+          <div role="group" aria-label="View" className="glass inline-grid grid-cols-3 gap-1 rounded-pill p-1">
+            <span aria-hidden="true" className="mode-thumb btn-primary pointer-events-none absolute inset-y-1 left-1 w-[calc((100%-1rem)/3)] rounded-pill" style={{ transform: `translateX(calc(${Math.max(0, VIEWS.findIndex((x) => x.v === view))} * (100% + 0.25rem)))` }} />
             {VIEWS.map(({ v, label, Icon }) => (
-              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("inline-flex h-9 items-center gap-1.5 rounded-pill px-3 font-ui text-ui", view === v ? "btn-primary text-white" : "hover:bg-black/5")}>
+              <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)} className={cn("relative z-10 inline-flex h-9 items-center justify-center gap-1.5 rounded-pill px-3 font-ui text-ui transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none", view === v ? "text-white" : "hover:bg-black/5")}>
                 <Icon aria-hidden="true" className="size-4" />
                 <span className="max-sm:sr-only">{label}</span>
               </button>
