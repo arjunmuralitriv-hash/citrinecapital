@@ -58,7 +58,7 @@ await db.insert(t.lead).values(LEADS.map(({ listing, ...l }, i) => ({
 await db.insert(t.ownerSubmission).values(OWNERS.map((o) => ({ ...o, consentAt: new Date() })));
 await db.insert(t.interestProfile).values(INTEREST.map((i) => ({ ...i, consentAt: new Date() })));
 await db.insert(t.searchMiss).values(MISSES.map((m, i) => ({ ...m, lastAt: new Date(Date.now() - i * day) }))).onConflictDoNothing();
-await db.insert(t.setting).values({ currencies: ["INR", "MYR", "EUR"], countries: ["India", "Malaysia", "Spain"] }).onConflictDoNothing();
+await db.insert(t.setting).values({ currencies: ["INR", "MYR", "EUR"], countries: ["India", "Malaysia", "Spain"], notifyEmails: ["team@example.test"] }).onConflictDoNothing();
 
 const shown = await db.select({ id: t.listing.id }).from(t.listing).where(inArray(t.listing.status, ["live", "under_offer"]));
 console.log(`Seeded ${LISTINGS.length} sample listings (${shown.length} on the site), ${LEADS.length} enquiries and ${OWNERS.length} owner submissions.`);

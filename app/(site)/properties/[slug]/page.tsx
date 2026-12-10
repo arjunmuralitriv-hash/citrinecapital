@@ -33,6 +33,9 @@ export async function generateMetadata({ params }: PageProps<"/properties/[slug]
 // Cache Components needs at least one sample; the placeholder renders as not found when nothing is live yet.
 // Listings published after a build render on their first request and are kept from then on.
 export async function generateStaticParams() {
+  // PGlite allows one process per data folder, and dev runs this in a separate worker beside the server: a second
+  // connection failed there and once damaged the local database. Dev renders every page on request anyway.
+  if (process.env.NODE_ENV === "development" && !process.env.DATABASE_URL) return [{ slug: "__none" }];
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
   const slugs = [...new Set([...buy, ...lease].map((e) => e.slug))];
   return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "__none" }];

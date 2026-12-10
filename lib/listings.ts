@@ -73,6 +73,16 @@ export async function searchEntries(mode: Mode): Promise<Entry[]> {
   }));
 }
 
+/** The property a reference (CC-0042) names, for the contact form; null when it isn't public. */
+export async function listingByRef(refNo: number) {
+  "use cache";
+  cacheTag("listings");
+  cacheLife("hours");
+  const [l] = await (await getDb()).select({ id: t.listing.id, title: t.listing.title, slug: t.listing.slug, refNo: t.listing.refNo, forSale: t.listing.forSale, forLease: t.listing.forLease })
+    .from(t.listing).where(and(eq(t.listing.refNo, refNo), inArray(t.listing.status, [...VIEWABLE])));
+  return l ?? null;
+}
+
 /** One property for its page, with its photos in order; null when it isn't public. */
 export async function publicListing(slug: string) {
   "use cache";
