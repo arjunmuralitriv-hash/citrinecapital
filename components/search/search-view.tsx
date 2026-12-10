@@ -1,5 +1,5 @@
 "use client";
-import { Building2Icon, ChevronDownIcon, LandmarkIcon, LayoutGridIcon, ListIcon, MapIcon, MountainIcon, SailboatIcon, SearchIcon, SlidersHorizontalIcon, SunIcon, TreePalmIcon, TreesIcon, WavesIcon, XIcon, type LucideIcon } from "lucide-react";
+import { ChevronDownIcon, LayoutGridIcon, ListIcon, MapIcon, SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { logSearchMiss } from "@/app/(site)/search-actions";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
@@ -10,13 +10,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Entry } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
-import { activeCount, search, SETTING_LABEL, SORTS, toQuery, type Filters, type Mode, type Setting, type Sort } from "@/lib/search";
+import { activeCount, search, SORTS, toQuery, type Filters, type Mode, type Sort } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import {
   AmenityGroup, BudgetGroup, LandGroup, LeaseGroup, SettingGroup, SizeGroup, StatusGroup, TypeGroup, WhereGroup, type GroupProps,
 } from "./filter-groups";
 import { RegisterInterest } from "./register-interest";
 import { ResultMap, type Pin } from "./result-map";
+import { SettingBar } from "./setting-bar";
 import { CompareDock, Facts, HeartButton, RecentStrip, ResultRow } from "./result-parts";
 import { useFilters } from "./use-filters";
 import { Result, Results } from "@/components/motion/motion";
@@ -52,34 +53,6 @@ function SearchBox({ value, onChange, className }: { value?: string; onChange: (
 }
 
 const LABELLED_PINS = 6;
-
-const SETTING_ICON: Record<Setting, LucideIcon> = {
-  beach: TreePalmIcon, island: SailboatIcon, backwater: WavesIcon, hills: MountainIcon, heritage: LandmarkIcon, city: Building2Icon, desert: SunIcon, forest: TreesIcon,
-};
-
-/** Browse by setting, as Airbnb browses by category: one tap picks a setting (the map refits to it), All clears it.
- *  Only settings some listing has; the row scrolls sideways, never squeezes. */
-function SettingBar({ filters, set, facets }: { filters: Filters; set: (f: Partial<Filters>) => void; facets: ReturnType<typeof search>["facets"] }) {
-  const on = filters.setting?.length === 1 ? filters.setting[0] : null;
-  const opts = facets.setting.filter((c) => c.count || filters.setting?.includes(c.value as Setting)).map((c) => c.value as Setting);
-  if (opts.length < 2) return null;
-  const item = "flex min-h-14 shrink-0 flex-col items-center justify-center gap-1 border-b-2 px-3 pb-2 font-ui text-caption transition-colors";
-  return (
-    <div data-no-overlap role="group" aria-label="Browse by setting" className="-mx-1 mb-6 flex gap-4 overflow-x-auto px-1 [scrollbar-width:none]">
-      <button type="button" aria-pressed={!filters.setting?.length} onClick={() => set({ setting: undefined })} className={cn(item, !filters.setting?.length ? "border-fg-primary text-fg-primary" : "border-transparent text-fg-secondary hover:border-line hover:text-fg-primary")}>
-        <LayoutGridIcon aria-hidden="true" className="size-5" />All
-      </button>
-      {opts.map((v) => {
-        const Icon = SETTING_ICON[v];
-        return (
-          <button key={v} type="button" aria-pressed={on === v} onClick={() => set({ setting: on === v ? undefined : [v] })} className={cn(item, on === v ? "border-fg-primary text-fg-primary" : "border-transparent text-fg-secondary hover:border-line hover:text-fg-primary")}>
-            <Icon aria-hidden="true" className="size-5" />{SETTING_LABEL[v]}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
 
 const VIEWS = [
   { v: "grid", label: "Grid", Icon: LayoutGridIcon },
@@ -125,7 +98,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
 
   return (
     <>
-      <SettingBar filters={filters} set={set} facets={facets} />
+      <SettingBar selected={filters.setting} onChange={(setting) => set({ setting })} options={facets.setting} />
 
       {/* Laptop: the search box and a chip per filter, each opening its panel */}
       <div data-no-overlap className="hidden flex-wrap items-center gap-2 lg:flex">

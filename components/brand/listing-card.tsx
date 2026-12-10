@@ -24,14 +24,14 @@ export type ListingCardProps = {
 
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
 export function ListingCard({ href, title, place, keys, price, status, image, action, extra }: ListingCardProps) {
-  const slug = href.split("?")[0].split("/").pop();
+  const slug = href.startsWith("/") ? href.split("?")[0].split("/").pop() : undefined; // "#" sample cards get no morph
   const about = useId(); // per card: one listing can show twice (results and recently viewed)
   return (
     <article className="card-press group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
       <div className="relative aspect-[4/3] bg-surface-subtle">
         {image ? (
           // the same photo becomes the property page's cover: one object moving closer, not two swapping (see .morph in globals.css)
-          <ViewTransition name={`photo-${slug}`} share="morph" default="none">
+          <ViewTransition name={slug ? `photo-${slug}` : undefined} share="morph" default="none">
             <div className="absolute inset-0 overflow-hidden">
               <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02] motion-reduce:transition-none" />
             </div>

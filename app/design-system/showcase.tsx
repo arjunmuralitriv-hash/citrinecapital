@@ -27,6 +27,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Toaster } from "@/components/ui/sonner";
 import { ModeSwitch, type Mode } from "@/components/brand/mode-switch";
+import { SettingBar } from "@/components/search/setting-bar";
+import { SETTINGS, type Setting } from "@/lib/search";
 import { StatusBadge } from "@/components/brand/status-badge";
 import { ListingCard, ListingGrid, type ListingCardProps } from "@/components/brand/listing-card";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
@@ -89,6 +91,7 @@ function ButtonRow({ inverse = false }: { inverse?: boolean }) {
 export function Showcase() {
   const [mode, setMode] = useState<Mode>("buy");
   const [keys, setKeys] = useState([20, 80]);
+  const [setting, setSetting] = useState<Setting[]>();
   return (
     <TooltipProvider>
       <Toaster />
@@ -250,6 +253,10 @@ export function Showcase() {
             <Block id="brand" title="Brand components">
               <div className="grid gap-10">
                 <ModeSwitch value={mode} onChange={setMode} />
+                <div>
+                  <h3 className="mb-4 font-ui text-ui text-fg-muted">Browse by setting: every setting, scrolls sideways when it runs out of room</h3>
+                  <SettingBar selected={setting} onChange={setSetting} options={SETTINGS.map((value) => ({ value, count: 1 }))} />
+                </div>
                 <ul data-no-overlap className="flex flex-wrap gap-2">
                   {LISTING_STATUSES.map((s) => <li key={s}><StatusBadge status={s} /></li>)}
                 </ul>
