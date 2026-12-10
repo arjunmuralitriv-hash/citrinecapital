@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { HeartIcon, ImageOffIcon, ScaleIcon } from "lucide-react";
 import { StatusBadge } from "@/components/brand/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -8,21 +9,26 @@ import type { Entry } from "@/lib/listings";
 import { formatArea } from "@/lib/area";
 import { formatCompact, formatPrice } from "@/lib/price";
 import { pricePerKey, SETTING_LABEL, type Mode } from "@/lib/search";
+import { squish } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 import { COMPARE_MAX, recent, shortlist } from "./stores";
 
 /** The shortlist heart: kept on this device, no account needed. */
 export function HeartButton({ slug, title, className }: { slug: string; title: string; className?: string }) {
   const on = shortlist.use().includes(slug);
+  const [adds, setAdds] = useState(0); // a new key replays the ring each time it is added
   return (
     <button
       type="button"
       aria-pressed={on}
       aria-label={on ? `Remove ${title} from your shortlist` : `Add ${title} to your shortlist`}
-      onClick={() => shortlist.toggle(slug)}
-      className={cn("glass grid size-11 place-items-center rounded-full text-fg-primary transition-transform active:scale-95 motion-reduce:transition-none", className)}
+      onClick={(e) => { squish(e.currentTarget, !on); if (!on) setAdds((n) => n + 1); shortlist.toggle(slug); }}
+      className={cn("glass relative grid size-11 place-items-center rounded-full text-fg-primary", className)}
     >
-      <HeartIcon aria-hidden="true" className={cn("size-5", on && "fill-current")} />
+      {on && adds > 0 && <span key={adds} aria-hidden="true" className="heart-ring pointer-events-none absolute inset-0 rounded-full ring-2 ring-fg-primary" />}
+      {/* outline and filled hearts share one spot and crossfade through a blur */}
+      <HeartIcon aria-hidden="true" data-hidden={on || undefined} className="heart-icon col-start-1 row-start-1 size-5" />
+      <HeartIcon aria-hidden="true" data-hidden={!on || undefined} className="heart-icon col-start-1 row-start-1 size-5 fill-current" />
     </button>
   );
 }

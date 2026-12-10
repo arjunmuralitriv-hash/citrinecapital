@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "Thank you", robots: { index: false }
 export default function Sent() {
   return (
     <Section>
+      <div className="stagger">
       <h1 className="font-heading text-h1">Thank you</h1>
       <p className="mt-4 max-w-prose font-body text-body-lg text-fg-secondary">Citrine&rsquo;s team has your message and will reply soon.</p>
       <ul data-no-overlap className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-ui text-ui">
@@ -15,6 +16,7 @@ export default function Sent() {
         <li><Link href="/lease" className="text-link">To lease</Link></li>
         <li><Link href="/" className="text-link">Home</Link></li>
       </ul>
+      </div>
     </Section>
   );
 }

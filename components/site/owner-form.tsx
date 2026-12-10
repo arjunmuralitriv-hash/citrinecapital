@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { MAX_UPLOAD_BYTES, PHOTO_TYPES } from "@/lib/media/limits";
 import { uploadPhoto } from "@/lib/media/upload-client";
+import { shake, pulse } from "@/lib/feedback";
 import { AREA_UNITS, MAX_OWNER_PHOTOS, OwnerInput, STEP_FIELDS, type Owner } from "@/lib/owner-submission";
 import { SETTING_LABEL, SETTINGS } from "@/lib/search";
 import { cn } from "@/lib/utils";
@@ -40,6 +41,9 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const [pending, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const form = useRef<HTMLFormElement>(null);
+  const thanks = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (done) pulse(thanks.current); }, [done]);
 
   useEffect(() => {
     // only once the saved draft has been read, or the first (server-shaped) render would overwrite it with nothing
@@ -58,7 +62,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
     const e = r.success ? {} : Object.fromEntries(r.error.issues.map((i) => [String(i.path[0]), i.message]));
     setErrors(e);
     const firstBad = Object.keys(e)[0];
-    if (firstBad) document.getElementById(`${id}-${firstBad}`)?.focus();
+    if (firstBad) { document.getElementById(`${id}-${firstBad}`)?.focus(); shake(form.current); }
     return !firstBad;
   };
   const next = () => check(STEP_FIELDS[step]) && setStep(step + 1);
@@ -78,6 +82,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
       }
       const e = res.errors ?? {};
       setErrors(e);
+      shake(form.current);
       const at = STEP_FIELDS.findIndex((fs) => fs.some((f) => f in e));
       if (at >= 0 && at !== step) setStep(at);
     });
@@ -85,7 +90,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
 
   if (done) {
     return (
-      <div role="status" className="rounded-card bg-surface-subtle p-6 md:p-10">
+      <div ref={thanks} role="status" className="reveal-mask stagger rounded-card bg-surface-subtle p-6 md:p-10">
         <h2 ref={heading} tabIndex={-1} className="font-heading text-h3 outline-none">Thank you</h2>
         <p className="mt-3 max-w-prose font-body text-body-lg text-fg-secondary">
           Citrine&rsquo;s team has the details{values.property ? <> of <span className="text-fg-primary">{values.property}</span></> : null} and will contact you at <span className="text-fg-primary">{values.email}</span>.
@@ -101,7 +106,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
     id: `${id}-${k}`, name: k, value: (values[k] as string) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(k, e.target.value),
     "aria-invalid": !!errors[k] || undefined, "aria-describedby": [errors[k] && `${id}-${k}-e`, `${id}-${k}-h`].filter(Boolean).join(" ") || undefined,
   });
-  const err = (k: string) => errors[k] && <p id={`${id}-${k}-e`} className="font-ui text-caption font-medium text-fg-primary">{errors[k]}</p>;
+  const err = (k: string) => errors[k] && <p id={`${id}-${k}-e`} className="stagger-one font-ui text-caption font-medium text-fg-primary">{errors[k]}</p>;
   const label = (k: string, text: string, optional?: boolean) => (
     <label htmlFor={`${id}-${k}`} className="font-ui text-ui font-medium">{text}{optional && <span className="font-normal text-fg-muted"> (optional)</span>}</label>
   );
@@ -114,7 +119,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
     </div>
   );
   // choices as native radios (or checkboxes) inside labels styled as pills: keyboard and screen readers get the real thing
-  const pill = "flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 text-center font-ui text-ui ring-1 ring-line transition-colors hover:bg-black/[0.03] has-[:checked]:bg-fg-primary has-[:checked]:text-white has-[:checked]:ring-fg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2";
+  const pill = "flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 text-center font-ui text-ui ring-1 ring-line press hover:bg-black/[0.03] has-[:checked]:bg-fg-primary has-[:checked]:text-white has-[:checked]:ring-fg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2";
   const choice = (k: string, legend: string, options: [string, string][]) => (
     <fieldset aria-describedby={errors[k] ? `${id}-${k}-e` : undefined} className="grid gap-2">
       <legend className="mb-1.5 font-ui text-ui font-medium">{legend}</legend>
@@ -135,20 +140,20 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
       <ol data-no-overlap className="flex flex-wrap gap-x-6 gap-y-2 font-ui text-ui">
         {STEPS.map((s, i) => (
           <li key={s} aria-current={i === step ? "step" : undefined} className={cn("flex items-center gap-2", i === step ? "text-fg-primary" : "text-fg-muted")}>
-            <span aria-hidden="true" className={cn("grid size-7 place-items-center rounded-full text-caption tabular-nums ring-1", i === step ? "bg-fg-primary text-white ring-fg-primary" : i < step ? "ring-fg-primary text-fg-primary" : "ring-line")}>{i + 1}</span>
+            <span aria-hidden="true" className={cn("grid size-7 place-items-center rounded-full text-caption tabular-nums ring-1 transition-colors duration-300", i === step ? "bg-fg-primary text-white ring-fg-primary" : i < step ? "ring-fg-primary text-fg-primary" : "ring-line")}>{i + 1}</span>
             <span><span className="sr-only">Step {i + 1} of {STEPS.length}: </span>{s}</span>
           </li>
         ))}
       </ol>
 
-      <form noValidate onSubmit={(e) => { e.preventDefault(); if (step < 2) next(); else send(); }} aria-labelledby={`${id}-h`} className="grid gap-8">
+      <form ref={form} noValidate onSubmit={(e) => { e.preventDefault(); if (step < 2) next(); else send(); }} aria-labelledby={`${id}-h`} className="grid gap-8">
         <h2 id={`${id}-h`} ref={heading} tabIndex={-1} className="font-heading text-h3 outline-none">
           {["About you", "About the property", "Photos, then send"][step]}
         </h2>
         <input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
         {step === 0 && (
-          <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+          <div data-no-overlap className="stagger grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
             {text("name", "Your name", { autoComplete: "name" })}
             {text("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}
             {text("phone", "Phone or WhatsApp", { optional: true, type: "tel", autoComplete: "tel", inputMode: "tel" })}
@@ -158,7 +163,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
         )}
 
         {step === 1 && (
-          <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+          <div data-no-overlap className="stagger grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
             <div className="col-span-full">{choice("offer", "You would like to", [["sale", "Sell it"], ["lease", "Lease it"], ["either", "Either, or not sure"]])}</div>
             <div className="col-span-full">{choice("type", "It is a", [["hotel", "Hotel"], ["resort", "Resort"]])}</div>
             {text("property", "Name of the property", { optional: true, hint: "Only Citrine's team sees it." })}
@@ -205,7 +210,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
         )}
 
         {step === 2 && (
-          <div className="grid gap-6">
+          <div className="stagger grid gap-6">
             <Photos photos={photos} setPhotos={setPhotos} error={errors.photos} id={`${id}-photos`} />
             <label className="flex cursor-pointer items-start gap-3 font-ui text-ui text-fg-secondary">
               <input id={`${id}-consent`} type="checkbox" checked={values.consent === "on"} onChange={(e) => set("consent", e.target.checked ? "on" : undefined)}

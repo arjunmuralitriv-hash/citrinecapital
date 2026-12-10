@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState, useEffect, useId, useRef } from "react";
 import { saveInterest, type InterestState } from "@/app/(site)/search-actions";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { pulse, shake } from "@/lib/feedback";
 import type { Mode } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -15,17 +16,19 @@ import { cn } from "@/lib/utils";
 export function RegisterInterest({ mode, query, summary, title = "Tell me when one fits", className }: { mode: Mode; query: string; summary?: string; title?: string; className?: string }) {
   const [state, action, pending] = useActionState<InterestState, FormData>(saveInterest, {});
   const id = useId();
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (state.errors) shake(box.current); else if (state.ok) pulse(box.current); }, [state]);
   if (state.ok) {
     return (
-      <div className={cn("rounded-card bg-surface-subtle p-6 md:p-8", className)} role="status">
+      <div ref={box as React.RefObject<HTMLDivElement>} className={cn("reveal-mask stagger rounded-card bg-surface-subtle p-6 md:p-8", className)} role="status">
         <h3 className="font-heading text-h4">Thank you</h3>
         <p className="mt-2 max-w-prose font-body text-body text-fg-secondary">We&rsquo;ve noted what you&rsquo;re looking for and will write when a property fits. You can ask us to forget it at any time.</p>
       </div>
     );
   }
-  const err = (k: string) => state.errors?.[k] && <p id={`${id}-${k}-e`} className="font-ui text-caption text-fg-primary">{state.errors[k]}</p>;
+  const err = (k: string) => state.errors?.[k] && <p id={`${id}-${k}-e`} className="stagger-one font-ui text-caption text-fg-primary">{state.errors[k]}</p>;
   return (
-    <form action={action} className={cn("rounded-card bg-surface-subtle p-6 md:p-8", className)} aria-labelledby={`${id}-t`}>
+    <form ref={box as React.RefObject<HTMLFormElement>} action={action} className={cn("rounded-card bg-surface-subtle p-6 md:p-8", className)} aria-labelledby={`${id}-t`}>
       <h3 id={`${id}-t`} className="font-heading text-h4">{title}</h3>
       <p className="mt-2 max-w-prose font-body text-body text-fg-secondary">
         {summary ? <>We&rsquo;ll keep this search: <span className="text-fg-primary">{summary}</span>. </> : null}

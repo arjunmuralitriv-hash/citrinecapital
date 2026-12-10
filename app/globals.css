@@ -183,3 +183,27 @@
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0s !important; }
 }
 @keyframes fade-only { from { opacity: 0; } }
+
+/* Forms and the shortlist heart (motion principles pass). Feedback stays under 500 ms; the heart, used often, under 400. */
+/* Reveal with a mask: a confirmation wipes up into place instead of popping in; children follow one after another */
+@keyframes reveal-mask { from { clip-path: inset(0 0 100% 0 round 24px); transform: translateY(8px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(10px); } }
+.reveal-mask { animation: reveal-mask 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.stagger > * { animation: rise-in 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 60ms; } .stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger-one { animation: rise-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.stagger > :nth-child(4) { animation-delay: 180ms; } .stagger > :nth-child(n+5) { animation-delay: 240ms; }
+/* Choices give a little when pressed (squash), and spring back */
+.press { transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms, color 160ms; }
+.press:active { transform: scale(0.97); transition-duration: 80ms; }
+/* Heart: outline and filled icons crossfade through a blur; a faint ring spreads when one is added (secondary action) */
+.heart-icon { transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), filter 220ms, transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.heart-icon[data-hidden] { opacity: 0; filter: blur(3px); transform: scale(0.6); }
+@keyframes heart-ring { from { opacity: 0.45; transform: scale(0.6); } to { opacity: 0; transform: scale(1.7); } }
+.heart-ring { animation: heart-ring 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal-mask, .stagger > *, .stagger-one { animation-name: fade-only; animation-duration: 200ms; animation-delay: 0ms; }
+  .press, .press:active { transform: none; }
+  .heart-icon { transition: opacity 150ms; } .heart-icon[data-hidden] { filter: none; transform: none; }
+  .heart-ring { display: none; }
+}

@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
-import { useActionState, useEffect, useId, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { sendEnquiry, type EnquiryState } from "@/app/(site)/contact/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { KINDS } from "@/lib/enquiry";
+import { shake } from "@/lib/feedback";
 
 type Listing = { title: string; ref: string; slug: string } | null;
 
@@ -16,16 +17,19 @@ export function ContactForm({ listing, kind: initialKind, mode }: { listing: Lis
   const typed = state.values?.kind as keyof typeof KINDS | undefined;
   useEffect(() => { if (typed) setKind(typed); }, [typed]);
   const id = useId();
+  const form = useRef<HTMLFormElement>(null);
+  // each failed send returns a new state: the form shakes once, so the problem is felt as well as read
+  useEffect(() => { if (state.errors) shake(form.current); }, [state]);
 
-  const err = (k: string) => state.errors?.[k] && <p id={`${id}-${k}-e`} className="font-ui text-caption font-medium text-fg-primary">{state.errors[k]}</p>;
+  const err = (k: string) => state.errors?.[k] && <p id={`${id}-${k}-e`} className="stagger-one font-ui text-caption font-medium text-fg-primary">{state.errors[k]}</p>;
   const a11y = (k: string) => ({ id: `${id}-${k}`, name: k, defaultValue: state.values?.[k], "aria-invalid": !!state.errors?.[k] || undefined, "aria-describedby": state.errors?.[k] ? `${id}-${k}-e` : undefined });
   const label = (k: string, text: string, optional?: boolean) => (
     <label htmlFor={`${id}-${k}`} className="font-ui text-ui font-medium">{text}{optional && <span className="font-normal text-fg-muted"> (optional)</span>}</label>
   );
-  const pill = "flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 text-center font-ui text-ui ring-1 ring-line transition-colors hover:bg-black/[0.03] has-[:checked]:bg-fg-primary has-[:checked]:text-white has-[:checked]:ring-fg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2";
+  const pill = "flex min-h-12 cursor-pointer items-center justify-center rounded-pill px-5 text-center font-ui text-ui ring-1 ring-line press hover:bg-black/[0.03] has-[:checked]:bg-fg-primary has-[:checked]:text-white has-[:checked]:ring-fg-primary has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2";
 
   return (
-    <form action={action} className="grid gap-6" aria-label={listing ? `About ${listing.title}` : "Send a message"}>
+    <form ref={form} action={action} className="grid gap-6" aria-label={listing ? `About ${listing.title}` : "Send a message"}>
       <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       {listing && (
         <>
@@ -58,7 +62,7 @@ export function ContactForm({ listing, kind: initialKind, mode }: { listing: Lis
       </div>
 
       {listing && kind === "viewing" && (
-        <div className="grid gap-1.5">
+        <div className="reveal-mask grid gap-1.5">
           {label("dates", "Dates that suit you", true)}
           <Input {...a11y("dates")} placeholder="For example, weekdays in March" className="h-12" />
           {err("dates")}
