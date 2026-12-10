@@ -3,24 +3,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { XIcon } from "lucide-react";
+import { CheckIcon, Share2Icon, XIcon } from "lucide-react";
 import { ModeSwitch } from "@/components/brand/mode-switch";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { formatArea } from "@/lib/area";
 import type { Entry } from "@/lib/listings";
 import { formatCompact, formatPrice } from "@/lib/price";
 import { LEASE_LABEL, pricePerKey, SETTING_LABEL, type Mode } from "@/lib/search";
-import { COMPARE_MAX, shortlist } from "./stores";
+import { COMPARE_MAX, notes, shortlist } from "./stores";
 
 /** Up to three shortlisted properties side by side; the shortlist lives on this device, so the page is built in the browser. */
 export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
   const params = useSearchParams();
   const [mode, setMode] = useState<Mode>(params.get("m") === "lease" ? "lease" : "buy");
-  const list = shortlist.use();
+  const own = shortlist.use();
+  // a shortlist someone shared (Airbnb's shared wishlists): the slugs travel in the link, never their notes
+  // only slugs of published listings count: a stale or edited link can't put anything else in the visitor's shortlist
+  const known = new Set([...buy, ...lease].map((e) => e.slug));
+  const shared = params.get("s")?.split(",").filter((s) => known.has(s)).slice(0, 24) ?? null;
+  const list = shared ?? own;
+  const mine = notes.use();
+  const [copied, setCopied] = useState(false);
   const pool = mode === "buy" ? buy : lease;
   const all = list.flatMap((s) => pool.find((e) => e.slug === s) ?? []);
   const shown = all.slice(0, COMPARE_MAX);
   const other = (mode === "buy" ? lease : buy).filter((e) => list.includes(e.slug)).length;
+  const share = async () => {
+    const url = `${location.origin}/compare?m=${mode}&s=${all.map((e) => e.slug).join(",")}`;
+    if (navigator.share) { try { await navigator.share({ title: "A shortlist from Citrine Capitals", url }); } catch {} return; }
+    await navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
 
   const rows: [string, (e: Entry) => React.ReactNode][] = [
     ["Place", (e) => e.card.place],
@@ -43,6 +57,13 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
 
   return (
     <>
+      {shared && (
+        <div data-no-overlap className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-surface-subtle px-5 py-4 font-ui text-ui">
+          <p className="min-w-0 flex-1 basis-64">This is a shortlist someone shared with you.</p>
+          <button type="button" onClick={() => [...shared].reverse().forEach((s) => own.includes(s) || shortlist.toggle(s))} className={buttonVariants({ size: "sm" })}>Add these to my shortlist</button>
+          <Link href={`/compare?m=${mode}`} className="text-link">See my own shortlist</Link>
+        </div>
+      )}
       <ModeSwitch value={mode} onChange={setMode} label="Compare properties for sale or to lease" className="mt-8" />
       {shown.length === 0 ? (
         <div className="mt-10 max-w-prose">
@@ -55,7 +76,17 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
         </div>
       ) : (
         <>
-          {all.length > COMPARE_MAX && <p className="mt-6 font-ui text-ui text-fg-secondary">Showing the {COMPARE_MAX} you added last. Remove one to bring in another.</p>}
+          <div data-no-overlap className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="font-ui text-ui text-fg-secondary">
+              {all.length > COMPARE_MAX ? `Showing the ${COMPARE_MAX} ${shared ? "added last" : "you added last. Remove one to bring in another."}` : ""}
+            </p>
+            {!shared && (
+              <button type="button" onClick={share} className={buttonVariants({ variant: "secondary", size: "sm" })}>
+                {copied ? <CheckIcon aria-hidden="true" className="size-4" /> : <Share2Icon aria-hidden="true" className="size-4" />}
+                <span aria-live="polite">{copied ? "Link copied" : "Share this shortlist"}</span>
+              </button>
+            )}
+          </div>
           {/* Wider than a phone: the table scrolls sideways inside its own frame, never past the screen edge */}
           <div data-no-overlap className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison">
             <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
@@ -67,9 +98,9 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
                     <th key={e.slug} scope="col" className="px-3 pb-6 align-top font-normal">
                       <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface-subtle">
                         {e.card.image && <Image src={e.card.image.src} alt="" fill sizes="20rem" className="object-cover" />}
-                        <button type="button" onClick={() => shortlist.remove(e.slug)} aria-label={`Remove ${e.title} from your shortlist`} className="glass absolute top-2 right-2 grid size-10 place-items-center rounded-full">
+                        {!shared && <button type="button" onClick={() => shortlist.remove(e.slug)} aria-label={`Remove ${e.title} from your shortlist`} className="glass absolute top-2 right-2 grid size-10 place-items-center rounded-full">
                           <XIcon aria-hidden="true" className="size-4" />
-                        </button>
+                        </button>}
                       </div>
                       <Link href={e.card.href} className="mt-3 block font-heading text-h4 [overflow-wrap:anywhere] hover:underline">{e.title}</Link>
                     </th>
@@ -83,6 +114,20 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
                     {shown.map((e) => <td key={e.slug} className="px-3 py-3 align-top [overflow-wrap:anywhere]">{cell(e) ?? "—"}</td>)}
                   </tr>
                 ))}
+                {!shared && (
+                  <tr className="border-t border-black/10">
+                    <th scope="row" className="py-3 pr-3 align-top font-normal text-fg-secondary">Your notes<span className="block text-caption text-fg-muted">Kept on this device</span></th>
+                    {shown.map((e) => (
+                      <td key={e.slug} className="px-3 py-3 align-top">
+                        <textarea
+                          value={mine[e.slug] ?? ""} onChange={(ev) => notes.set(e.slug, ev.target.value)} maxLength={500} rows={3}
+                          aria-label={`Your notes on ${e.title}`} placeholder="Add a note"
+                          className="w-full resize-y rounded-lg bg-surface-subtle px-3 py-2 font-ui text-ui ring-1 ring-line focus-visible:outline-2"
+                        />
+                      </td>
+                    ))}
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

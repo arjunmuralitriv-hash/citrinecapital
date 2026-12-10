@@ -8,6 +8,8 @@ const script = readFileSync(new URL("./no-overlap.js", import.meta.url), "utf8")
 const widths = [320, 375, 414, 768, 1024, 1280, 1440, 1920];
 // PATHS=/,/buy,... checks other pages (comma-separated); the design-system pages are the default
 const paths = process.env.PATHS ? process.env.PATHS.split(",") : ["/design-system", "/design-system/admin"];
+// TEXT=2 repeats every check with the browser's text size doubled (WCAG 1.4.4, as Airbnb tests at large font scales)
+const text = Number(process.env.TEXT ?? 1);
 let failed = 0;
 
 const browser = await chromium.launch({ channel: "chrome" });
@@ -17,13 +19,14 @@ for (const path of paths)
       // reduced motion: nothing waits to fade in, so all text can be measured
       const page = await browser.newPage({ viewport: { width, height: 900 }, reducedMotion: "reduce" });
       await page.goto(base + path, { waitUntil: "networkidle" });
+      if (text !== 1) { await page.addStyleTag({ content: `html { font-size: ${text * 100}% !important; }` }); await page.waitForTimeout(100); }
       await page.addScriptTag({ content: script });
       const hits = await page.evaluate((s) => {
         const out = [...(s ? [] : window.noOffscreen()), ...window.noOverlap({ stress: s })];
         if (document.documentElement.scrollWidth > innerWidth) out.push(`page scrolls sideways: ${document.documentElement.scrollWidth}px wide at ${innerWidth}px`);
         return out;
       }, stress);
-      const label = `${path} @ ${width}px${stress ? " (doubled, long name)" : ""}`;
+      const label = `${path} @ ${width}px${stress ? " (doubled, long name)" : ""}${text !== 1 ? ` (text ${text * 100} %)` : ""}`;
       console.log(`${hits.length ? "FAIL" : "PASS"} ${label}${hits.length ? "\n  " + hits.join("\n  ") : ""}`);
       if (hits.length) failed++;
       await page.close();

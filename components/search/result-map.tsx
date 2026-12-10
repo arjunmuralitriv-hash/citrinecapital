@@ -4,10 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import type { Map as MlMap, Marker } from "maplibre-gl";
 import { Button } from "@/components/ui/button";
 
-export type Pin = { slug: string; title: string; lat: number; lng: number; href: string };
+/** label: a short figure on the pin (keys), given only to the strongest few results; the rest are plain dots. */
+export type Pin = { slug: string; title: string; lat: number; lng: number; href: string; label?: string };
 
 // A quiet grey map (OpenFreeMap "positron": free, no key) so the photographs stay the colour on the page.
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
+
+/** No label over another (the no-overlap rule): in result order, a labelled pin that would touch one already shown
+ *  is drawn as a dot until zooming in makes room. Its name and figure stay in its accessible label. */
+function declutter(markers: Map<string, Marker>) {
+  const shown: DOMRect[] = [];
+  for (const mk of markers.values()) {
+    const el = mk.getElement();
+    if (!el.classList.contains("map-pin-label")) continue;
+    el.removeAttribute("data-collapsed");
+    const r = el.getBoundingClientRect();
+    if (shown.some((s) => r.left < s.right + 4 && r.right > s.left - 4 && r.top < s.bottom + 4 && r.bottom > s.top - 4)) el.setAttribute("data-collapsed", "");
+    else shown.push(r);
+  }
+}
 
 /** Results on a map. Hovering a card marks its pin and the other way round; "Search this area" filters to the view. */
 export function ResultMap({ pins, active, onActive, onArea, className }: {
@@ -30,6 +45,7 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
       m.on("dragend", () => setMoved(true));
       m.on("zoomend", (e) => { if ("originalEvent" in e && e.originalEvent) setMoved(true); });
       m.on("load", () => setReady(true));
+      m.on("moveend", () => declutter(markers.current));
       map.current = m;
     });
     return () => { gone = true; map.current?.remove(); map.current = null; };
@@ -47,14 +63,16 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
       for (const p of pins) {
         const el = document.createElement("a");
         el.href = p.href;
-        el.className = "map-pin";
-        el.setAttribute("aria-label", p.title);
+        el.className = p.label ? "map-pin map-pin-label" : "map-pin";
+        if (p.label) el.textContent = p.label;
+        el.setAttribute("aria-label", p.label ? `${p.title}, ${p.label}` : p.title);
         el.addEventListener("mouseenter", () => onActive(p.slug));
         el.addEventListener("mouseleave", () => onActive(null));
         el.addEventListener("focus", () => onActive(p.slug));
         el.addEventListener("blur", () => onActive(null));
         markers.current.set(p.slug, new Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m));
       }
+      declutter(markers.current);
       if (pins.length) {
         const b = new LngLatBounds();
         pins.forEach((p) => b.extend([p.lng, p.lat]));
@@ -66,7 +84,11 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
   }, [pins, ready, onActive]);
 
   useEffect(() => {
-    markers.current.forEach((mk, slug) => mk.getElement().toggleAttribute("data-active", slug === active));
+    markers.current.forEach((mk, slug) => {
+      const el = mk.getElement();
+      el.toggleAttribute("data-active", slug === active);
+      el.style.zIndex = slug === active ? "3" : el.classList.contains("map-pin-label") ? "2" : ""; // the hovered pin is never under another
+    });
   }, [active, pins]);
 
   return (

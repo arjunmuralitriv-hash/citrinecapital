@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ViewTransition } from "react";
+import { useId, ViewTransition } from "react";
 import { BedDoubleIcon, ImageOffIcon } from "lucide-react";
 import { formatPrice, type Price } from "@/lib/price";
 import type { ListingStatus } from "@/lib/status";
@@ -25,6 +25,7 @@ export type ListingCardProps = {
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
 export function ListingCard({ href, title, place, keys, price, status, image, action, extra }: ListingCardProps) {
   const slug = href.split("?")[0].split("/").pop();
+  const about = useId(); // per card: one listing can show twice (results and recently viewed)
   return (
     <article className="card-press group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
       <div className="relative aspect-[4/3] bg-surface-subtle">
@@ -48,8 +49,10 @@ export function ListingCard({ href, title, place, keys, price, status, image, ac
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <h3 className="font-heading text-h4 [overflow-wrap:anywhere]">
-          <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
+          <Link href={href} aria-describedby={about} className="after:absolute after:inset-0 focus-visible:outline-none">{title}</Link>
         </h3>
+        {/* one card, one announcement (as on Airbnb): the link's description is the place, facts and price below it */}
+        <div id={about} className="contents">
         <p className="font-ui text-ui text-fg-secondary [overflow-wrap:anywhere]">{place}</p>
         {extra}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui">
@@ -60,6 +63,7 @@ export function ListingCard({ href, title, place, keys, price, status, image, ac
             </span>
           )}
           <span data-price className="font-medium [overflow-wrap:anywhere]">{formatPrice(price)}</span>
+        </div>
         </div>
       </div>
     </article>

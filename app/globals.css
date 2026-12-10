@@ -149,6 +149,9 @@
 /* Map pins on the Buy and Lease map: ink dots, larger and ringed when their card is hovered. */
 .map-pin { display: block; width: 18px; height: 18px; border-radius: 9999px; background: #1d1d1f; border: 3px solid #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); transition: transform 150ms; }
 .map-pin[data-active], .map-pin:hover, .map-pin:focus-visible { transform: scale(1.45); outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.map-pin-label { width: auto; height: auto; padding: 4px 10px; border-width: 2px; color: #fff; font: 500 13px/1.25 var(--font-ui); white-space: nowrap; text-decoration: none; }
+.map-pin-label[data-active], .map-pin-label:hover, .map-pin-label:focus-visible { transform: scale(1.1); }
+.map-pin-label[data-collapsed]:not([data-active], :hover, :focus-visible) { width: 18px; height: 18px; padding: 0; border-width: 3px; font-size: 0; }
 @media (prefers-reduced-motion: reduce) { .map-pin { transition: none; } }
 /* Motion (impeccable animate pass). The default state is the finished page: entrances only fill backwards. */
 

@@ -35,5 +35,29 @@ function listStore(key: string, limit: number) {
 }
 
 export const shortlist = listStore("cc:shortlist", 24);
+
+// Private notes on shortlisted properties (Airbnb's wishlist notes): one line or two per slug, on this device only.
+const NOTES = "cc:notes";
+const noteListeners = new Set<() => void>();
+let noteCache: { raw: string | null; map: Record<string, string> } = { raw: null, map: {} };
+const readNotes = () => {
+  const raw = localStorage.getItem(NOTES);
+  if (raw !== noteCache.raw) {
+    let map: Record<string, string> = {};
+    try { const o = JSON.parse(raw ?? "{}"); if (o && typeof o === "object") map = Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === "string")) as Record<string, string>; } catch {}
+    noteCache = { raw, map };
+  }
+  return noteCache.map;
+};
+const NO_NOTES: Record<string, string> = {};
+export const notes = {
+  use: () => useSyncExternalStore((l) => { noteListeners.add(l); return () => noteListeners.delete(l); }, readNotes, () => NO_NOTES),
+  set: (slug: string, text: string) => {
+    const rest = { ...readNotes() };
+    delete rest[slug];
+    localStorage.setItem(NOTES, JSON.stringify(text.trim() ? { ...rest, [slug]: text.slice(0, 500) } : rest));
+    noteListeners.forEach((l) => l());
+  },
+};
 export const recent = listStore("cc:recent", 8);
 export const COMPARE_MAX = 3;

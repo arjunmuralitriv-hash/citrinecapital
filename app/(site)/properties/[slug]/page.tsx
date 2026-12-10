@@ -115,8 +115,9 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
         )}
       </div>
 
-      <div className="wrap grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_minmax(min(100%,22rem),24rem)] lg:py-16">
-        <div className="min-w-0">
+      {/* wraps instead of squeezing: the price card sits beside the content only while both keep a readable width (also at 200 % text) */}
+      <div className="wrap flex flex-wrap items-start gap-12 py-12 lg:py-16">
+        <div className="min-w-0 [flex:999_1_min(100%,28rem)]">
           <section aria-labelledby="facts">
             <h2 id="facts" className="font-heading text-h3">Key facts</h2>
             <Factsheet data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))]">
@@ -154,7 +155,7 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
           )}
         </div>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside className="min-w-0 [flex:1_1_min(100%,22rem)] lg:sticky lg:top-24">
           <Suspense fallback={<div aria-busy="true" className="min-h-80 rounded-card bg-surface-subtle" />}>
             <PriceCard l={l} searchParams={searchParams} />
           </Suspense>
