@@ -2,8 +2,8 @@
 import sharp from "sharp";
 import { rgbaToThumbHash } from "thumbhash";
 
-export const MAX_UPLOAD_BYTES = 25 * 1024 * 1024; // a full-size camera JPEG fits; anything bigger is likely a mistake
-export const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
+import { MAX_UPLOAD_BYTES } from "./limits.ts";
+export { MAX_UPLOAD_BYTES, PHOTO_TYPES } from "./limits.ts";
 const FORMATS = new Set(["jpeg", "png", "webp", "heif"]); // sharp reports AVIF as heif
 
 export type ImageFacts = { width: number; height: number; thumbhash: string; dominant: string };
