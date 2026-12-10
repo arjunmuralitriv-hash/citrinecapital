@@ -52,14 +52,14 @@ export default async function Home() {
           <ul data-no-overlap className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))] lg:max-w-4xl">
             {choices.map((c, i) => (
               <li key={c.mode} className="hero-in" style={{ "--i": 2 + i } as React.CSSProperties}>
-                <Link href={`/${c.mode}`} className="glass group flex h-full min-h-40 flex-col justify-between gap-6 rounded-card p-6 text-fg-primary transition-transform hover:-translate-y-0.5 motion-reduce:transition-none lg:p-8">
+                <Link href={`/${c.mode}`} className="liquid-graphite group flex h-full min-h-40 flex-col justify-between gap-6 rounded-card p-6 text-white [--lg-blur:16px] [--lg-top:0.74] [--lg-bottom:0.84] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none lg:p-8">
                   <span>
                     <span className="block font-heading text-h2">{c.title}</span>
                     <span className="mt-1 block font-ui text-body">{c.line}</span>
                   </span>
                   <span className="flex flex-wrap items-center justify-between gap-2 font-ui text-ui">
                     {c.n ? count(c.n, c.mode) : "New properties coming"}
-                    <ArrowRightIcon aria-hidden="true" className="size-5 text-fg-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                    <ArrowRightIcon aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
                   </span>
                 </Link>
               </li>

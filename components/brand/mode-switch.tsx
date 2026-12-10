@@ -67,7 +67,7 @@ export function ModeSwitch({
   const item = "relative z-10 flex h-11 min-w-28 flex-1 items-center justify-center rounded-pill px-6 font-ui text-ui font-medium transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
   const on = "text-white";
   const off = "text-fg-primary hover:bg-black/5";
-  const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb liquid-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;
+  const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb liquid-graphite pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;
   return hrefs ? (
     <nav ref={box} aria-label={label} className={cn("glass inline-flex w-full max-w-sm gap-1 rounded-pill p-1", className)}>
       {slider}
