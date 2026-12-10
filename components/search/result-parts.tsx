@@ -37,7 +37,7 @@ export function Facts({ e, mode }: { e: Entry; mode: Mode }) {
   ].filter(Boolean);
   return bits.length ? (
     <ul data-no-overlap className="flex flex-wrap gap-x-3 gap-y-1 font-ui text-caption text-fg-secondary">
-      {bits.map((b) => <li key={b} className="[overflow-wrap:anywhere]">{b}</li>)}
+      {bits.map((b, i) => <li key={b} className={cn("[overflow-wrap:anywhere]", i > 0 && "before:mr-3 before:content-['·']")}>{b}</li>)}
     </ul>
   ) : null;
 }

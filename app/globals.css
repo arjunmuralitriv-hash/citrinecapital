@@ -48,6 +48,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-line: var(--border-default); /* ring-line: the hairline outline of chips and pills (undefined, it fell back to ink) */
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);

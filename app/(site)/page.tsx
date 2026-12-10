@@ -89,10 +89,10 @@ export default async function Home() {
           {settings.length > 0 && (
             <>
               <h3 className="mt-10 font-heading text-h4">Setting</h3>
-              <ul data-no-overlap className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
+              <ul data-no-overlap className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))] max-sm:gap-3 max-sm:[grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))]">
                 {settings.map((s) => (
                   <li key={s.href}>
-                    <Link href={s.href} className="on-photo group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card bg-surface-raised p-5 text-white">
+                    <Link href={s.href} className="on-photo group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card bg-surface-raised p-5 text-white max-sm:aspect-[4/5] max-sm:p-4">
                       {s.cover && <Image src={s.cover.src} alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
                       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 to-black/0" />
                       <span className="font-heading text-h4">{s.label}</span>

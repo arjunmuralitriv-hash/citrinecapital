@@ -19,9 +19,9 @@ const COPY = {
 export async function ListingsPage({ mode }: { mode: Mode }) {
   const entries = await searchEntries(mode);
   return (
-    <Section>
+    <Section className="pt-10! lg:pt-14!">
       <ModeSwitch value={mode} hrefs={{ buy: "/buy", lease: "/lease" }} />
-      <h1 className="mt-8 font-heading text-h1">{COPY[mode].title}</h1>
+      <h1 className="mt-6 font-heading text-h1">{COPY[mode].title}</h1>
       <p className="mt-3 font-ui text-ui text-fg-secondary">Not sure where to start? <Link href="/find" className="text-link">Help me find a property</Link></p>
       {entries.length ? (
         <div className="mt-8">

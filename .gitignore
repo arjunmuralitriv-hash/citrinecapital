@@ -44,7 +44,7 @@ next-env.d.ts
 /.superpowers/
 
 # local database (PGlite)
-/.pglite/
+/.pglite*/
 /.mail/
 !.env.example
 /target/

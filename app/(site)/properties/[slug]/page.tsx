@@ -89,6 +89,10 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
             {/* on phones the title follows the screen width, so an 18-letter place name still fits whole on one line at 320 px */}
             <h1 className="mt-3 font-heading text-h1 [font-size:clamp(1.75rem,9vw,var(--text-h1))] [overflow-wrap:anywhere]">{l.title}</h1>
             <p className="mt-3 font-ui text-body text-fg-secondary">{placeOf(l)} · {l.type === "resort" ? "Resort" : "Hotel"}</p>
+            {/* phones see the price card only at the end of the page, so the price is repeated here */}
+            <Suspense fallback={null}>
+              <PhonePrice l={l} searchParams={searchParams} />
+            </Suspense>
           </div>
           {l.forSale && l.forLease && (
             <Suspense fallback={<div className="h-12 w-56" />}>
@@ -120,11 +124,11 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
         <div className="min-w-0 [flex:999_1_min(100%,28rem)]">
           <section aria-labelledby="facts">
             <h2 id="facts" className="font-heading text-h3">Key facts</h2>
-            <Factsheet data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))]">
+            <Factsheet data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))] max-sm:gap-x-6 max-sm:[grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))]">
               {facts.map(([k, v]) => (
                 <div key={k} className="flex flex-col-reverse border-t border-black/10 pt-4">
                   <dt className="mt-1 font-ui text-ui text-fg-secondary">{k}</dt>
-                  <dd className="font-heading text-h2 tabular-nums [overflow-wrap:anywhere]">{v}</dd>
+                  <dd className="font-heading text-h2 tabular-nums [overflow-wrap:anywhere] max-sm:text-h3">{v}</dd>
                 </div>
               ))}
             </Factsheet>
@@ -181,6 +185,10 @@ async function Crumb({ l, searchParams }: Part) {
 
 async function Switch({ l, searchParams }: Part) {
   return <ModeSwitch value={await modeOf(l, searchParams)} hrefs={{ buy: `?mode=buy`, lease: `?mode=lease` }} label="Show sale or lease terms" />;
+}
+
+async function PhonePrice({ l, searchParams }: Part) {
+  return <p className="mt-2 font-heading text-h4 [overflow-wrap:anywhere] lg:hidden">{formatPrice(priceFor(l, await modeOf(l, searchParams)))}</p>;
 }
 
 async function PriceCard({ l, searchParams }: Part) {

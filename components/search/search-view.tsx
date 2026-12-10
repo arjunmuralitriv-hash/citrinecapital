@@ -47,7 +47,7 @@ function SearchBox({ value, onChange, className }: { value?: string; onChange: (
   return (
     <div className={cn("relative min-w-0", className)}>
       <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-fg-muted" />
-      <Input type="search" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search by name, place or feature" placeholder="Name, place or feature" className="h-11 rounded-pill pl-10!" />
+      <Input type="search" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search by name, place or feature" placeholder="Name, place or feature" className="h-11! rounded-pill! pl-10!" />
     </div>
   );
 }
@@ -148,14 +148,14 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
         <ul data-no-overlap aria-label="Active filters" className="mt-4 flex flex-wrap items-center gap-2">
           {chips.map((c) => (
             <li key={c.key}>
-              <button type="button" onClick={() => set(c.remove)} className="inline-flex min-h-9 items-center gap-1.5 rounded-pill bg-surface-subtle py-1 pr-2 pl-3.5 font-ui text-ui [overflow-wrap:anywhere] hover:bg-black/[0.06]">
+              <button type="button" onClick={() => set(c.remove)} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-surface-subtle py-1 pr-2 pl-3.5 font-ui text-ui [overflow-wrap:anywhere] hover:bg-black/[0.06]">
                 {c.label}
                 <XIcon aria-hidden="true" className="size-3.5 shrink-0" />
                 <span className="sr-only">(remove)</span>
               </button>
             </li>
           ))}
-          <li><button type="button" onClick={clear} className="min-h-9 px-2 font-ui text-ui text-link">Clear all</button></li>
+          <li><button type="button" onClick={clear} className="min-h-11 px-2 font-ui text-ui text-link">Clear all</button></li>
         </ul>
       )}
 
@@ -165,7 +165,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
         </p>
         <div data-no-overlap className="flex flex-wrap items-center gap-3">
           <Select value={filters.sort} onValueChange={(sort) => set({ sort: sort as Sort })}>
-            <SelectTrigger aria-label="Sort" className="h-11 w-auto! min-w-48"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Sort" className="h-11! w-auto! min-w-48 rounded-pill!"><SelectValue /></SelectTrigger>
             <SelectContent>
               {(Object.keys(SORTS) as Sort[]).filter((s) => mode === "buy" || s !== "ppk").map((s) => <SelectItem key={s} value={s}>{SORTS[s]}</SelectItem>)}
             </SelectContent>
