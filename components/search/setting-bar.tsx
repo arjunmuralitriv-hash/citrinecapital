@@ -8,7 +8,8 @@ const SETTING_ICON: Record<Setting, LucideIcon> = {
 };
 
 /** Browse by setting, as Airbnb browses by category: one tap picks a setting (the map refits to it), All clears it.
- *  Only settings some listing has; the row scrolls sideways, never squeezes. */
+ *  Only settings some listing has; the row scrolls sideways, never squeezes, and never widens the page around it
+ *  (inline-size containment: its full width would otherwise stretch a parent grid past a phone screen). */
 export function SettingBar({ selected, onChange, options }: {
   selected?: Setting[]; onChange: (setting?: Setting[]) => void; options: { value: string; count: number }[];
 }) {
@@ -17,7 +18,7 @@ export function SettingBar({ selected, onChange, options }: {
   if (opts.length < 2) return null;
   const item = "flex min-h-14 shrink-0 flex-col items-center justify-center gap-1 border-b-2 px-3 pb-2 font-ui text-caption transition-colors";
   return (
-    <div data-no-overlap role="group" aria-label="Browse by setting" className="-mx-1 mb-6 flex gap-4 overflow-x-auto px-1 [scrollbar-width:none]">
+    <div data-no-overlap role="group" aria-label="Browse by setting" className="-mx-1 mb-6 flex gap-4 overflow-x-auto px-1 [contain:inline-size] [scrollbar-width:none]">
       <button type="button" aria-pressed={!selected?.length} onClick={() => onChange(undefined)} className={cn(item, !selected?.length ? "border-fg-primary text-fg-primary" : "border-transparent text-fg-secondary hover:border-line hover:text-fg-primary")}>
         <LayoutGridIcon aria-hidden="true" className="size-5" />All
       </button>
