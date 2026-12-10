@@ -2,11 +2,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { OwnerInput, ownPhoto } from "./owner-submission.ts";
 
-const base = { name: "A. Owner", email: "owner@example.com", role: "owner", type: "resort", country: "India", place: "Wayanad", offer: "either", consent: "on" };
+const base = { name: "A. Owner", email: "owner@example.com", phone: "+91 98470 00000", role: "owner", type: "resort", country: "India", place: "Wayanad", offer: "either", consent: "on" };
 
 test("a minimal submission passes; blank optional fields become undefined, numbers are read from text", () => {
-  const r = OwnerInput.parse({ ...base, phone: " ", keys: "42", land: "", settings: ["hills"] });
-  assert.equal(r.phone, undefined);
+  const r = OwnerInput.parse({ ...base, company: " ", keys: "42", land: "", settings: ["hills"] });
+  assert.equal(r.company, undefined);
+  assert.equal(OwnerInput.safeParse({ ...base, phone: " " }).success, false); // the phone is required
   assert.equal(r.keys, 42);
   assert.equal(r.land, undefined);
   assert.equal(r.landUnit, "acre");

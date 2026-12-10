@@ -156,7 +156,7 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
           <div data-no-overlap className="stagger grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
             {text("name", "Your name", { autoComplete: "name" })}
             {text("email", "Email", { type: "email", autoComplete: "email", inputMode: "email" })}
-            {text("phone", "Phone or WhatsApp", { optional: true, type: "tel", autoComplete: "tel", inputMode: "tel" })}
+            {text("phone", "Phone or WhatsApp", { type: "tel", autoComplete: "tel", inputMode: "tel" })}
             {text("company", "Company", { optional: true, autoComplete: "organization" })}
             <div className="col-span-full">{choice("role", "You are", [["owner", "The owner"], ["representative", "Acting for the owner"]])}</div>
           </div>

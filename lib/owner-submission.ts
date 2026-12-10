@@ -22,7 +22,7 @@ const opt = <T extends z.ZodType>(s: T) => z.preprocess(blank, s.optional());
 export const OwnerInput = z.object({
   name: z.string({ error: "Please give your name" }).trim().min(1, "Please give your name").max(120),
   email: z.email("Please give an email address we can write to").max(200),
-  phone: opt(z.string().trim().max(40)),
+  phone: z.string({ error: "Please give a phone or WhatsApp number" }).trim().min(6, "Please give a phone or WhatsApp number").max(40),
   company: opt(z.string().trim().max(160)),
   role: z.enum(["owner", "representative"], { error: "Please say whether you own it or act for the owner" }),
   property: opt(z.string().trim().max(160)),

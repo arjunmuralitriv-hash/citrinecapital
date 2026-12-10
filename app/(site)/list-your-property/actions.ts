@@ -26,7 +26,7 @@ export async function submitOwner(form: FormData): Promise<OwnerState> {
   const { name, email, phone, company, photos: kept, ...rest } = parsed.data;
   const facts = { ...rest, consent: undefined }; // consent is recorded as consentAt, not as a fact
   await db.insert(t.ownerSubmission).values({
-    ownerName: name, email: email.toLowerCase(), phone: phone ?? null, company: company ?? null, facts, photos: kept, consentAt: new Date(),
+    ownerName: name, email: email.toLowerCase(), phone, company: company ?? null, facts, photos: kept, consentAt: new Date(),
   });
 
   // after the reply, so the owner never waits on email; the submission is already saved if sending fails
@@ -36,7 +36,7 @@ export async function submitOwner(form: FormData): Promise<OwnerState> {
       if (!s?.to.length) return console.warn("[owner] no notification recipients set in Settings");
       const lines: [string, string][] = [
         ["From", `${name}${company ? `, ${company}` : ""} (${facts.role === "owner" ? "owner" : "acting for the owner"})`],
-        ["Email", email], ...(phone ? [["Phone", phone] as [string, string]] : []),
+        ["Email", email], ["Phone", phone],
         ["Property", [facts.property, facts.type === "resort" ? "Resort" : "Hotel"].filter(Boolean).join(", ")],
         ["Where", `${facts.place}, ${facts.country}`],
         ["Offered", { sale: "For sale", lease: "To lease", either: "Sale or lease" }[facts.offer]],
