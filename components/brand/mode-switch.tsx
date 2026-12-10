@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { stretch } from "@/lib/feedback";
 import { cn } from "@/lib/utils";
 
 export type Mode = "buy" | "lease";
@@ -11,7 +12,8 @@ const MODES: { value: Mode; label: string }[] = [
 
 /**
  * The Buy / Lease choice as a glass segmented control. With `hrefs` each option is a link (navigation, aria-current);
- * otherwise a radio group that calls `onChange`. One graphite thumb slides to the chosen option (ease-out, 450 ms).
+ * otherwise a radio group that calls `onChange`. One graphite liquid-glass thumb (user, 2026-12-11: "a mix of graphite and
+ * liquid glass") slides to the chosen option (ease-out, 450 ms), stretching as it goes; in Chromium its rim also refracts (#lg-lens).
  */
 export function ModeSwitch({
   value,
@@ -51,13 +53,21 @@ export function ModeSwitch({
     moving.forEach((e) => (e.style.transition = ""));
     thumb.current.style.transform = at(i);
     items[from].style.color = items[i].style.color = "";
+    stretch(thumb.current);
   }, [hrefs, key, value, i]);
+
+  // as a radio group the thumb stays mounted: stretch it on every change after the first render
+  const last = useRef(i);
+  useEffect(() => {
+    if (last.current !== i) stretch(thumb.current);
+    last.current = i;
+  }, [i]);
 
   // the labels' colour changes over the thumb's own time, so a label is never white on white mid-slide
   const item = "relative z-10 flex h-11 min-w-28 flex-1 items-center justify-center rounded-pill px-6 font-ui text-ui font-medium transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
   const on = "text-white";
   const off = "text-fg-primary hover:bg-black/5";
-  const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb btn-primary pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;
+  const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb liquid-thumb pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;
   return hrefs ? (
     <nav ref={box} aria-label={label} className={cn("glass inline-flex w-full max-w-sm gap-1 rounded-pill p-1", className)}>
       {slider}

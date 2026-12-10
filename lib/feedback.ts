@@ -19,6 +19,10 @@ export const shake = (el?: Element | null) =>
 export const pulse = (el?: Element | null) =>
   run(el, [{ boxShadow: "0 0 0 0 rgb(29 29 31 / 0.22)" }, { boxShadow: "0 0 0 14px rgb(29 29 31 / 0)" }], 650);
 
+/** The Buy / Lease thumb: stretches along its path and settles, like a drop of glass sliding (squash and stretch). */
+export const stretch = (el?: Element | null) =>
+  run(el, [{ scale: "1 1" }, { scale: "1.16 0.9", offset: 0.35 }, { scale: "0.97 1.03", offset: 0.72 }, { scale: "1 1" }], 480);
+
 /** The heart: a tiny wind-up, a squash past full size, then it settles (anticipation, squash and stretch, follow through). */
 export const squish = (el?: Element | null, on = true) =>
   run(el, on

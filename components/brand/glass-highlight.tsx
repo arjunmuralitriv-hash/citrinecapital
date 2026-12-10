@@ -35,6 +35,12 @@ export function GlassHighlight() {
         <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves={1} seed={7} result="n" />
         <feDisplacementMap in="SourceGraphic" in2="n" scale={9} xChannelSelector="R" yChannelSelector="G" />
       </filter>
+      {/* The Buy / Lease lens: a thin rim bends what passes under it inwards (public/lens-map.svg), as the edge of a drop of
+          glass does; the middle leaves the label as it is. One displacement only: splitting the colour channels greyed it. */}
+      <filter id="lg-lens" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
+        <feImage href="/lens-map.svg" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="map" />
+        <feDisplacementMap in="SourceGraphic" in2="map" scale={-0.16} xChannelSelector="R" yChannelSelector="B" />
+      </filter>
     </svg>
   );
 }
