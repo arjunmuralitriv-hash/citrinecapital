@@ -35,7 +35,8 @@ test("no tinted colour in app/, components/ or design-system/", () => {
   const hits: string[] = [];
   // app/icon.svg and the logo master folders (design-system/logo, logo-capital) are logo colour, not interface colour
   for (const f of [...files("app"), ...files("components"), ...files("design-system")].filter((f) => !/[\\/]icon\.svg$|design-system[\\/]logo[^\\/]*[\\/]/.test(f))) {
-    const src = readFileSync(f, "utf8");
+    // the listing status colours are the one sanctioned exception (user, 2026-12-11), declared once as --color-status-* tokens
+    const src = readFileSync(f, "utf8").split("\n").filter((l) => !/--color-status-/.test(l)).join("\n");
     for (const m of src.matchAll(COLOUR)) {
       const c = m[0];
       // "rgb(var(--glass-ink) / …)" and the like are built from the neutral tokens checked here too

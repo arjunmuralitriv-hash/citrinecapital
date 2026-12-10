@@ -7,7 +7,7 @@ import { CalendarIcon, FileTextIcon, MessageCircleIcon } from "lucide-react";
 import { thumbHashToDataURL } from "thumbhash";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
 import { ModeSwitch, type Mode } from "@/components/brand/mode-switch";
-import { StatusBadge } from "@/components/brand/status-badge";
+import { OfferBadge, offerOf, StatusBadge } from "@/components/brand/status-badge";
 import { Factsheet } from "@/components/motion/motion";
 import { TrackView } from "@/components/search/property-client";
 import { HeartButton } from "@/components/search/result-parts";
@@ -85,8 +85,9 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
         </nav>
         <div data-no-overlap className="mt-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
           <div className="min-w-0 [flex:1_1_28rem]">
-            <div className="flex items-center gap-3">
+            <div data-no-overlap className="flex flex-wrap items-center gap-2">
               <StatusBadge status={l.status as ListingStatus} />
+              <OfferBadge offer={offerOf(l.forSale, l.forLease)} />
               <HeartButton slug={l.slug} title={l.title} className="size-10 bg-surface-subtle" />
             </div>
             {/* on phones the title follows the screen width, so an 18-letter place name still fits whole on one line at 320 px */}

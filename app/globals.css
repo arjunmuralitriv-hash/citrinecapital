@@ -48,6 +48,10 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  /* status colours: the only hues in the interface (components/brand/status-badge.tsx); each text tone is 6:1 or more on its ground */
+  --color-status-available: #E3F3E8; --color-status-available-fg: #17603A;
+  --color-status-offer: #FDF1D6; --color-status-offer-fg: #7A4E00;
+  --color-status-closed: #FBE5E3; --color-status-closed-fg: #9B2C24;
   --color-line: var(--border-default); /* ring-line: the hairline outline of chips and pills (undefined, it fell back to ink) */
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);

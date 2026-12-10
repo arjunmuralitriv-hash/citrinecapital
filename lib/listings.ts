@@ -2,6 +2,7 @@ import "server-only";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import type { ListingCardProps } from "@/components/brand/listing-card";
+import { offerOf } from "@/components/brand/status-badge";
 import type { Mode } from "@/components/brand/mode-switch";
 import { getDb, t } from "@/lib/db";
 import type { Price } from "@/lib/price";
@@ -25,7 +26,7 @@ export const placeOf = (l: Pick<Row, "city" | "region" | "country">) => [l.city,
 function toCard(l: Row, cover: Photo | undefined, mode: Mode): ListingCardProps {
   return {
     href: `/properties/${l.slug}${l.forSale && l.forLease ? `?mode=${mode}` : ""}`,
-    title: l.title, place: placeOf(l), keys: l.keys ?? undefined, mode, price: priceFor(l, mode), status: l.status as ListingCardProps["status"],
+    title: l.title, place: placeOf(l), keys: l.keys ?? undefined, mode, price: priceFor(l, mode), status: l.status as ListingCardProps["status"], offer: offerOf(l.forSale, l.forLease),
     image: cover && { src: cover.url, alt: cover.alt },
   };
 }

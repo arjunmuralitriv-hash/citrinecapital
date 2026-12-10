@@ -4,7 +4,7 @@ import { useId, ViewTransition } from "react";
 import { BedDoubleIcon, ImageOffIcon } from "lucide-react";
 import { formatPrice, type Price } from "@/lib/price";
 import type { ListingStatus } from "@/lib/status";
-import { StatusBadge } from "./status-badge";
+import { OfferBadge, StatusBadge, type Offer } from "./status-badge";
 import type { Mode } from "./mode-switch";
 
 export type ListingCardProps = {
@@ -15,6 +15,8 @@ export type ListingCardProps = {
   mode: Mode;
   price: Price;
   status: ListingStatus;
+  /** How it is offered (for sale, to lease, or both), shown beside the status. */
+  offer?: Offer;
   image?: { src: string; alt: string };
   /** A control over the photo's top-right corner (the shortlist heart); sits above the card's link. */
   action?: React.ReactNode;
@@ -23,7 +25,7 @@ export type ListingCardProps = {
 };
 
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
-export function ListingCard({ href, title, place, keys, price, status, image, action, extra }: ListingCardProps) {
+export function ListingCard({ href, title, place, keys, price, status, offer, image, action, extra }: ListingCardProps) {
   const slug = href.startsWith("/") ? href.split("?")[0].split("/").pop() : undefined; // "#" sample cards get no morph
   const about = useId(); // per card: one listing can show twice (results and recently viewed)
   return (
@@ -42,8 +44,10 @@ export function ListingCard({ href, title, place, keys, price, status, image, ac
             <span className="sr-only">No photo yet</span>
           </div>
         )}
-        <div className="absolute top-3 left-3">
+        {/* clear of the heart on the right; a narrow card wraps the two badges instead of running under it */}
+        <div data-no-overlap className="absolute top-3 right-16 left-3 flex flex-wrap gap-1.5">
           <StatusBadge status={status} />
+          {offer && <OfferBadge offer={offer} />}
         </div>
         {action && <div className="absolute top-2 right-2 z-10">{action}</div>}
       </div>

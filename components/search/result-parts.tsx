@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { HeartIcon, ImageOffIcon, ScaleIcon } from "lucide-react";
-import { StatusBadge } from "@/components/brand/status-badge";
+import { OfferBadge, StatusBadge } from "@/components/brand/status-badge";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { Entry } from "@/lib/listings";
 import { formatArea } from "@/lib/area";
@@ -62,7 +62,10 @@ export function ResultRow({ e, mode, active, onActive, compact }: { e: Entry; mo
       </div>
       <div className="flex min-w-0 flex-col gap-2 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <StatusBadge status={c.status} />
+          <span data-no-overlap className="flex flex-wrap gap-1.5">
+            <StatusBadge status={c.status} />
+            {c.offer && <OfferBadge offer={c.offer} />}
+          </span>
           <HeartButton slug={e.slug} title={e.title} className="relative z-10 size-10 bg-surface-subtle" />
         </div>
         <h3 className="font-heading text-h4 [overflow-wrap:anywhere]">

@@ -5,5 +5,6 @@ export function formatArea(m2: number | string | null, unit: string | null = "sq
   if (m2 === null) return null;
   const [size, label] = PER[unit ?? "sqm"] ?? PER.sqm;
   const v = Number(m2) / size;
-  return `${new Intl.NumberFormat("en", { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v)} ${label}`;
+  const n = new Intl.NumberFormat("en", { maximumFractionDigits: v < 10 ? 1 : 0 }).format(v);
+  return `${n} ${n === "1" ? label.replace(/s$/, "") : label}`; // "1 acre", "1 cent", never "1 acres"
 }
