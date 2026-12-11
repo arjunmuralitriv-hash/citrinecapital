@@ -101,7 +101,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
       <SettingBar selected={filters.setting} onChange={(setting) => set({ setting })} options={facets.setting} />
 
       {/* Laptop: the search box and a chip per filter, each opening its panel */}
-      <div data-no-overlap className="hidden flex-wrap items-center gap-2 lg:flex">
+      <div data-no-overlap className="hidden flex-wrap items-center justify-center gap-2 lg:flex">
         <SearchBox value={filters.q} onChange={onQ} className="w-72" />
         {groups.map((g) => (
           <Popover key={g.key}>
@@ -145,7 +145,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
       </div>
 
       {chips.length > 0 && (
-        <ul data-no-overlap aria-label="Active filters" className="mt-4 flex flex-wrap items-center gap-2">
+        <ul data-no-overlap aria-label="Active filters" className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {chips.map((c) => (
             <li key={c.key}>
               <button type="button" onClick={() => set(c.remove)} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill bg-surface-subtle py-1 pr-2 pl-3.5 font-ui text-ui [overflow-wrap:anywhere] hover:bg-black/[0.06]">
