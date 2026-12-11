@@ -165,3 +165,70 @@
 .lg-refract .pv-reel-card { backdrop-filter: url(#lg-refract) blur(30px) saturate(1.2); }
 /* on a phone the statement sits mid-photograph, not at its foot: shade the whole height */
 @media (max-width: 1023px) { .pv-reel-scrim { background: linear-gradient(0deg, rgb(14 13 11 / 0.9), rgb(14 13 11 / 0.6) 55%, rgb(14 13 11 / 0.5)); } }
+
+/* The site header (components/brand/site-header.tsx; np.studio's pattern in onyx and gold, user, 2026-12-12). At the top an
+   onyx band holds a smoked glass panel edged in gold: logo, links, adviser action. On scroll the band clears, the link words
+   slip down behind their masks, then the panel draws in to a compact pill, then the menu button rises in from the right;
+   back at the top it plays in reverse. The menu opens the same panel downward, its links clearing from a blur one by one. */
+.pv-nav { --pv-nav-h: var(--nav-height-mobile); position: sticky; top: 0; z-index: 40; height: var(--pv-nav-h); pointer-events: none;
+  padding: calc((var(--pv-nav-h) - 3.75rem) / 2) clamp(0.75rem, 2.5vw, 1.25rem) 0; background: var(--pv-onyx); transition: background-color 500ms var(--pv-ease); }
+.pv-nav[data-scrolled] { background: transparent; }
+.pv-nav-panel { pointer-events: auto; width: 100%; max-width: 84rem; margin-inline: auto; border-radius: 0.875rem; color: var(--pv-ivory);
+  background: rgb(var(--glass-dark) / var(--glass-dark-a)); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: var(--pv-nav-rim); transition: max-width 500ms var(--pv-ease) 150ms; }
+.pv-nav-bar { display: flex; align-items: center; gap: 1.5rem; height: 3.75rem; padding-inline: 1rem 0.375rem; }
+.pv-nav-home { flex-shrink: 0; margin-right: auto; border-radius: 0.25rem; }
+.pv-nav-cta { flex-shrink: 0; }
+.pv-nav :is(a, button):focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 2px; }
+.pv-nav-list a:focus-visible { outline-offset: -2px; } /* inside the list's mask */
+/* the links: siblings dim while one is pointed at; the current page in pale gold */
+.pv-nav-links { flex-shrink: 0; max-width: 40rem; overflow: clip; visibility: visible; transition: max-width 500ms var(--pv-ease) 150ms, visibility 0s; }
+.pv-nav-list { display: flex; align-items: center; gap: 0.25rem; font-family: var(--font-ui); font-size: 0.9375rem; }
+.pv-nav-list a { display: grid; align-items: center; min-height: 2.75rem; padding-inline: 0.75rem; border-radius: 999px; white-space: nowrap; }
+:is(.pv-nav-list, .pv-nav-menu-list) a { color: inherit; text-decoration: none; transition: opacity 250ms, color 250ms; }
+:is(.pv-nav-list, .pv-nav-menu-list):has(a:hover) a:not(:hover) { opacity: 0.5; }
+:is(.pv-nav-list, .pv-nav-menu-list) a[aria-current="page"] { color: var(--pv-gold-hi); }
+.pv-nav-word { display: block; overflow: clip; padding-block: 0.1em; margin-block: -0.1em; }
+.pv-nav-word > span { display: block; }
+.pv-nav-list .pv-nav-word > span { transition: transform 500ms var(--pv-ease) calc(450ms + var(--i, 0) * 50ms); }
+/* the menu button: two gold-lit lines that cross when the menu is open */
+.pv-nav-toggle-slot { display: flex; justify-content: flex-end; flex-shrink: 0; width: 2.75rem; }
+.pv-nav-toggle { display: grid; place-content: center; gap: 0.375rem; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--pv-ivory);
+  transform-origin: right; transition: transform 400ms var(--pv-ease) 450ms, visibility 0s, background-color 250ms; }
+.pv-nav-toggle:hover { background: var(--pv-gold-wash); }
+.pv-nav-toggle span { display: block; width: 1.25rem; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform 300ms var(--pv-ease); }
+.pv-nav[data-open] .pv-nav-toggle span:first-child { transform: translateY(0.234rem) rotate(45deg); }
+.pv-nav[data-open] .pv-nav-toggle span:last-child { transform: translateY(-0.234rem) rotate(-45deg); }
+/* desktop at rest: links shown, no menu button (its slot closes up, the bar's gap with it) */
+@media (min-width: 1024px) {
+  .pv-nav { --pv-nav-h: var(--nav-height); }
+  .pv-nav:not([data-scrolled]) .pv-nav-toggle-slot { width: 0; margin-left: -1.5rem; transition: width 350ms var(--pv-ease), margin 350ms var(--pv-ease); }
+  .pv-nav-toggle-slot { transition: width 400ms var(--pv-ease) 200ms, margin 400ms var(--pv-ease) 200ms; }
+  .pv-nav:not([data-scrolled]) .pv-nav-toggle { transform: scaleX(0); visibility: hidden; transition: transform 250ms var(--pv-ease), visibility 0s 250ms; }
+  /* scrolled: the words leave first, then the panel draws in to its contents (logo, action and menu button; in rem, so it grows
+     with enlarged text), then the menu button arrives */
+  .pv-nav[data-scrolled] .pv-nav-panel { max-width: 32rem; transition-delay: 250ms; }
+  .pv-nav[data-scrolled] .pv-nav-list .pv-nav-word > span { transform: translateY(110%); transition: transform 300ms var(--pv-ease) calc(var(--i, 0) * 30ms); }
+  /* the list closes up behind its words once they are gone, so nothing is ever squeezed */
+  .pv-nav[data-scrolled] .pv-nav-links { max-width: 0; visibility: hidden; transition: max-width 500ms var(--pv-ease) 250ms, visibility 0s 750ms; }
+}
+@media (max-width: 1023px) { .pv-nav-links { display: none; } }
+@media (max-width: 639px) { .pv-nav-cta { display: none; } }
+/* the menu: the panel opens downward (rows 0fr to 1fr), then its items clear one by one; closing runs the other way round */
+.pv-nav-menu { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 400ms var(--pv-ease) 250ms, visibility 0s 650ms; }
+.pv-nav-menu > div { min-height: 0; overflow: hidden; }
+.pv-nav-menu-body { display: grid; gap: 1.25rem; max-height: calc(100dvh - var(--pv-nav-h) - 1rem); overflow-y: auto; overscroll-behavior: contain;
+  margin-inline: 1rem; padding: 1.25rem 0 1.25rem; border-top: 1px solid var(--pv-rule); }
+.pv-nav-menu-list { display: grid; font-family: var(--font-cormorant), Georgia, serif; font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.125rem); line-height: 1.15; }
+.pv-nav-menu-list a { display: block; padding-block: 0.3rem; overflow-wrap: anywhere; }
+:is(.pv-nav-menu-list li, .pv-nav-menu-cta) { opacity: 0; filter: blur(10px); transform: translateY(0.375rem);
+  transition: opacity 250ms, filter 250ms, transform 250ms; transition-delay: calc((6 - var(--i, 0)) * 25ms); }
+.pv-nav[data-open] .pv-nav-menu { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 450ms var(--pv-ease), visibility 0s; }
+.pv-nav[data-open] :is(.pv-nav-menu-list li, .pv-nav-menu-cta) { opacity: 1; filter: none; transform: none;
+  transition-duration: 600ms; transition-timing-function: var(--pv-ease); transition-delay: calc(200ms + var(--i, 0) * 60ms); }
+@media (min-width: 640px) { .pv-nav-menu-cta { display: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .pv-nav, .pv-nav * { transition-duration: 0s !important; transition-delay: 0s !important; }
+  :is(.pv-nav-menu-list li, .pv-nav-menu-cta) { filter: none; transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) { .pv-nav-panel { background: var(--pv-onyx-2); backdrop-filter: none; -webkit-backdrop-filter: none; } }
