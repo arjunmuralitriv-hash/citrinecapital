@@ -6,6 +6,7 @@ import { searchEntries, type Entry } from "@/lib/listings";
 import { formatPrice } from "@/lib/price";
 import { HeroReel } from "@/components/brand/hero-reel";
 import { heroSlides } from "@/lib/slides";
+import { TransitionLab } from "./transition-lab";
 
 // The proposed display serif: high-contrast, engraved, made for large sizes.
 
@@ -164,6 +165,8 @@ export default async function PrivateOffice() {
       </section>
 
       {/* The system itself */}
+      <TransitionLab slides={slides} />
+
       <section className="pv-parchment">
         <div className="pv-wrap grid gap-20 py-24 [grid-template-columns:100%] lg:py-32">
           <div>

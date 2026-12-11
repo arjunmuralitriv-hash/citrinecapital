@@ -133,10 +133,13 @@
 .pv-ledger dd { order: 2; font-variant-numeric: tabular-nums lining-nums; }
 
 /* Hero reel: one listing at a time, full bleed; it settles from a slight scale while it holds (7 s) */
-.pv-reel-slide { position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity 1.8s var(--pv-ease, cubic-bezier(0.2, 0, 0, 1)); }
-.pv-reel-slide.is-on { opacity: 1; }
-.pv-reel-slide img { transform: scale(1.1); transition: transform 9s cubic-bezier(0.2, 0, 0.2, 1); }
-.pv-reel-slide.is-on img { transform: scale(1); }
+.pv-reel-kb img { animation: pv-reel-kb 9s cubic-bezier(0.2, 0, 0.2, 1) both; }
+@keyframes pv-reel-kb { from { transform: scale(1.1); } }
+/* the title of the property now showing rises word by word from behind a mask, once the new view has opened */
+.pv-reel-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.pv-reel-word > span { display: inline-block; animation: pv-reel-word 0.8s cubic-bezier(0.2, 0, 0, 1) both; animation-delay: calc(500ms + var(--w) * 60ms); }
+@keyframes pv-reel-word { from { transform: translateY(105%); } }
+.pv-reel-rise > :not(h2) { animation: pv-reel-in 0.9s cubic-bezier(0.2, 0, 0, 1) 0.7s both; }
 .pv-reel-scrim { position: absolute; inset: 0; z-index: -1;
   background: linear-gradient(180deg, rgb(14 13 11 / 0.6), transparent 22%), linear-gradient(0deg, rgb(14 13 11 / 0.9), rgb(14 13 11 / 0.35) 45%, transparent 70%), linear-gradient(90deg, rgb(14 13 11 / 0.45), transparent 60%); }
 .pv-reel-swap { animation: pv-reel-in 0.9s cubic-bezier(0.2, 0, 0, 1) both; }
@@ -151,7 +154,7 @@
 @keyframes pv-reel-tick { to { transform: scaleX(1); } }
 .pv-reel-tick:focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 2px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  .pv-reel-slide, .pv-reel-slide img { transition: none; } .pv-reel-slide img { transform: none; }
+  .pv-reel-kb img, .pv-reel-word > span, .pv-reel-rise > :not(h2) { animation: none; }
   .pv-reel-swap { animation: none; } .pv-reel-tick span.is-run { animation: none; transform: scaleX(1); }
 }
 /* over a bright photograph the card carries its own dimming layer, as Apple does for clear glass over media */
