@@ -31,7 +31,9 @@ export const NavBody = ({ children, className, visible }: { children: React.Reac
   <motion.div
     animate={{ width: visible ? "56%" : "100%", y: visible ? 12 : 0, borderRadius: visible ? 999 : 0 }}
     transition={SPRING}
-    style={{ minWidth: "min(100%, 860px)" }}
+    // the pill never gets narrower than its contents (logo, five links and the action measure about 890 px at 16 px text),
+    // so no link drops to a second line; in rem, so it grows with enlarged text. Re-measure if a link is added.
+    style={{ minWidth: "min(100%, 58rem)" }}
     className={cn(
       "relative z-[60] mx-auto hidden h-[76px] max-w-[84rem] items-center gap-6 px-6 text-[var(--pv-ivory)] lg:flex",
       visible && "h-16 bg-[rgb(var(--glass-dark)/var(--glass-dark-a))] backdrop-blur-[18px] backdrop-saturate-125 shadow-[var(--pv-nav-rim)]",
