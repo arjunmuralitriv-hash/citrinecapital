@@ -12,7 +12,6 @@
 .book .cover h1 + p { font-size: 26pt; margin-top: 4mm; }
 .book .small { font-size: 9pt; color: var(--pv-muted-dark); letter-spacing: 0.04em; }
 .book .big { font-size: 50pt; line-height: 0.95; font-weight: 500; }
-.book .big em { color: var(--pv-deep-gold); font-weight: 400; }
 .book .mid { font-size: 36pt; line-height: 1; font-weight: 500; }
 .book .small-h { font-size: 22pt; font-weight: 500; }
 .book .two { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 16mm; }

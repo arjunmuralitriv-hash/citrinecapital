@@ -9,7 +9,7 @@ import { HeroReel, type Slide } from "./hero-reel";
 import "./private.css";
 
 // The proposed display serif: high-contrast, engraved, made for large sizes.
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 
 export const metadata: Metadata = { title: "Private office: design direction", robots: { index: false, follow: false } };
 
@@ -80,14 +80,14 @@ export default async function PrivateOffice() {
         }
       >
         <div>
-          <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(4rem,min(7.6vw,13svh),10rem)]" style={{ "--i": 0 } as React.CSSProperties}>
-            Where hotels <br className="lg:hidden" />change hands
+          <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(3.5rem,min(6.4vw,12svh),9rem)]" style={{ "--i": 0 } as React.CSSProperties}>
+            Own or lease <br className="lg:hidden" />a hotel.
           </h1>
           <div className="mt-1 flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
-            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] italic tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(4rem,min(7.6vw,13svh),10rem)]" style={{ "--i": 1 } as React.CSSProperties}>quietly.</p>
-            <div className="pv-rise max-w-[36rem] lg:pt-[2.4vw]" style={{ "--i": 2 } as React.CSSProperties}>
+            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] font-medium tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(3.5rem,min(6.4vw,12svh),9rem)]" style={{ "--i": 1 } as React.CSSProperties}>Whole, or in part.</p>
+            <div className="pv-rise max-w-[34rem] lg:pt-[1.4vw]" style={{ "--i": 2 } as React.CSSProperties}>
               <p className="font-[family-name:var(--font-source-serif)] text-[1.0625rem] leading-relaxed text-[var(--pv-ivory)] lg:max-w-[30rem]">
-                Citrine advises owners, investors and operators on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
+                Buy a hotel or resort outright, take a share in one, or lease one to run as your own. Citrine finds it, frames the terms and keeps every conversation private.
               </p>
               <div data-no-overlap className="mt-7 flex flex-wrap gap-3">
                 <Link href="/buy" className="pv-btn pv-btn-gold">See the current selection</Link>
@@ -193,7 +193,7 @@ export default async function PrivateOffice() {
             <div>
               <h2 className="pv-display text-[clamp(1.5rem,7vw,4rem)]">Type</h2>
               <p className="pv-display mt-8 text-[clamp(1.75rem,8vw,5rem)]">Cormorant Garamond</p>
-              <p className="pv-display mt-4 text-[clamp(1.25rem,6vw,2rem)] italic text-[var(--pv-deep-gold)]">for claims, names and titles</p>
+              <p className="pv-display mt-4 text-[clamp(1.25rem,6vw,2rem)] text-[var(--pv-deep-gold)]">for claims, names and titles</p>
               <p className="mt-6 max-w-prose font-[family-name:var(--font-source-serif)] text-[1.125rem] leading-relaxed">Source Serif 4 carries the reading: descriptions, terms and letters, at a size that never asks the reader to lean in.</p>
               <p className="mt-4 text-[0.9375rem]">Outfit for the interface: buttons, filters, labels and figures.</p>
               <p data-no-overlap className="pv-figure pv-display mt-6 flex flex-wrap gap-x-4 gap-y-2 text-[clamp(1.25rem,6vw,2.5rem)] text-[var(--pv-deep-gold)]"><span>42 keys</span><span>6.5 acres</span><span>₹48,00,00,000</span></p>

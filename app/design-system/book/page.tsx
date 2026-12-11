@@ -4,7 +4,7 @@ import { Cormorant_Garamond } from "next/font/google";
 import "../private/private.css";
 import "./book.css";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-cormorant" });
+const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant" });
 
 export const metadata: Metadata = { title: "Citrine Capitals: the design system", robots: { index: false } };
 
@@ -49,7 +49,7 @@ export default function DesignBook() {
           <Mark width={300} />
           <div>
             <h1 className="pv-display">The design system</h1>
-            <p className="pv-display italic text-[var(--pv-gold)]">A private office for hotels and resorts</p>
+            <p className="pv-display text-[var(--pv-gold)]">A private office for hotels and resorts</p>
           </div>
           <p className="small">Proposed direction · December 2026 · Photographs are samples</p>
         </div>
@@ -57,7 +57,7 @@ export default function DesignBook() {
 
       <Sheet n={2}>
         <div className="two">
-          <h2 className="pv-display big">Old money does not <em>raise its voice.</em></h2>
+          <h2 className="pv-display big">Old money does not <span className="text-[var(--pv-deep-gold)]">raise its voice.</span></h2>
           <div className="principles">
             {[
               ["Quiet confidence", "Large, calm type and generous space. Nothing shouts; every line reads as a decision already made."],
@@ -86,10 +86,10 @@ export default function DesignBook() {
             <h2 className="pv-display mid">Typography</h2>
             <p className="pv-display specimen">Aa</p>
             <p className="pv-display text-[34pt] leading-none">Cormorant Garamond</p>
-            <p className="pv-display mt-2 text-[16pt] italic text-[var(--pv-deep-gold)]">for statements, names and figures</p>
+            <p className="pv-display mt-2 text-[16pt] text-[var(--pv-deep-gold)]">for statements, names and figures</p>
           </div>
           <div className="scale">
-            <p className="pv-display text-[54pt] leading-[0.9] font-medium">Where hotels change hands <em className="font-normal text-[var(--pv-deep-gold)]">quietly.</em></p>
+            <p className="pv-display text-[44pt] leading-[0.95] font-medium">Own or lease a hotel.<br /><span className="text-[var(--pv-deep-gold)]">Whole, or in part.</span></p>
             <p className="font-[family-name:var(--font-source-serif)] text-[13pt] leading-relaxed text-[var(--pv-muted-light)]">Source Serif 4 carries the reading: descriptions, terms and letters, at a size that never asks the reader to lean in.</p>
             <p className="text-[10pt]">Outfit for the interface: buttons, filters, labels and figures in tables.</p>
             <p className="pv-display pv-figure text-[26pt] text-[var(--pv-deep-gold)]">42 keys · 6.5 acres · ₹48,00,00,000</p>
@@ -110,7 +110,7 @@ export default function DesignBook() {
 
       <Sheet n={6}>
         <div className="two items-center">
-          <div className="glass-shot"><Image src="/specimen/glass.png" alt="Liquid glass card naming the property on screen" fill sizes="130mm" className="object-cover" unoptimized /></div>
+          <div className="glass-shot"><Image src="/specimen/glass.jpg" alt="Liquid glass card naming the property on screen" fill sizes="130mm" className="object-cover" unoptimized /></div>
           <div>
             <h2 className="pv-display mid">Liquid glass, for controls</h2>
             <p>Smoked glass with a lit top edge and a fine gold rim, floating over photographs. In Chrome it bends the image behind it like real glass. It is used only where a control floats over content: the property card in the opening, the header buttons, filters, gallery controls and the enquiry bar on phones. Cards and text stay on solid paper, so reading stays easy.</p>
@@ -142,23 +142,23 @@ export default function DesignBook() {
 
       <Sheet n={8} dark>
         <h2 className="pv-display small-h">The opening: the properties themselves, full screen, one at a time</h2>
-        <Shot src="/specimen/hero-desktop.png" alt="Home page opening on a laptop" ratio="16 / 10" />
+        <Shot src="/specimen/hero-desktop.jpg" alt="Home page opening on a laptop" ratio="16 / 10" />
       </Sheet>
 
       <Sheet n={9}>
         <h2 className="pv-display small-h">The current selection, presented as lots</h2>
-        <Shot src="/specimen/selection.png" alt="The current selection" ratio="1440 / 940" />
+        <Shot src="/specimen/selection.jpg" alt="The current selection" ratio="1440 / 940" />
       </Sheet>
 
       <Sheet n={10}>
         <h2 className="pv-display small-h">A property, set out as particulars</h2>
-        <Shot src="/specimen/particulars.png" alt="A property presented as particulars" ratio="1440 / 940" />
+        <Shot src="/specimen/particulars.jpg" alt="A property presented as particulars" ratio="1440 / 940" />
       </Sheet>
 
       <Sheet n={11}>
         <h2 className="pv-display small-h">On a phone</h2>
         <div className="phones">
-          {["phone-hero", "phone-selection", "phone-particulars"].map((p) => <div key={p} className="phone"><Image src={`/specimen/${p}.png`} alt="" fill sizes="70mm" className="object-cover object-top" unoptimized /></div>)}
+          {["phone-hero", "phone-selection", "phone-particulars"].map((p) => <div key={p} className="phone"><Image src={`/specimen/${p}.jpg`} alt="" fill sizes="70mm" className="object-cover object-top" unoptimized /></div>)}
         </div>
       </Sheet>
 
@@ -170,7 +170,7 @@ export default function DesignBook() {
             <ul className="asks">
               <li>The gold mark and the CAPITALS setting</li>
               <li>The palette and typography</li>
-              <li>The opening statement, &ldquo;Where hotels change hands quietly.&rdquo;</li>
+              <li>The opening statement, &ldquo;Own or lease a hotel. Whole, or in part.&rdquo;, and offering shares in a property</li>
             </ul>
           </div>
           <p className="small">On approval, every page of the site is rebuilt in this direction.</p>
