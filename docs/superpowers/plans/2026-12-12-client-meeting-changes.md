@@ -36,7 +36,9 @@ figures or people, on purpose, until the client supplies them. Nothing states ac
 
 ---
 
-## 3. Interactive map of India with property markers, keeping owner discretion
+## 3. Interactive world map with property markers, keeping owner discretion
+
+(User, 12 December: a world map, not only India.)
 
 **Today.**
 - The Buy and Lease pages have a working map (MapLibre, free tiles, no key), with pins in sync with the cards.
@@ -44,8 +46,13 @@ figures or people, on purpose, until the client supplies them. Nothing states ac
   instead of a pin.
 
 **Build.**
-- **Map on the home page:** an India-first map showing where the current properties are. It opens framed on India, with
-  international properties reachable by zooming out or through a "Beyond India" row underneath.
+- **World map on the home page:** shows where the current properties are, anywhere in the world. It opens framed to fit
+  every property (today India, Spain and Malaysia) and adjusts itself as properties are added in new countries, so no
+  country is hard-coded. Below it, a row of countries with their counts doubles as the list for phones and screen readers.
+- **Zooming:**
+  - zoomed out, markers group by country into gold-ringed numbers;
+  - zoom in, and they split by region, then into single properties;
+  - clicking a country's number zooms to that country.
 - **Discretion per property:**
 
   | Setting | What the map shows |
@@ -56,16 +63,16 @@ figures or people, on purpose, until the client supplies them. Nothing states ac
 
   Staff choose this per property in the editor. The exact coordinates never reach the browser for "Area" or "Region only":
   the server sends a randomly shifted centre.
-- **Clusters:** markers group into gold-ringed numbers when zoomed out.
-- **Phones and keyboards:** the map is optional on phones (a list sits under it). Every marker is reachable from the
-  keyboard.
+- **Same map on Buy and Lease:** these pages already have a map, which becomes this one, with the filters applied.
+- **Phones and keyboards:** the map is optional on phones (the country list sits under it). Every marker is reachable from
+  the keyboard.
 
 **From the client.** The default discretion for new listings (I'd suggest "Area").
 
-**Risk: India's borders.** The free OpenStreetMap-based tiles may draw India's borders differently from the official
-Survey of India map, and showing an incorrect map of India is a legal matter in India. Before launch we either use tiles
-that follow the official boundary, or draw India from an official outline. I'll check the tile source first; it's the one
-item here that can't be fixed after launch.
+**Risk: borders.** A world map viewed in India must still show India's borders as the official Survey of India map does;
+showing them otherwise is a legal matter in India. The free OpenStreetMap-based tiles may draw disputed borders
+differently. Before launch we either use tiles that follow India's official boundary, or draw that boundary from an
+official outline over them. I'll check the tile source first; it's the one item here that can't be fixed after launch.
 
 ---
 
@@ -292,12 +299,12 @@ This is a commercial commitment, not code, so it's yours to agree with the clien
 |---|---|---|
 | A | Positioning copy and criteria (2), USPs (5), comparison upgrade (4), search filters (6) | 4–5 |
 | B | Owners approval queue (6), CRM: contacts, calls, Today screen, pipeline, reminders (7) | 6–8 |
-| C | India map with discretion (3), after the border check | 2–3 |
+| C | World map with clusters and discretion (3), after the border check | 3–4 |
 | D | Document vault with access log (7), then client sharing | 4–6 |
 | E | Ownership models: data, "Ways to invest", property switch, banks (8). Built unpublished, live after legal approval | 4–5 |
 | F | Support setup: monitoring, backups, problem link (10); Sam's guide and training (7) | 2 |
 
-About 22–29 working days in all, on top of Release 1 as proposed (15 days). That's a change of scope worth re-quoting.
+About 23–30 working days in all, on top of Release 1 as proposed (15 days). That's a change of scope worth re-quoting.
 
 **Before starting, the client must supply:**
 - the experience claim and the criteria numbers (2);
