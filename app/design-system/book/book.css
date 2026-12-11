@@ -40,7 +40,7 @@
 .book .motion th, .book .motion td { text-align: left; padding: 5mm 4mm 5mm 0; border-bottom: 1px solid var(--pv-rule); vertical-align: baseline; font-size: 11pt; }
 .book .motion th { font-size: 18pt; font-weight: 500; width: 55mm; }
 .book .motion td:last-child { color: var(--pv-deep-gold); white-space: nowrap; text-align: right; }
-.book .shot { position: relative; width: 100%; max-height: 150mm; overflow: hidden; border-radius: 2mm; box-shadow: 0 6mm 16mm -8mm rgb(0 0 0 / 0.45); }
+.book .shot { position: relative; width: 100%; max-width: 236mm; margin-inline: auto; /* never cropped: as wide as 150 mm of height allows */ overflow: hidden; border-radius: 2mm; box-shadow: 0 6mm 16mm -8mm rgb(0 0 0 / 0.45); }
 .book .phones { flex: 1; display: flex; justify-content: center; gap: 12mm; }
 .book .phone { position: relative; width: 66mm; height: 143mm; border-radius: 9mm; overflow: hidden; box-shadow: 0 0 0 2.5mm var(--pv-ink), 0 8mm 20mm -8mm rgb(0 0 0 / 0.5); }
 .book .asks { margin-top: 6mm; padding-left: 5mm; font-size: 14pt; line-height: 1.8; color: var(--pv-champagne); font-family: var(--font-source-serif); }
