@@ -35,7 +35,7 @@ export function CheckList({ legend, options, selected, onToggle, limit }: { lege
         );
       })}
       {limit && options.length > limit && (
-        <button type="button" onClick={() => setAll(!all)} className="mt-1 self-start px-2 font-ui text-ui text-link">
+        <button type="button" onClick={() => setAll(!all)} className="relative mt-1 self-start px-2 font-ui text-ui text-link before:absolute before:inset-x-0 before:top-1/2 before:h-11 before:-translate-y-1/2 before:content-['']">
           {all ? "Show fewer" : `Show all ${options.length}`}
         </button>
       )}
