@@ -4,12 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-export type Slide = { slug: string; src: string; alt: string; title: string; place: string; facts: string[]; price: string; offered: string; href: string };
+import type { Slide } from "@/lib/slides";
 
 const HOLD = 7000; // ms each property stays on screen
 
 // The listings themselves are the hero: full-bleed photographs in a slow cross-fade, the one on screen named on glass
-export function HeroReel({ slides, header, children }: { slides: Slide[]; header: React.ReactNode; children: React.ReactNode }) {
+// className sets the height: the full screen by default, less the site header on the home page
+export function HeroReel({ slides, header, className = "min-h-svh", children }: { slides: Slide[]; header?: React.ReactNode; className?: string; children: React.ReactNode }) {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -20,7 +21,7 @@ export function HeroReel({ slides, header, children }: { slides: Slide[]; header
   const s = slides[i];
 
   return (
-    <section className="pv-dark relative isolate flex min-h-svh flex-col overflow-hidden">
+    <section className={`pv-dark relative isolate flex flex-col overflow-hidden ${className}`}>
       {slides.map((sl, k) => (
         <div key={sl.slug} aria-hidden={k !== i} className={`pv-reel-slide ${k === i ? "is-on" : ""}`}>
           <Image src={sl.src} alt={k === i ? sl.alt : ""} fill priority={k === 0} sizes="100vw" className="object-cover" />

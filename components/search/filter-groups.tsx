@@ -131,8 +131,8 @@ export function SizeGroup({ filters, set, facets }: GroupProps) {
         {SIZE_BANDS.map((b) => (
           <button key={b.key} type="button" aria-pressed={band?.key === b.key}
             onClick={() => set(band?.key === b.key ? { keysMin: undefined, keysMax: undefined } : { keysMin: b.min, keysMax: b.max })}
-            className={cn("min-h-11 rounded-pill px-4 text-left font-ui text-ui ring-1 ring-line transition-colors", band?.key === b.key ? "btn-primary text-white ring-0" : "hover:bg-black/[0.03]")}>
-            {b.label} <span className={band?.key === b.key ? "text-white/70" : "text-fg-muted"}>{b.note}</span>
+            className={cn("min-h-11 rounded-pill px-4 text-left font-ui text-ui ring-1 ring-line transition-colors", band?.key === b.key ? "btn-primary ring-0" : "hover:bg-black/[0.03]")}>
+            {b.label} <span className={band?.key === b.key ? "text-fg-secondary" : "text-fg-muted"}>{b.note}</span>
           </button>
         ))}
       </div>

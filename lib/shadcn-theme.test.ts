@@ -10,8 +10,8 @@ const value = (name: string) => root.match(new RegExp(`--${name}:\s*([^;]+);`))?
 const expected: Record<string, string> = {
   background: "var(--surface-page)",
   foreground: "var(--text-primary)",
-  primary: "#1B1B1B",
-  "primary-foreground": "#FFFFFF",
+  primary: "#1C1A17",
+  "primary-foreground": "#F6F1E7",
   secondary: "var(--surface-subtle)",
   muted: "var(--surface-subtle)",
   accent: "var(--surface-subtle)",
@@ -19,7 +19,7 @@ const expected: Record<string, string> = {
   border: "var(--border-default)",
   input: "var(--border-default)",
   ring: "var(--focus-ring)",
-  destructive: "#1B1B1B",
+  destructive: "#1C1A17",
   radius: "var(--radius-lg)",
 };
 

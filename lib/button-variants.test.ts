@@ -2,13 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buttonVariants } from "../components/ui/button-variants.ts";
 
-test("primary is graphite ink glass", () => assert.match(buttonVariants({ variant: "primary" }), /\bbtn-primary\b/));
+test("primary is flat gold", () => assert.match(buttonVariants({ variant: "primary" }), /\bbtn-primary\b/));
 test("secondary is clear glass", () => assert.match(buttonVariants({ variant: "secondary" }), /\bbtn-secondary\b/));
-test("inverse is clear white glass for the graphite card", () => {
-  const c = buttonVariants({ variant: "inverse" });
-  assert.match(c, /\bglass\b/);
-  assert.doesNotMatch(c, /btn-primary/);
-});
+test("inverse is the flat gold on the onyx card", () => assert.match(buttonVariants({ variant: "inverse" }), /\bbtn-primary\b/));
 test("sizes are 48, 44 and 48 square", () => {
   assert.match(buttonVariants({ size: "default" }), /\bh-12\b/);
   assert.match(buttonVariants({ size: "sm" }), /\bh-11\b/);

@@ -22,7 +22,7 @@ import type { ListingStatus } from "@/lib/status";
 
 const ref = (n: number) => `CC-${String(n).padStart(4, "0")}`;
 // outlined white action on the graphite card
-const OUTLINE = "btn h-12 bg-transparent text-white ring-1 ring-white/40 hover:bg-white/10";
+const OUTLINE = "btn h-12 bg-transparent text-[var(--pv-ivory)] ring-1 ring-[var(--pv-rule)] hover:bg-white/10";
 const blur = (hash: string) => thumbHashToDataURL(Buffer.from(hash, "base64")) as `data:image/${string}`;
 
 export async function generateMetadata({ params }: PageProps<"/properties/[slug]">): Promise<Metadata> {
@@ -202,9 +202,9 @@ async function PriceCard({ l, searchParams }: Part) {
   const yearly = mode === "lease" && l.rentPeriod === "month" && l.rentYearly ? formatPrice({ amount: l.rentYearly / 100, currency: l.currency, period: "year" }) : null;
   const whatsapp = contacts.whatsapp && `https://wa.me/${contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Citrine, I'd like to know more about ${ref(l.refNo)}, ${l.title}.`)}`;
   return (
-    <section aria-labelledby="price" className="on-photo rounded-card p-8 text-white shadow-lg" style={{ background: "linear-gradient(135deg, #2C2C2E, #111113)" }}>
+    <section aria-labelledby="price" className="on-photo pv-dark rounded-card p-8 shadow-lg ring-1 ring-[var(--pv-rule)]">
       <h2 id="price" className="font-ui text-ui text-white/75">{mode === "buy" ? "Sale · asking price" : "Lease · rent"}</h2>
-      <p data-price className="mt-2 font-heading text-h2 [overflow-wrap:anywhere]">{price}</p>
+      <p data-price className="mt-2 font-heading text-h2 text-[var(--pv-gold-hi)] [overflow-wrap:anywhere]">{price}</p>
       {yearly && <p className="mt-1 font-ui text-ui text-white/75">{yearly}</p>}
       {terms && <p className="mt-5 font-body text-body-sm text-white/80">{terms}</p>}
       <div className="mt-7 grid gap-3">

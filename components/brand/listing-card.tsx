@@ -29,7 +29,7 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
   const slug = href.startsWith("/") ? href.split("?")[0].split("/").pop() : undefined; // "#" sample cards get no morph
   const about = useId(); // per card: one listing can show twice (results and recently viewed)
   return (
-    <article className="card-press group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-black/5">
+    <article className="card-press group relative flex min-w-0 flex-col overflow-hidden rounded-card bg-surface-raised shadow-sm ring-1 ring-line">
       <div className="relative aspect-[4/3] bg-surface-subtle">
         {image ? (
           // the same photo becomes the property page's cover: one object moving closer, not two swapping (see .morph in globals.css)
@@ -66,7 +66,7 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
               {keys} keys
             </span>
           )}
-          <span data-price className="font-medium [overflow-wrap:anywhere]">{formatPrice(price)}</span>
+          <span data-price className="font-heading text-[1.375rem] leading-none font-medium text-fg-brand [overflow-wrap:anywhere]">{formatPrice(price)}</span>
         </div>
         </div>
       </div>

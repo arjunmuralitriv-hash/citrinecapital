@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
+import { HeroReel } from "@/components/brand/hero-reel";
 import { Section } from "@/components/brand/section";
 import { Button } from "@/components/ui/button";
 import { searchEntries, type Entry } from "@/lib/listings";
 import { SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
-import hero from "@/public/samples/mallorca-finca.webp"; // sample image until Citrine supplies its own
+import { heroSlides } from "@/lib/slides";
 
 const count = (n: number, mode: Mode) => (n === 1 ? "1 property" : `${n} properties`) + (mode === "buy" ? " for sale" : " to lease");
 
@@ -34,40 +35,38 @@ export default async function Home() {
   const recent = [...buy, ...lease.filter((e) => !buy.some((x) => x.slug === e.slug))].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 3);
   const { settings, regions, sizes } = exploreTiles(buy, lease);
   const choices = [
-    { mode: "buy" as const, title: "Buy", line: "Hotels and resorts for sale", n: buy.length },
-    { mode: "lease" as const, title: "Lease", line: "Properties to operate on lease", n: lease.length },
+    { mode: "buy" as const, title: "Hotels to own", n: buy.length },
+    { mode: "lease" as const, title: "Hotels to lease", n: lease.length },
   ];
   return (
     <>
-      {/* As in the proposal: the first screen is the choice; everything else follows from it */}
-      <section className="on-photo relative isolate grid min-h-[min(92svh,60rem)] items-end overflow-hidden text-white">
-        <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="hero-settle -z-10 object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/30 to-black/10" />
-        {/* headline, line, the two choices, then the finder arrive in turn (.hero-in in globals.css, --i is the order) */}
-        <div className="wrap pt-32 pb-12 lg:pb-20">
-          <h1 className="hero-in max-w-4xl font-display text-display text-balance" style={{ "--i": 0 } as React.CSSProperties}>Hotels and resorts, to own or to lease</h1>
-          <p className="hero-in mt-5 max-w-xl font-body text-body-lg text-white/85" style={{ "--i": 1 } as React.CSSProperties}>
-            Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
-          </p>
-          <ul data-no-overlap className="mt-10 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))] lg:max-w-4xl">
-            {choices.map((c, i) => (
-              <li key={c.mode} className="hero-in" style={{ "--i": 2 + i } as React.CSSProperties}>
-                <Link href={`/${c.mode}`} className="liquid-graphite group flex h-full min-h-40 flex-col justify-between gap-6 rounded-card p-6 text-white [--lg-blur:16px] [--lg-top:0.74] [--lg-bottom:0.84] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none lg:p-8">
-                  <span>
-                    <span className="block font-heading text-h2">{c.title}</span>
-                    <span className="mt-1 block font-ui text-body">{c.line}</span>
-                  </span>
-                  <span className="flex flex-wrap items-center justify-between gap-2 font-ui text-ui">
-                    {c.n ? count(c.n, c.mode) : "New properties coming"}
-                    <ArrowRightIcon aria-hidden="true" className="size-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <p className="hero-in mt-6 font-ui text-ui text-white/85" style={{ "--i": 4 } as React.CSSProperties}>Not sure where to start? <Link href="/find" className="underline underline-offset-4">Help me find a property</Link></p>
+      {/* The listings themselves are the first screen, one at a time; the statement and the two ways in set large across them */}
+      <HeroReel slides={heroSlides(buy, lease)} className="min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-76px)]">
+        <div>
+          <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 0 } as React.CSSProperties}>
+            Own or lease <br className="lg:hidden" />a hotel.
+          </h1>
+          <div className="mt-1 flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
+            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] font-medium tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 1 } as React.CSSProperties}>Whole, or in part.</p>
+            <div className="pv-rise max-w-[34rem] lg:pt-[1.4vw]" style={{ "--i": 2 } as React.CSSProperties}>
+              <p className="font-body text-[1.0625rem] leading-relaxed text-[var(--pv-ivory)] lg:max-w-[30rem]">
+                Buy a hotel or resort outright, take a share in one, or lease one to run as your own. Citrine finds it, frames the terms and keeps every conversation private.
+              </p>
+              {/* the first screen is still the choice: one way in for each, with what is listed */}
+              <ul data-no-overlap className="mt-7 flex flex-wrap gap-3">
+                {choices.map((c, k) => (
+                  <li key={c.mode}>
+                    <Link href={`/${c.mode}`} className={`pv-btn ${k === 0 ? "pv-btn-gold" : "pv-glass"}`}>
+                      {c.title}{c.n > 0 && <span className="opacity-70">· {c.n}</span>}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 font-ui text-ui text-[var(--pv-muted-dark)]">Not sure where to start? <Link href="/find" className="text-[var(--pv-champagne)] underline underline-offset-4">Help me find a property</Link></p>
+            </div>
+          </div>
         </div>
-      </section>
+      </HeroReel>
 
       {recent.length > 0 && (
         <Section>

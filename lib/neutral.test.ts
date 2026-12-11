@@ -1,5 +1,6 @@
-// CLAUDE.md "Look and feel": the interface is white, neutral greys and ink; the logo and the photographs are the colour.
-// Fails if any colour literal in app/, components/ or design-system/ (CSS, TSX, inline SVG) is tinted beyond neutral.
+// Colour lives in the style sheets: the gold, onyx and ivory palette (user, 2026-12-12) is declared in app/styles and
+// app/globals.css, and pages and components reach it through tokens. Fails if a tinted colour literal appears anywhere else
+// in app/, components/ or design-system/ (TSX, other CSS, inline SVG).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
@@ -31,11 +32,11 @@ function spread(c: string): number | null {
 
 const COLOUR = /#[0-9a-f]{3,8}\b|rgba?\([^)]*\)|hsla?\([^)]*\)/gi;
 
-test("no tinted colour in app/, components/ or design-system/", () => {
+test("tinted colours appear only in the style sheets", () => {
   const hits: string[] = [];
   // app/icon.svg and the logo master folders (design-system/logo, logo-capital) are logo colour, not interface colour;
-  // app/design-system/private and /book are the gold, onyx and ivory proposal (client, 2026-12-11), outside the live site until approved
-  for (const f of [...files("app"), ...files("components"), ...files("design-system")].filter((f) => !/[\\/]icon\.svg$|design-system[\\/]logo[^\\/]*[\\/]|design-system[\\/](private|book)[\\/]/.test(f))) {
+  // app/styles, app/globals.css and the proposal pages (app/design-system/private, /book) hold the palette
+  for (const f of [...files("app"), ...files("components"), ...files("design-system")].filter((f) => !/[\\/]icon\.svg$|design-system[\\/]logo[^\\/]*[\\/]|design-system[\\/](private|book)[\\/]|app[\\/]styles[\\/]|app[\\/]globals\.css$/.test(f))) {
     // the listing status colours are the one sanctioned exception (user, 2026-12-11), declared once as --color-status-* tokens
     const src = readFileSync(f, "utf8").split("\n").filter((l) => !/--color-status-/.test(l)).join("\n");
     for (const m of src.matchAll(COLOUR)) {

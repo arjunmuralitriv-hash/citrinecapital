@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Cormorant_Garamond } from "next/font/google";
-import "../private/private.css";
 import "./book.css";
 
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant" });
 
 export const metadata: Metadata = { title: "Citrine Capitals: the design system", robots: { index: false } };
 
@@ -43,7 +40,7 @@ function Shot({ src, alt, ratio }: { src: string; alt: string; ratio: string }) 
 
 export default function DesignBook() {
   return (
-    <main className={`pv book ${cormorant.variable}`}>
+    <main className="pv book">
       <Sheet dark>
         <div className="cover">
           <Mark width={300} />

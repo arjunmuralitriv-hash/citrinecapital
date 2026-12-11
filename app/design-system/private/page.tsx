@@ -1,15 +1,13 @@
 /* eslint-disable @next/next/no-img-element -- the logo is shown as rendered from the client's artwork; next/image would re-encode it. */
 import type { Metadata } from "next";
-import { Cormorant_Garamond } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { searchEntries, type Entry } from "@/lib/listings";
 import { formatPrice } from "@/lib/price";
-import { HeroReel, type Slide } from "./hero-reel";
-import "./private.css";
+import { HeroReel } from "@/components/brand/hero-reel";
+import { heroSlides } from "@/lib/slides";
 
 // The proposed display serif: high-contrast, engraved, made for large sizes.
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cormorant", display: "swap" });
 
 export const metadata: Metadata = { title: "Private office: design direction", robots: { index: false, follow: false } };
 
@@ -56,15 +54,10 @@ function Portfolio({ e, i }: { e: Entry; i: number }) {
 export default async function PrivateOffice() {
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
   const regions = [...new Set([...buy, ...lease].map((e) => [e.region, e.country].filter(Boolean).join(", ")))].sort();
-  const all = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image);
-  const slides: Slide[] = all.slice(0, 5).map((e) => ({
-    slug: e.slug, src: e.card.image!.src, alt: e.card.image!.alt, title: e.title, place: e.card.place, href: e.card.href,
-    facts: [e.type === "resort" ? "Resort" : "Hotel", ...(e.keys !== null ? [`${e.keys} keys`] : [])],
-    price: formatPrice(e.card.price), offered: e.forSale && e.forLease ? "For sale or lease" : e.forSale ? "For sale" : "To lease",
-  }));
+  const slides = heroSlides(buy, lease);
   const picks = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image).slice(0, 3);
   return (
-    <div className={`pv ${cormorant.variable} min-h-svh`}>
+    <div className="pv min-h-svh">
       {/* Hero: the listings themselves, full bleed, one at a time; the statement set large across them */}
       <HeroReel
         slides={slides}

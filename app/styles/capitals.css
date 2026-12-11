@@ -1,11 +1,18 @@
 /* "Private office": the proposed gold, onyx and ivory design system (client, 2026-12-11: "ultra rich … gold and black,
-   ivory … extremely premium, luxurious and bespoke"). Scoped to .pv so nothing on the live site changes until approved.
+   ivory … extremely premium, luxurious and bespoke"); applied to the whole site (user, 2026-12-12). The palette is global; .pv
+   is the specimen's page frame.
    Contrast: ink on ivory 15:1, gold on onyx 7.9:1, deep gold on ivory 5.2:1. Bright gold is never small text on ivory (2.2:1). */
-.pv {
+/* the palette */
+:root {
   --pv-onyx: #0E0D0B; --pv-onyx-2: #171512; --pv-ink: #1C1A17; --pv-ivory: #F6F1E7; --pv-parchment: #ECE4D4;
   --pv-gold: #B89A62; --pv-gold-hi: #DCC79A; --pv-gold-lo: #8A6A3A; /* antique, not polished: old money */ --pv-champagne: #E4D2A8; --pv-deep-gold: #7E5F2F;
   --pv-muted-dark: #A9A08F; --pv-muted-light: #5E574B; --pv-rule: rgb(194 160 106 / 0.45);
   --pv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* the navbar pill's gold rim and its links' hover wash (components/ui/resizable-navbar.tsx) */
+  --pv-nav-rim: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(220 199 154 / 0.38), 0 18px 50px -20px rgb(0 0 0 / 0.6);
+  --pv-gold-wash: rgb(220 199 154 / 0.14);
+}
+.pv {
   line-height: 1.5; background: var(--pv-ivory); color: var(--pv-ink); font-family: var(--font-outfit), system-ui, sans-serif;
 }
 .pv-wrap { width: min(100% - 2 * clamp(1.25rem, 5vw, 5rem), 84rem); margin-inline: auto; }
@@ -19,31 +26,20 @@
 .pv-rule { height: 1px; background: linear-gradient(90deg, var(--pv-gold), var(--pv-rule) 70%, transparent); transform-origin: left; animation: pv-draw 1400ms var(--pv-ease) 500ms backwards; }
 @keyframes pv-draw { from { transform: scaleX(0); } }
 
-/* actions: brushed gold for the one primary invitation, onyx edged in gold for the rest */
-.pv-btn { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem clamp(1.25rem, 5vw, 2rem); border-radius: 999px; text-align: center; max-width: 100%;
+/* actions: flat gold for the one primary invitation, onyx edged in gold for the rest */
+.pv-btn { font-family: var(--font-ui); display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem clamp(1.25rem, 5vw, 2rem); border-radius: 999px; text-align: center; max-width: 100%;
   font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.02em; text-decoration: none; transition: transform 300ms var(--pv-ease), box-shadow 300ms var(--pv-ease), background-color 300ms, color 300ms; }
 .pv-btn:focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 3px; }
-/* Liquid gold: a mirror-polished gradient with a dark horizon line (a reflection, as in liquid metal), a glossy droplet
-   highlight on the upper half, bevelled edges and an engraved label. Hover flows the reflection and sweeps a sheen across. */
-.pv-btn-gold { position: relative; isolation: isolate; overflow: hidden; color: #24190A; font-weight: 600;
-  text-shadow: 0 1px 0 rgb(255 241 205 / 0.65);
-  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 2px), /* brushed grain */
-    linear-gradient(180deg, #FBF1D3 0%, #E9D29C 16%, #C9A764 38%, #8F6C33 50%, #7A5A28 53%, #B59055 66%, #E4CC93 84%, #F6E7BC 92%, #A9844A 100%) 0 26% / 100% 200%;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 -1px 0 rgb(70 48 16 / 0.55), inset 0 0 0 1px rgb(96 70 28 / 0.55),
-    inset 0 -8px 14px -10px rgb(255 236 190 / 0.6), 0 1px 1px rgb(40 28 10 / 0.35), 0 10px 24px -12px rgb(110 80 35 / 0.85);
-  transition: background-position 1.1s cubic-bezier(0.2, 0, 0, 1), transform 0.25s, box-shadow 0.25s; }
-.pv-btn-gold::before { content: ""; position: absolute; z-index: -1; inset: 2px 7% 52% 7%; border-radius: 999px;
-  background: linear-gradient(180deg, rgb(255 252 240 / 0.42), rgb(255 255 255 / 0)); pointer-events: none; }
-.pv-btn-gold::after { content: ""; position: absolute; z-index: -1; inset: -20% auto -20% 0; width: 45%; transform: translateX(-160%) skewX(-20deg);
-  background: linear-gradient(90deg, transparent, rgb(255 250 230 / 0.75), transparent); mix-blend-mode: soft-light; pointer-events: none;
-  transition: transform 1.1s cubic-bezier(0.2, 0, 0, 1); }
-.pv-btn-gold:hover { background-position: 0 0, 0 42%; transform: translateY(-1px);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(70 48 16 / 0.55), inset 0 0 0 1px rgb(96 70 28 / 0.55),
-    inset 0 -8px 14px -10px rgb(255 236 190 / 0.7), 0 1px 1px rgb(40 28 10 / 0.35), 0 16px 32px -12px rgb(140 104 48 / 0.9); }
-.pv-btn-gold:hover::after { transform: translateX(330%) skewX(-20deg); }
-.pv-btn-gold:active { transform: scale(0.97); background-position: 0 0, 0 58%;
-  box-shadow: inset 0 2px 6px rgb(70 48 16 / 0.55), inset 0 0 0 1px rgb(96 70 28 / 0.6), 0 4px 10px -6px rgb(110 80 35 / 0.8); }
-@media (prefers-reduced-motion: reduce) { .pv-btn-gold, .pv-btn-gold::after { transition: none; } .pv-btn-gold:hover::after { transform: translateX(-160%) skewX(-20deg); } }
+/* The gold button (user, 2026-12-12: no liquid metal): one flat antique gold, a crisp edge, an ink label. No gloss, grain
+   or sheen. Hover deepens the gold, press sinks it. Ink on #B89A62 is 6.5:1, on the hover #A88A52 5.3:1. */
+.pv-btn-gold { position: relative; }
+.pv-btn-gold, .btn-primary { color: #1C1A17; font-weight: 600; background: #B89A62; border-color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(126 95 47 / 0.45);
+  transition: background-color 250ms, transform 250ms, box-shadow 250ms; }
+:is(.pv-btn-gold, .btn-primary):hover { background: #A88A52; transform: translateY(-1px); }
+:is(.pv-btn-gold, .btn-primary):active { transform: scale(0.98); box-shadow: inset 0 0 0 1px rgb(126 95 47 / 0.6), inset 0 2px 4px rgb(60 44 20 / 0.25); }
+:is(.pv-btn-gold, .btn-primary)::after { content: none; } /* glass.css's pointer highlight: not on a flat button */
+@media (prefers-reduced-motion: reduce) { .pv-btn-gold, .btn-primary { transition: none; } :is(.pv-btn-gold, .btn-primary):hover { transform: none; } }
 .pv-btn-onyx { color: var(--pv-champagne); background: var(--pv-onyx); box-shadow: inset 0 0 0 1px var(--pv-gold); }
 .pv-btn-onyx:hover { color: var(--pv-onyx); background: var(--pv-gold); }
 .pv-btn-line { color: var(--pv-ink); box-shadow: inset 0 0 0 1px var(--pv-ink); }
@@ -87,7 +83,7 @@
 .pv-logo { position: relative; isolation: isolate; display: inline-grid; justify-items: center; text-decoration: none; container-type: inline-size; }
 /* a soft onyx glow behind the lockup: invisible on onyx, it lifts the gold off any photograph */
 .pv-logo::before { content: ""; position: absolute; inset: -55% -30%; z-index: -1; background: radial-gradient(closest-side, rgb(14 13 11 / 0.82), rgb(14 13 11 / 0.55) 45%, rgb(14 13 11 / 0.18) 75%, transparent); pointer-events: none; }
-.pv-logo-ivory::before { content: none; }
+.pv-logo-ivory::before, header .pv-logo::before { content: none; } /* the navbar is onyx already: no halo to spill */
 /* engraved edge (a dark lip under the gold) and a soft onyx halo, so the gold holds over onyx and over any photograph */
 .pv-logo img { display: block; width: 100%; height: auto;
   filter: brightness(1.14) contrast(1.06) drop-shadow(0 1px 0 rgb(40 29 12 / 0.95)) drop-shadow(0 0 0.5px rgb(14 13 11 / 0.8)); }
