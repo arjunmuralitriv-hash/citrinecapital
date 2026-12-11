@@ -38,7 +38,7 @@ function Sheet({ dark, n, children }: { dark?: boolean; n?: number; children: Re
 }
 
 function Shot({ src, alt, ratio }: { src: string; alt: string; ratio: string }) {
-  return <div className="shot" style={{ aspectRatio: ratio }}><Image src={src} alt={alt} fill sizes="270mm" className="object-cover object-top" /></div>;
+  return <div className="shot" style={{ aspectRatio: ratio }}><Image src={src} alt={alt} fill sizes="270mm" className="object-cover object-top" unoptimized /></div>;
 }
 
 export default function DesignBook() {
@@ -100,18 +100,20 @@ export default function DesignBook() {
       <Sheet n={5} dark>
         <h2 className="pv-display mid">The mark</h2>
         <div className="marks">
-          <div className="mark onyx"><Mark width={300} /></div>
-          <div className="mark ivory"><Mark ivory width={300} /></div>
+          <div className="mark onyx"><Mark width={190} /></div>
+          <div className="mark ivory"><Mark ivory width={190} /></div>
+          <div className="mark parchment"><Mark ivory width={190} /></div>
+          <div className="mark"><Image src="/samples/mallorca-finca.webp" alt="" fill sizes="65mm" className="object-cover" unoptimized />{/* the logo's glow, drawn as an element: Chrome drops the pseudo-element glow in PDF output */}<span aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(closest-side,rgb(14_13_11/0.8),rgb(14_13_11/0.45)_50%,transparent)]" /><span className="relative"><Mark width={190} /></span></div>
         </div>
-        <p className="note dim">The client&rsquo;s own wordmark, carried in gold and rendered from the master artwork, never redrawn. CAPITALS is set in Cormorant capitals between two gold hairlines. For sign-off.</p>
+        <p className="note dim">The client&rsquo;s own wordmark, carried in gold from the master artwork and never redrawn, with an engraved edge. CAPITALS is set in Cormorant capitals between double gold rules ending in lozenges. On onyx and over photographs it carries a soft halo; on ivory and parchment, deep gold with a fine light edge, so it reads on every ground. For sign-off.</p>
       </Sheet>
 
       <Sheet n={6}>
         <div className="two items-center">
-          <div className="glass-shot"><Image src="/specimen/glass.png" alt="Liquid glass Acquire and Lease switch over a photograph" fill sizes="130mm" className="object-cover" /></div>
+          <div className="glass-shot"><Image src="/specimen/glass.png" alt="Liquid glass card naming the property on screen" fill sizes="130mm" className="object-cover" unoptimized /></div>
           <div>
             <h2 className="pv-display mid">Liquid glass, for controls</h2>
-            <p>Smoked glass with a lit top edge and a fine gold rim, floating over photographs. In Chrome it bends the image behind it like real glass. It is used only where a control floats over content: the header, the Acquire or Lease switch, filters, gallery controls and the enquiry bar on phones. Cards and text stay on solid paper, so reading stays easy.</p>
+            <p>Smoked glass with a lit top edge and a fine gold rim, floating over photographs. In Chrome it bends the image behind it like real glass. It is used only where a control floats over content: the property card in the opening, the header buttons, filters, gallery controls and the enquiry bar on phones. Cards and text stay on solid paper, so reading stays easy.</p>
             <div className="actions">
               <span className="pv-btn pv-btn-gold">Request the particulars</span>
               <span className="pv-btn pv-btn-line">Arrange a viewing</span>
@@ -139,7 +141,7 @@ export default function DesignBook() {
       </Sheet>
 
       <Sheet n={8} dark>
-        <h2 className="pv-display small-h">The opening: a statement, one photograph, one choice</h2>
+        <h2 className="pv-display small-h">The opening: the properties themselves, full screen, one at a time</h2>
         <Shot src="/specimen/hero-desktop.png" alt="Home page opening on a laptop" ratio="16 / 10" />
       </Sheet>
 
@@ -156,7 +158,7 @@ export default function DesignBook() {
       <Sheet n={11}>
         <h2 className="pv-display small-h">On a phone</h2>
         <div className="phones">
-          {["phone-hero", "phone-selection", "phone-particulars"].map((p) => <div key={p} className="phone"><Image src={`/specimen/${p}.png`} alt="" fill sizes="70mm" className="object-cover object-top" /></div>)}
+          {["phone-hero", "phone-selection", "phone-particulars"].map((p) => <div key={p} className="phone"><Image src={`/specimen/${p}.png`} alt="" fill sizes="70mm" className="object-cover object-top" unoptimized /></div>)}
         </div>
       </Sheet>
 

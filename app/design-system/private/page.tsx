@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { searchEntries, type Entry } from "@/lib/listings";
 import { formatPrice } from "@/lib/price";
-import hero from "@/public/samples/mallorca-finca.webp"; // sample image until Citrine supplies its own
+import { HeroReel, type Slide } from "./hero-reel";
 import "./private.css";
 
 // The proposed display serif: high-contrast, engraved, made for large sizes.
@@ -56,44 +56,49 @@ function Portfolio({ e, i }: { e: Entry; i: number }) {
 export default async function PrivateOffice() {
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
   const regions = [...new Set([...buy, ...lease].map((e) => [e.region, e.country].filter(Boolean).join(", ")))].sort();
+  const all = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image);
+  const slides: Slide[] = all.slice(0, 5).map((e) => ({
+    slug: e.slug, src: e.card.image!.src, alt: e.card.image!.alt, title: e.title, place: e.card.place, href: e.card.href,
+    facts: [e.type === "resort" ? "Resort" : "Hotel", ...(e.keys !== null ? [`${e.keys} keys`] : [])],
+    price: formatPrice(e.card.price), offered: e.forSale && e.forLease ? "For sale or lease" : e.forSale ? "For sale" : "To lease",
+  }));
   const picks = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image).slice(0, 3);
   return (
     <div className={`pv ${cormorant.variable} min-h-svh`}>
-      {/* Hero: a statement set like an engraving, beside one photograph in an arched window; the choice floats on liquid glass */}
-      <section className="pv-dark relative isolate overflow-hidden">
-        <header className="pv-wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 pt-8">
-          <Logo />
-          <span className="lg:hidden"><Link href="#" className="pv-glass pv-btn min-h-11 px-6">Menu</Link></span>
-          <nav aria-label="Main" className="hidden flex-wrap items-center gap-x-8 gap-y-2 text-[0.9375rem] text-[var(--pv-champagne)] lg:flex">
-            <Link href="/buy">Acquire</Link><Link href="/lease">Lease</Link><Link href="/list-your-property">Offer a property</Link><Link href="/about">About</Link>
-            <Link href="/contact" className="pv-btn pv-btn-onyx min-h-11 px-6">Speak with us</Link>
-          </nav>
-        </header>
-        <div className="pv-wrap grid items-center gap-x-16 gap-y-14 pt-14 pb-16 [grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))] lg:grid-cols-[minmax(0,1.45fr)_minmax(22rem,1fr)] lg:pt-16 lg:pb-20">
-          <div>
-            <h1 className="pv-display pv-rise text-[clamp(3.25rem,13vw,8.25rem)] lg:text-[clamp(4rem,7.2vw,8.25rem)] leading-[0.9] font-medium tracking-[-0.02em]" style={{ "--i": 0 } as React.CSSProperties}>
-              Where hotels <br />change hands <br /><em className="font-normal text-[var(--pv-gold)]">quietly.</em>
-            </h1>
-            <div className="pv-rule mt-10 max-w-md" />
-            <p className="pv-rise mt-8 max-w-lg font-[family-name:var(--font-source-serif)] text-[1.1875rem] leading-relaxed text-[var(--pv-muted-dark)]" style={{ "--i": 1 } as React.CSSProperties}>
-              Citrine advises owners, investors and operators on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
-            </p>
-            <div data-no-overlap className="pv-rise mt-10 flex flex-wrap gap-4" style={{ "--i": 2 } as React.CSSProperties}>
-              <Link href="/buy" className="pv-btn pv-btn-gold">See the current selection</Link>
-              <Link href="/list-your-property" className="pv-btn pv-btn-onyx">Offer a property in confidence</Link>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-[30rem]">
-            <div className="pv-arch pv-reveal relative aspect-[4/5]">
-              <Image src={hero} alt="" fill priority placeholder="blur" sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
-              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgb(14_13_11/0.55))]" />
-              <nav aria-label="Acquire or lease" className="pv-glass pv-glass-seg absolute inset-x-6 bottom-6">
-                <Link href="/buy" aria-current="page">Acquire</Link>
-                <Link href="/lease">Lease</Link>
-              </nav>
+      {/* Hero: the listings themselves, full bleed, one at a time; the statement set large across them */}
+      <HeroReel
+        slides={slides}
+        header={
+          <header className="pv-wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 pt-8">
+            <Logo />
+            <span className="lg:hidden"><Link href="#" className="pv-glass pv-btn min-h-11 px-6">Menu</Link></span>
+            <nav aria-label="Main" className="hidden flex-wrap items-center gap-x-8 gap-y-2 text-[0.9375rem] text-[var(--pv-ivory)] lg:flex">
+              <Link href="/buy">Acquire</Link><Link href="/lease">Lease</Link><Link href="/list-your-property">Offer a property</Link><Link href="/about">About</Link>
+              <Link href="/contact" className="pv-glass pv-btn min-h-11 px-6">Speak with us</Link>
+            </nav>
+          </header>
+        }
+      >
+        <div>
+          <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(4rem,min(7.6vw,13svh),10rem)]" style={{ "--i": 0 } as React.CSSProperties}>
+            Where hotels <br className="lg:hidden" />change hands
+          </h1>
+          <div className="mt-1 flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
+            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] italic tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(4rem,min(7.6vw,13svh),10rem)]" style={{ "--i": 1 } as React.CSSProperties}>quietly.</p>
+            <div className="pv-rise max-w-[36rem] lg:pt-[2.4vw]" style={{ "--i": 2 } as React.CSSProperties}>
+              <p className="font-[family-name:var(--font-source-serif)] text-[1.0625rem] leading-relaxed text-[var(--pv-ivory)] lg:max-w-[30rem]">
+                Citrine advises owners, investors and operators on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
+              </p>
+              <div data-no-overlap className="mt-7 flex flex-wrap gap-3">
+                <Link href="/buy" className="pv-btn pv-btn-gold">See the current selection</Link>
+                <Link href="/list-your-property" className="pv-glass pv-btn">Offer a property in confidence</Link>
+              </div>
             </div>
           </div>
         </div>
+      </HeroReel>
+
+      <section className="pv-dark">
         {/* where the current selection is, from the data: the reach, not the count */}
         {regions.length > 0 && (
           <div className="border-t border-[var(--pv-rule)]">
