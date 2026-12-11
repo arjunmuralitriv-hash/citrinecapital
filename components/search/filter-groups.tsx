@@ -1,6 +1,7 @@
 "use client";
 import { useId, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatArea } from "@/lib/area";
 import { formatCompact } from "@/lib/price";
@@ -73,9 +74,24 @@ function Switchy({ label, checked, onChange, note }: { label: string; checked: b
 
 export function WhereGroup({ filters, set, facets }: GroupProps) {
   const regions = (country: string) => facets.region.filter((r) => r.value.startsWith(`${country}|`));
+  const id = useId();
+  // One "Where" box with suggestions (Airbnb's search): a country, or a region with its country, from the places listed.
+  // Picking one ticks the same country or region filter below, so the address and the counts work as before.
+  const places = [
+    ...facets.country.map((c) => ({ label: c.value, pick: () => set({ country: [...new Set([...(filters.country ?? []), c.value])] }) })),
+    ...facets.region.map((r) => { const [country, region] = r.value.split("|"); return { label: `${region}, ${country}`, pick: () => set({ region: [...new Set([...(filters.region ?? []), region])] }) }; }),
+  ];
   return (
     <fieldset className="grid gap-1">
       <legend className="mb-2 font-ui text-ui font-medium">Where</legend>
+      {places.length > 1 && (
+        <div className="mb-3">
+          <label htmlFor={id} className="sr-only">Country or region</label>
+          <Input id={id} list={`${id}-l`} type="search" placeholder="Country or region" autoComplete="off" className="h-11"
+            onChange={(e) => { const hit = places.find((p) => p.label.toLowerCase() === e.target.value.trim().toLowerCase()); if (hit) { hit.pick(); e.target.value = ""; } }} />
+          <datalist id={`${id}-l`}>{places.map((p) => <option key={p.label} value={p.label} />)}</datalist>
+        </div>
+      )}
       {facets.country.map((c) => (
         <div key={c.value}>
           <CheckList legend="" options={[{ value: c.value, label: c.value, count: c.count }]} selected={filters.country ?? []} onToggle={(v) => set({ country: toggle(filters.country, v) })} />

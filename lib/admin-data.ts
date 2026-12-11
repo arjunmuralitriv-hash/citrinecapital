@@ -6,6 +6,7 @@ import { placeOf, priceFor } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
 import { parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
+import { criteriaOf, placeOfFacts } from "@/lib/owner-draft";
 
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
 
@@ -70,4 +71,53 @@ export async function demandRows(): Promise<{ misses: MissRow[]; interest: Inter
       ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease"].filter(Boolean).join(" · "), what: [...i.regions, ...i.countries].join(", ") || "Anything" }),
     })),
   };
+}
+
+const SUB_STATE: Record<string, string> = { new: "New", contacted: "Contacted", converted: "Converted to draft", declined: "Declined" };
+const OFFER: Record<string, string> = { sale: "To sell", lease: "To lease", either: "Sell or lease" };
+const TRADING: Record<string, string> = { open: "Open and trading", opening: "Opening soon", not_built: "Not built yet" };
+
+export type OwnerRow = {
+  id: string; open: boolean; state: string; received: string; owner: string; email: string; phone: string | null; company: string | null;
+  facts: [string, string][]; criteria: ReturnType<typeof criteriaOf>; photos: { url: string; width: number; height: number }[];
+  declineReason: string | null; listingRef: string | null; decidedBy: string | null; currency: string;
+};
+/** The Owners queue: submissions still waiting first (oldest first, so nobody waits longest), then decided ones, newest first. */
+export async function ownerRows(): Promise<OwnerRow[]> {
+  const db = await getDb();
+  const subs = await db.select().from(t.ownerSubmission).orderBy(desc(t.ownerSubmission.createdAt));
+  const ids = subs.map((s) => s.id);
+  const linked = subs.flatMap((s) => s.listingId ?? []);
+  const [refs, log] = await Promise.all([
+    linked.length ? db.select({ id: t.listing.id, refNo: t.listing.refNo }).from(t.listing).where(inArray(t.listing.id, linked)) : [],
+    ids.length ? db.select({ targetId: t.activityLog.targetId, at: t.activityLog.at, name: t.user.name, email: t.user.email }).from(t.activityLog)
+      .leftJoin(t.user, eq(t.user.id, t.activityLog.actorId))
+      .where(and(eq(t.activityLog.targetType, "owner_submission"), inArray(t.activityLog.targetId, ids))).orderBy(desc(t.activityLog.at)) : [],
+  ]);
+  const rows = subs.map((s): OwnerRow => {
+    const f = s.facts;
+    const v = (k: string) => (f[k] === undefined || f[k] === null || f[k] === "" ? null : String(f[k]));
+    const ref = refs.find((r) => r.id === s.listingId);
+    const by = log.find((l) => l.targetId === s.id);
+    const facts = ([
+      ["Property", [v("property"), f.type === "resort" ? "Resort" : "Hotel"].filter(Boolean).join(", ")],
+      ["Where", [placeOfFacts(f), v("country")].filter(Boolean).join(", ")],
+      ["Offered", OFFER[String(f.offer)] ?? null],
+      ["Keys", v("keys")],
+      ["Land", f.land ? `${f.land} ${f.landUnit ?? "acre"}` : null],
+      ["Trading", TRADING[String(f.operating)] ?? null],
+      ["Classification", v("classification")],
+      ["Daily sales (owner's figure)", v("dailySales")],
+      ["Terms in their words", v("terms")],
+      ["Anything else", v("about")],
+    ] as [string, string | null][]).filter((x): x is [string, string] => !!x[1]);
+    return {
+      id: s.id, open: s.state === "new" || s.state === "contacted", state: SUB_STATE[s.state] ?? s.state, received: day(s.createdAt),
+      owner: s.ownerName, email: s.email, phone: s.phone, company: s.company, facts, criteria: criteriaOf(f), photos: s.photos,
+      declineReason: s.declineReason, listingRef: ref ? `CC-${String(ref.refNo).padStart(4, "0")}` : null,
+      decidedBy: s.state === "converted" || s.state === "declined" ? (by ? `${by.name || by.email || "Someone"}, ${day(by.at)}` : null) : null,
+      currency: v("country") === "India" ? "INR" : "",
+    };
+  });
+  return [...rows.filter((r) => r.open).reverse(), ...rows.filter((r) => !r.open)];
 }
