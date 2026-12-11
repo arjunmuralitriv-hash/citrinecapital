@@ -43,6 +43,9 @@ export async function submitOwner(form: FormData): Promise<OwnerState> {
         ...(facts.keys ? [["Keys", String(facts.keys)] as [string, string]] : []),
         ...(facts.land ? [["Land", `${facts.land} ${AREA_UNITS[facts.landUnit]}`] as [string, string]] : []),
         ...(facts.settings.length ? [["Setting", facts.settings.map((x) => SETTING_LABEL[x]).join(", ")] as [string, string]] : []),
+        ...(facts.operating ? [["Trading", { open: "Open and trading", opening: "Opening soon", not_built: "Not built yet" }[facts.operating]] as [string, string]] : []),
+        ...(facts.classification ? [["Classification", facts.classification] as [string, string]] : []),
+        ...(facts.dailySales ? [["Daily sales (owner's figure)", facts.dailySales] as [string, string]] : []),
         ...(facts.terms ? [["Terms in their words", facts.terms] as [string, string]] : []),
       ];
       await Promise.all(s.to.map((to) => sendEmail({ to, subject: `New property from ${name}`, react: OwnerSubmissionEmail({ site, owner: name, lines, photos: kept.length }) })));

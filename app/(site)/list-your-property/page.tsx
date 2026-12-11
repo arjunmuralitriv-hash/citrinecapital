@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/brand/section";
 import { Contacts } from "@/components/site/contacts";
+import { Criteria } from "@/components/site/criteria";
 import { OwnerForm } from "@/components/site/owner-form";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 
 export default function ListYourProperty() {
   return (
+    <>
     <Section>
       <div className="flex flex-wrap items-start gap-x-16 gap-y-10">
         <div className="min-w-0 [flex:999_1_min(100%,34rem)]">
@@ -24,5 +26,9 @@ export default function ListYourProperty() {
         <Contacts whatsapp="Hello, I'd like to talk about listing a property with Citrine." />
       </div>
     </Section>
+    <Section tone="subtle">
+      <Criteria intro="Citrine takes on hotels and resorts that meet three tests. If yours doesn't yet, send it anyway: the team reads every one and will say plainly what would change the answer." />
+    </Section>
+    </>
   );
 }

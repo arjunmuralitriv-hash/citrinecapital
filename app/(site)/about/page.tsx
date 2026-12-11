@@ -2,16 +2,26 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
 import { Section } from "@/components/brand/section";
+import { Criteria } from "@/components/site/criteria";
 import { Button } from "@/components/ui/button";
 import { searchEntries } from "@/lib/listings";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve.",
+  description: "Citrine Capitals is a hospitality investment consultancy with 33 years in hospitality. It advises on owning and leasing hotels and resorts, in confidence.",
 };
 
-// Only what is settled about Citrine: hotels and resorts only, sale and lease, discretion, the sister hotel group.
-// No years, figures, deals or people until the client supplies them.
+// Positioning (client meeting, 11 December 2026): an expert hospitality investment consultancy, not a commission broker,
+// with 33 years' experience. No figures, deals or people until the client supplies them.
+// The engagement steps are a first draft for the client to confirm.
+const STEPS = [
+  ["The brief", "What you want to own or lease, where, at what size and on what terms, and what return you expect."],
+  ["The shortlist", "Properties that meet the brief and Citrine's criteria, including some that are never listed publicly."],
+  ["Diligence", "The trading figures, the licences and the building, checked before anyone commits."],
+  ["The terms", "Price, rent or share, and the conditions around them, negotiated on your side."],
+  ["The close", "Agreements, handover and the first months of running, with Citrine still at hand."],
+] as const;
+
 const POINTS = [
   ["Only hotels and resorts", "Citrine deals in hotel and resort property and nothing else: no homes, offices, plots or shops. Every conversation is about keys, guests and how a property is run."],
   ["To sell or to lease", "Some owners want to sell. Others would rather keep the property and lease it to someone who will run it. Citrine works on both, with buyers and operators on the other side."],
@@ -24,19 +34,33 @@ export default async function About() {
   return (
     <>
       <Section>
-        <h1 className="font-heading text-h1">About Citrine</h1>
+        <h1 className="font-heading text-h1">A hospitality investment consultancy</h1>
         <p className="mt-6 max-w-prose font-body text-body-lg text-fg-secondary">
-          Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve. It belongs to the same family as{" "}
+          Citrine Capitals advises investors who want to own or lease a hotel or resort, and owners who want to sell or lease one. It brings 33 years in hospitality to every decision, and its advice starts with whether a property is right for you, not with closing a sale. It belongs to the same family as{" "}
           <a href="https://www.citrinehotels.com" className="text-fg-primary underline underline-offset-4">Citrine Hotels and Resorts</a>, so it looks at a property the way the people who run hotels do.
         </p>
         <dl data-no-overlap className="mt-14 grid gap-x-12 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {POINTS.map(([title, body]) => (
-            <div key={title} className="border-t border-black/10 pt-6">
+            <div key={title} className="border-t border-[var(--pv-rule)] pt-6">
               <dt className="font-heading text-h3">{title}</dt>
               <dd className="mt-3 font-body text-body text-fg-secondary">{body}</dd>
             </div>
           ))}
         </dl>
+      </Section>
+      <Section tone="subtle">
+        <Criteria intro="Citrine puts its name only to properties that already work as hotels. Every property in the selection has met these three tests." />
+      </Section>
+      <Section>
+        <h2 className="font-heading text-h2">How an engagement runs</h2>
+        <ol data-no-overlap className="mt-8 grid gap-x-10 gap-y-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
+          {STEPS.map(([title, body]) => (
+            <li key={title} className="border-t border-[var(--pv-rule)] pt-5">
+              <h3 className="font-heading text-h4">{title}</h3>
+              <p className="mt-2 font-body text-body-sm text-fg-secondary">{body}</p>
+            </li>
+          ))}
+        </ol>
       </Section>
       <Section tone="subtle">
         <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">

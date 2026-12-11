@@ -36,7 +36,7 @@ export function SiteHeader() {
       <NavBody>
         <Home />
         <nav aria-label="Main" className="flex flex-1 justify-center"><Items /></nav>
-        <Button asChild size="sm" className="shrink-0"><Link href="/contact">Enquire</Link></Button>
+        <Button asChild size="sm" className="shrink-0"><Link href="/contact">Speak with an adviser</Link></Button>
       </NavBody>
       <MobileNav>
         <MobileNavHeader>
@@ -45,7 +45,7 @@ export function SiteHeader() {
         </MobileNavHeader>
         <MobileNavMenu id="site-menu" isOpen={open} onClose={() => setOpen(false)}>
           <nav aria-label="Main"><Items onItemClick={() => setOpen(false)} className="flex-col items-stretch justify-start gap-1 text-body [&_a]:py-3" /></nav>
-          <Button asChild className="mt-3 w-full"><Link href="/contact" onClick={() => setOpen(false)}>Enquire</Link></Button>
+          <Button asChild className="mt-3 w-full"><Link href="/contact" onClick={() => setOpen(false)}>Speak with an adviser</Link></Button>
         </MobileNavMenu>
       </MobileNav>
     </Navbar>

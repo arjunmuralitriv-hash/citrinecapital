@@ -195,6 +195,9 @@ function Steps({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
                 })}
               </div>
             </fieldset>
+            <div className="col-span-full">{choice("operating", "Is it open and trading?", [["open", "Yes, open"], ["opening", "Opening soon"], ["not_built", "Not built yet"]])}</div>
+            {text("classification", "Classification", { optional: true, hint: "For example 4-star, 5-star or Heritage, as approved by the tourism ministry or the local authority." })}
+            {text("dailySales", "Average daily sales, last 12 months", { optional: true, hint: "A rough figure is enough. Only Citrine's team sees it." })}
             <div className="col-span-full grid gap-1.5">
               {label("terms", "Asking price or rent, in your words", true)}
               <p id={`${id}-terms-h`} className="font-ui text-caption text-fg-muted">Leave it empty if you would rather discuss it.</p>

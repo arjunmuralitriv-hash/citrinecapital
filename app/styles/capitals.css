@@ -30,13 +30,16 @@
 .pv-btn { font-family: var(--font-ui); display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem clamp(1.25rem, 5vw, 2rem); border-radius: 999px; text-align: center; max-width: 100%;
   font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.02em; text-decoration: none; transition: transform 300ms var(--pv-ease), box-shadow 300ms var(--pv-ease), background-color 300ms, color 300ms; }
 .pv-btn:focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 3px; }
-/* The gold button (user, 2026-12-12: no liquid metal): one flat antique gold, a crisp edge, an ink label. No gloss, grain
-   or sheen. Hover deepens the gold, press sinks it. Ink on #B89A62 is 6.5:1, on the hover #A88A52 5.3:1. */
+/* The gold button (user, 2026-12-12: no liquid metal, then "make the golden button gradient"): a soft vertical gradient from
+   champagne to antique gold, a crisp edge, an ink label. No shine line, grain or sheen. Hover slides the gradient a little
+   deeper, press sinks it. The gradient is twice the button's height: at rest the top half shows (#DEC895 to #B89A62, ink
+   at least 6.5:1), on hover the middle (#CFB681 to #AA8C54, ink at least 5.4:1). */
 .pv-btn-gold { position: relative; }
-.pv-btn-gold, .btn-primary { color: #1C1A17; font-weight: 600; background: #B89A62; border-color: transparent;
-  box-shadow: inset 0 0 0 1px rgb(126 95 47 / 0.45);
-  transition: background-color 250ms, transform 250ms, box-shadow 250ms; }
-:is(.pv-btn-gold, .btn-primary):hover { background: #A88A52; transform: translateY(-1px); }
+.pv-btn-gold, .btn-primary { color: #1C1A17; font-weight: 600; border-color: transparent;
+  background: linear-gradient(180deg, #DEC895, #B89A62 50%, #94763F) 0 0 / 100% 200%;
+  box-shadow: inset 0 0 0 1px rgb(126 95 47 / 0.45), inset 0 1px 0 rgb(255 248 230 / 0.45);
+  transition: background-position 400ms var(--pv-ease), transform 250ms, box-shadow 250ms; }
+:is(.pv-btn-gold, .btn-primary):hover { background-position: 0 40%; transform: translateY(-1px); }
 :is(.pv-btn-gold, .btn-primary):active { transform: scale(0.98); box-shadow: inset 0 0 0 1px rgb(126 95 47 / 0.6), inset 0 2px 4px rgb(60 44 20 / 0.25); }
 :is(.pv-btn-gold, .btn-primary)::after { content: none; } /* glass.css's pointer highlight: not on a flat button */
 @media (prefers-reduced-motion: reduce) { .pv-btn-gold, .btn-primary { transition: none; } :is(.pv-btn-gold, .btn-primary):hover { transform: none; } }

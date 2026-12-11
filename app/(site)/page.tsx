@@ -10,6 +10,12 @@ import { searchEntries, type Entry } from "@/lib/listings";
 import { SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
 import { heroSlides } from "@/lib/slides";
 
+const HOW = [
+  ["Advice, not a sale", "Citrine is a hospitality investment consultancy with 33 years in hospitality. Its advice starts with whether a property is right for you."],
+  ["Only proven hotels", "Every property it takes on is running, classified and trading well. You start from figures, not from promises."],
+  ["In confidence", "What owners and investors tell Citrine stays with Citrine's team. Details go to the people who need them, when they need them."],
+] as const;
+
 const count = (n: number, mode: Mode) => (n === 1 ? "1 property" : `${n} properties`) + (mode === "buy" ? " for sale" : " to lease");
 
 /** Ways into search, built from what is listed: a tile appears only when it leads somewhere. */
@@ -67,6 +73,22 @@ export default async function Home() {
           </div>
         </div>
       </HeroReel>
+
+      {/* Positioning (client meeting, 11 Dec): a consultancy, not a broker */}
+      <section aria-labelledby="how" className="pv-dark">
+        <div className="wrap section">
+          <h2 id="how" className="font-heading text-h2">How Citrine works</h2>
+          <dl data-no-overlap className="mt-10 grid gap-x-12 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
+            {HOW.map(([title, body]) => (
+              <div key={title} className="border-t border-[var(--pv-rule)] pt-6">
+                <dt className="font-heading text-h3 text-[var(--pv-gold-hi)]">{title}</dt>
+                <dd className="mt-3 font-body text-body text-[var(--pv-muted-dark)]">{body}</dd>
+              </div>
+            ))}
+          </dl>
+          <Link href="/about" className="mt-10 inline-flex font-ui text-ui text-[var(--pv-champagne)] underline underline-offset-4">How an engagement runs</Link>
+        </div>
+      </section>
 
       {recent.length > 0 && (
         <Section>

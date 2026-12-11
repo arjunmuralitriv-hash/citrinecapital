@@ -35,6 +35,11 @@ export const OwnerInput = z.object({
   settings: z.array(z.enum(SETTINGS)).max(SETTINGS.length).default([]),
   offer: z.enum(["sale", "lease", "either"], { error: "Please choose sell, lease or either" }),
   terms: opt(z.string().trim().max(400)),
+  // the acquisition criteria (client meeting, 11 Dec): running, classified, healthy daily sales. Asked, never used to turn
+  // anyone away: staff read the answers. shortcut: daily sales as the owner's own words until the client sets bands.
+  operating: opt(z.enum(["open", "opening", "not_built"])),
+  classification: opt(z.string().trim().max(120)),
+  dailySales: opt(z.string().trim().max(160)),
   about: opt(z.string().trim().max(4000)),
   photos: z.array(z.object({
     url: z.string().max(500).refine(ownPhoto, "A photo didn't come from this site's upload"),
@@ -48,6 +53,6 @@ export type Owner = z.infer<typeof OwnerInput>;
 /** The fields each step asks for, so an error from the server opens the step it belongs to. */
 export const STEP_FIELDS: (keyof Owner)[][] = [
   ["name", "email", "phone", "company", "role"],
-  ["property", "type", "country", "place", "keys", "land", "landUnit", "settings", "offer", "terms", "about"],
+  ["property", "type", "country", "place", "keys", "land", "landUnit", "settings", "operating", "classification", "dailySales", "offer", "terms", "about"],
   ["photos", "consent"],
 ];

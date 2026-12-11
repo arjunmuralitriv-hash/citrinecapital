@@ -31,3 +31,11 @@ test("only photos uploaded to this site are kept, and at most twenty", () => {
   assert.equal(OwnerInput.safeParse({ ...base, photos: Array(21).fill(photo) }).success, false);
   assert.equal(OwnerInput.safeParse({ ...base, photos: [{ ...photo, url: "https://evil.example/x.jpg" }] }).success, false);
 });
+
+test("the criteria answers are optional, and only the three trading states are accepted", () => {
+  const r = OwnerInput.parse({ ...base, operating: "open", classification: " 4-star ", dailySales: "about Rs 6 lakh" });
+  assert.equal(r.operating, "open");
+  assert.equal(r.classification, "4-star");
+  assert.equal(OwnerInput.parse({ ...base, operating: "" }).operating, undefined);
+  assert.equal(OwnerInput.safeParse({ ...base, operating: "closed" }).success, false);
+});
