@@ -86,7 +86,10 @@
 .pv-logo { position: relative; isolation: isolate; display: inline-grid; justify-items: center; text-decoration: none; container-type: inline-size; }
 /* a soft onyx glow behind the lockup: invisible on onyx, it lifts the gold off any photograph */
 .pv-logo::before { content: ""; position: absolute; inset: -55% -30%; z-index: -1; background: radial-gradient(closest-side, rgb(14 13 11 / 0.82), rgb(14 13 11 / 0.55) 45%, rgb(14 13 11 / 0.18) 75%, transparent); pointer-events: none; }
-.pv-logo-ivory::before, header .pv-logo::before, .pv-opener .pv-logo::before { content: none; } /* the navbar is onyx already: no halo to spill */
+.pv-logo-ivory::before, header .pv-logo::before { content: none; }
+/* the opener's onyx veil: once open, the butterfly is cut out of it as a window onto the page (logo-opener.tsx sets size and place) */
+.pv-opener-veil[data-open] { mask-image: url(/butterfly-window.png), linear-gradient(black, black); -webkit-mask-image: url(/butterfly-window.png), linear-gradient(black, black);
+  mask-composite: exclude; -webkit-mask-composite: xor; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; } /* the navbar is onyx already: no halo to spill */
 /* engraved edge (a dark lip under the gold) and a soft onyx halo, so the gold holds over onyx and over any photograph */
 .pv-logo img { display: block; width: 100%; height: auto;
   filter: brightness(1.14) contrast(1.06) drop-shadow(0 1px 0 rgb(40 29 12 / 0.95)) drop-shadow(0 0 0.5px rgb(14 13 11 / 0.8)); }

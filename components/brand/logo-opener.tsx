@@ -1,81 +1,153 @@
 "use client";
-import { useLayoutEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import { Logo } from "./logo";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "motion/react";
 
-const EASE = [0.7, 0, 0.2, 1] as const;
-const PAD = 28; // px of onyx between the wordmark and the frame around it
-type Geo = { win: { top: number; left: number; width: number; height: number }; w: number; h: number; fly?: { x: number; y: number; scale: number } };
+// Artwork: the full lockup (the client's wordmark with CAPITALS) and a solid silhouette of its butterfly, cut from the
+// client's butterfly artwork and used only as the shape of the window into the site.
+const LOGO = { src: "/logo-gold.png", w: 680, h: 304 };
+const MASK = "/butterfly-window.png";
+const BF = { x: 305 / 680, w: 134 / 680, ratio: 458 / 890 }; // the butterfly within the lockup, as fractions of its width
+const FOCUS = { x: 0.3949, y: 0.6179, r: 0.1089 }; // the deepest point of the left wing, and its clearance (of the butterfly's width)
+
+// timeline, ms
+const SOLID = [2300, 2800]; // the printed logo fades in over the settled particles
+const OPEN = 3100; // the butterfly becomes a window; the logo fades away around it
+const ZOOM = [3200, 4700]; // the window grows until it is the whole screen
+
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const outCubic = (t: number) => 1 - (1 - t) ** 3;
+const inOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+type P = { sx: number; sy: number; tx: number; ty: number; px: number; py: number; curl: number; delay: number; dur: number; glint: number; phase: number };
 
 /**
- * The first-visit opener: the wordmark rises on onyx inside a thin gold frame, the frame opens out to the whole
- * screen to show the page beneath, and the wordmark glides into the header's logo (`target`), which takes over.
- * `contained` keeps it inside its positioned parent (the design-system demo) instead of the viewport.
+ * The first-visit opener: gold particles drift in, sparkle as they arrive and settle into the Citrine Capitals logo,
+ * which turns solid; then its butterfly opens into a window and the view flies through it into the page beneath.
+ * About 4.7 s; a click or Escape skips it. `contained` keeps it inside its positioned parent (the design-system demo).
  * Reduced motion: nothing is shown.
  */
-export function LogoOpener({ contained = false, target = "header .pv-logo", onDone }: { contained?: boolean; target?: string; onDone?: () => void }) {
+export function LogoOpener({ contained = false, onDone }: { contained?: boolean; onDone?: () => void }) {
   const reduce = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
-  const hidden = useRef<HTMLElement | null>(null);
-  const [geo, setGeo] = useState<Geo | null>(null);
-  const [open, setOpen] = useState(false);
+  const veil = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const logo = useRef<HTMLImageElement>(null);
   const [done, setDone] = useState(false);
+  const onDoneRef = useRef(onDone);
+  useEffect(() => { onDoneRef.current = onDone; });
+  const finish = useCallback(() => { setDone(true); onDoneRef.current?.(); }, []);
 
-  useLayoutEffect(() => {
-    if (reduce || !root.current || !mark.current) return;
-    const r = root.current.getBoundingClientRect(), m = mark.current.getBoundingClientRect();
-    const t = (contained ? root.current.parentElement : document)?.querySelector<HTMLElement>(target);
-    let fly: Geo["fly"];
-    if (t) {
-      const tr = t.getBoundingClientRect();
-      fly = { x: tr.left + tr.width / 2 - (m.left + m.width / 2), y: tr.top + tr.height / 2 - (m.top + m.height / 2), scale: tr.width / m.width };
-      t.style.visibility = "hidden"; // the opener's wordmark stands in for it until it lands
-      hidden.current = t;
-    }
-    setGeo({ win: { top: m.top - r.top - PAD, left: m.left - r.left - PAD, width: m.width + 2 * PAD, height: m.height + 2 * PAD }, w: r.width, h: r.height, fly });
-    const id = setTimeout(() => setOpen(true), 1300);
-    return () => { clearTimeout(id); if (hidden.current) hidden.current.style.visibility = ""; };
-  }, [reduce, contained, target]);
+  useEffect(() => {
+    if (reduce || !root.current || !canvas.current || !veil.current || !logo.current) return;
+    const el = root.current, cv = canvas.current, vl = veil.current, lg = logo.current;
+    let raf = 0, live = true;
+    const ctx = cv.getContext("2d");
+    const img = new window.Image();
+    img.src = LOGO.src;
+    new window.Image().src = MASK;
+
+    img.decode().then(() => {
+      if (!live) return; // a cancelled run (React runs effects twice in development) must not end the live one
+      if (!ctx) return finish();
+      const { width: w, height: h } = el.getBoundingClientRect();
+      const dpr = Math.min(devicePixelRatio, 2);
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.scale(dpr, dpr);
+
+      // the logo's place on screen
+      const L = Math.min(w * 0.62, 440), H = (L * LOGO.h) / LOGO.w, lx = (w - L) / 2, ly = (h - H) / 2;
+      Object.assign(lg.style, { left: `${lx}px`, top: `${ly}px`, width: `${L}px` });
+      const bw = L * BF.w, bh = bw * BF.ratio, bx = lx + L * BF.x, by = ly;
+
+      // particles: one per small square of the logo's ink, each drawn as that square of the artwork (its own colour)
+      const off = document.createElement("canvas");
+      off.width = Math.round(L); off.height = Math.round(H);
+      const o = off.getContext("2d")!;
+      o.drawImage(img, 0, 0, off.width, off.height);
+      const ink = o.getImageData(0, 0, off.width, off.height).data;
+      const step = Math.max(2, Math.sqrt((L * H) / 9000)), k = img.naturalWidth / L;
+      const ps: P[] = [];
+      const reach = Math.max(w, h);
+      for (let y = 0; y < H; y += step) for (let x = 0; x < L; x += step) {
+        if (ink[(Math.floor(y) * off.width + Math.floor(x)) * 4 + 3] < 110) continue;
+        const a = Math.random() * Math.PI * 2, r = reach * (0.45 + Math.random() * 0.6);
+        ps.push({
+          sx: w / 2 + Math.cos(a) * r, sy: h / 2 + Math.sin(a) * r, tx: lx + x, ty: ly + y, px: x * k, py: y * k,
+          curl: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.22),
+          delay: 150 + (x / L) * 520 + Math.random() * 380, dur: 1100 + Math.random() * 450,
+          glint: Math.random() < 0.13 ? 5 + Math.random() * 7 : 0, phase: Math.random() * 6.28,
+        });
+      }
+      const spark = getComputedStyle(el).getPropertyValue("--pv-champagne").trim();
+      const kk = step * k;
+      const t0 = performance.now();
+
+      const frame = (now: number) => {
+        const t = now - t0;
+        // 1. particles and their sparkle
+        ctx.clearRect(0, 0, w, h);
+        const fade = 1 - clamp((t - SOLID[0]) / (SOLID[1] - SOLID[0]));
+        if (fade > 0) {
+          ctx.globalCompositeOperation = "source-over";
+          for (const p of ps) {
+            const e = outCubic(clamp((t - p.delay) / p.dur));
+            if (e <= 0) continue;
+            const dx = p.tx - p.sx, dy = p.ty - p.sy, bend = Math.sin(Math.PI * e) * p.curl;
+            const x = p.sx + dx * e - dy * bend, y = p.sy + dy * e + dx * bend, s = step * (1 + (1 - e) * 2.2);
+            ctx.globalAlpha = Math.min(1, e * 1.6) * fade;
+            ctx.drawImage(img, p.px, p.py, kk, kk, x - s / 2, y - s / 2, s, s);
+          }
+          ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = spark;
+          for (const p of ps) {
+            if (!p.glint) continue;
+            const e = clamp((t - p.delay) / p.dur);
+            if (e <= 0) continue;
+            // a flash as it lands, then a slow twinkle while the logo holds
+            const g = Math.max(Math.exp(-(((e - 0.93) / 0.09) ** 2)), e >= 1 ? Math.max(0, Math.sin(t * 0.006 + p.phase)) ** 10 : 0) * (t < SOLID[1] ? 1 : fade);
+            if (g < 0.02) continue;
+            const ee = outCubic(e), dx = p.tx - p.sx, dy = p.ty - p.sy, bend = Math.sin(Math.PI * ee) * p.curl;
+            const x = p.sx + dx * ee - dy * bend, y = p.sy + dy * ee + dx * bend, s = p.glint * (0.6 + g * 0.6);
+            ctx.globalAlpha = g;
+            ctx.fillRect(x - s, y - 0.5, s * 2, 1);
+            ctx.fillRect(x - 0.5, y - s, 1, s * 2);
+            ctx.globalAlpha = g * 0.5;
+            ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+          }
+          ctx.globalAlpha = 1;
+        }
+        // 2. the solid logo, then gone around the butterfly
+        lg.style.opacity = String(clamp((t - SOLID[0]) / (SOLID[1] - SOLID[0])) * (1 - clamp((t - OPEN) / 350)));
+
+        // 3. the butterfly as a window, then the flight through it
+        if (t >= OPEN) {
+          const z = inOutCubic(clamp((t - ZOOM[0]) / (ZOOM[1] - ZOOM[0])));
+          const end = (Math.hypot(w, h) / 2 / (FOCUS.r * bw)) * 1.1, s = end ** z;
+          const fx = bx + FOCUS.x * bw, fy = by + FOCUS.y * bh;
+          const cx = fx + (w / 2 - fx) * z, cy = fy + (h / 2 - fy) * z, W = bw * s, Hh = bh * s;
+          const size = `${W}px ${Hh}px, 100% 100%`, pos = `${cx - FOCUS.x * W}px ${cy - FOCUS.y * Hh}px, 0 0`;
+          vl.style.setProperty("mask-size", size); vl.style.setProperty("-webkit-mask-size", size);
+          vl.style.setProperty("mask-position", pos); vl.style.setProperty("-webkit-mask-position", pos);
+          vl.dataset.open = "";
+        }
+        if (t >= ZOOM[1]) return finish();
+        raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    }, () => live && finish());
+
+    const skip = (e: KeyboardEvent) => e.key === "Escape" && finish();
+    addEventListener("keydown", skip);
+    return () => { live = false; cancelAnimationFrame(raf); removeEventListener("keydown", skip); };
+  }, [reduce, finish]);
 
   if (reduce || done) return null;
-  const finish = () => {
-    if (hidden.current) hidden.current.style.visibility = "";
-    setDone(true);
-    onDone?.();
-  };
-
   return (
-    <div ref={root} aria-hidden="true" className={`pv-opener pointer-events-none ${contained ? "absolute" : "fixed"} inset-0 z-[60] overflow-hidden`}>
-      {/* until measured, plain onyx: the page never flashes before the opener */}
-      {!geo && <div className="absolute inset-0 bg-[var(--pv-onyx)]" />}
-      {geo && (
-        <motion.div
-          className="absolute rounded-[2px] border"
-          style={{ boxShadow: "0 0 0 200vmax var(--pv-onyx)" }}
-          initial={{ ...geo.win, backgroundColor: "rgb(14 13 11 / 1)", borderColor: "rgb(184 154 98 / 0)" }}
-          animate={open
-            ? { top: 0, left: 0, width: geo.w, height: geo.h, backgroundColor: "rgb(14 13 11 / 0)", borderColor: "rgb(184 154 98 / 0)" }
-            : { borderColor: "rgb(184 154 98 / 0.7)" }}
-          transition={open
-            ? { default: { duration: 1.25, ease: EASE, delay: 0.25 }, backgroundColor: { duration: 0.5 }, borderColor: { duration: 0.9, delay: 0.6 } }
-            : { duration: 0.7, delay: 0.55 }}
-          onAnimationComplete={() => open && finish()}
-        />
-      )}
-      <div className="absolute inset-0 grid place-items-center">
-        <motion.div
-          ref={mark}
-          className="w-[min(60vw,260px)]"
-          initial={{ opacity: 0, y: 14, filter: "blur(8px)" }}
-          animate={open
-            ? geo?.fly ? { x: geo.fly.x, y: geo.fly.y, scale: geo.fly.scale, opacity: 1, filter: "blur(0px)" } : { opacity: 0 }
-            : { opacity: 1, y: 0, filter: "blur(0px)" }}
-          transition={open ? { duration: 1.1, ease: EASE, delay: 0.35 } : { duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <Logo alt="" className="w-full" />
-        </motion.div>
-      </div>
+    <div ref={root} aria-hidden="true" onClick={() => finish()} className={`pv-opener ${contained ? "absolute" : "fixed"} inset-0 z-[60] cursor-pointer overflow-hidden`}>
+      <div ref={veil} className="pv-opener-veil absolute inset-0 bg-[var(--pv-onyx)]" />
+      <canvas ref={canvas} className="absolute inset-0 size-full" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- the client's artwork as rendered; next/image would re-encode it */}
+      <img ref={logo} src={LOGO.src} alt="" className="absolute opacity-0" />
     </div>
   );
 }

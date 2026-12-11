@@ -46,8 +46,9 @@ export function OpenerLab({ slides }: { slides: Slide[] }) {
       <div className="pv-wrap py-24 lg:py-32">
         <h2 id="opener" className="pv-display text-[clamp(1.5rem,7vw,4rem)]">Logo opener</h2>
         <p className="mt-4 max-w-[40rem] text-[1.0625rem] text-[var(--pv-muted-dark)]">
-          On the first visit only: the wordmark rises on onyx inside a thin gold frame, the frame opens out to the whole
-          screen, and the wordmark glides into its place in the header. About two and a half seconds; skipped for reduced motion.
+          On the first visit only: gold particles drift in, sparkle as they arrive and settle into the logo, which turns
+          solid; then the butterfly opens into a window and the view flies through it into the page. About five seconds;
+          a click or Escape skips it, and it is left out for reduced motion.
         </p>
         <button type="button" onClick={() => setRun((n) => n + 1)} className="pv-btn pv-btn-gold mt-8 min-h-11 px-5">
           {run ? "Play it again" : "Play the opener"}
