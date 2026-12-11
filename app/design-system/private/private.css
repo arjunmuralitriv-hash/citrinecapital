@@ -1,0 +1,78 @@
+/* "Private office": the proposed gold, onyx and ivory design system (client, 2026-12-11: "ultra rich … gold and black,
+   ivory … extremely premium, luxurious and bespoke"). Scoped to .pv so nothing on the live site changes until approved.
+   Contrast: ink on ivory 15:1, gold on onyx 7.9:1, deep gold on ivory 5.2:1. Bright gold is never small text on ivory (2.2:1). */
+.pv {
+  --pv-onyx: #0E0D0B; --pv-onyx-2: #171512; --pv-ink: #1C1A17; --pv-ivory: #F6F1E7; --pv-parchment: #ECE4D4;
+  --pv-gold: #C2A06A; --pv-gold-hi: #EBDDB8; --pv-gold-lo: #9A7642; --pv-champagne: #E4D2A8; --pv-deep-gold: #7E5F2F;
+  --pv-muted-dark: #A9A08F; --pv-muted-light: #5E574B; --pv-rule: rgb(194 160 106 / 0.45);
+  --pv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  line-height: 1.5; background: var(--pv-ivory); color: var(--pv-ink); font-family: var(--font-outfit), system-ui, sans-serif;
+}
+.pv-wrap { width: min(100% - 2 * clamp(1.25rem, 5vw, 5rem), 84rem); margin-inline: auto; }
+.pv-display { font-family: var(--font-cormorant), Georgia, serif; font-weight: 400; line-height: 1.1; letter-spacing: -0.01em; }
+.pv-serif { font-family: var(--font-cormorant), Georgia, serif; }
+.pv-figure { font-variant-numeric: tabular-nums lining-nums; }
+.pv-dark { background: var(--pv-onyx); color: var(--pv-ivory); }
+.pv-parchment { background: var(--pv-parchment); }
+
+/* the gold hairline: the one ornament, drawn in from the left on arrival */
+.pv-rule { height: 1px; background: linear-gradient(90deg, var(--pv-gold), var(--pv-rule) 70%, transparent); transform-origin: left; animation: pv-draw 1400ms var(--pv-ease) 500ms backwards; }
+@keyframes pv-draw { from { transform: scaleX(0); } }
+
+/* actions: brushed gold for the one primary invitation, onyx edged in gold for the rest */
+.pv-btn { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; gap: 0.75rem; padding: 0.5rem clamp(1.25rem, 5vw, 2rem); border-radius: 999px; text-align: center; max-width: 100%;
+  font-size: 0.9375rem; font-weight: 500; letter-spacing: 0.02em; text-decoration: none; transition: transform 300ms var(--pv-ease), box-shadow 300ms var(--pv-ease), background-color 300ms, color 300ms; }
+.pv-btn:focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 3px; }
+.pv-btn-gold { color: var(--pv-onyx); background: linear-gradient(180deg, var(--pv-gold-hi), var(--pv-gold) 55%, var(--pv-gold-lo));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 8px 24px -10px rgb(154 118 66 / 0.7); }
+.pv-btn-gold:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), inset 0 -1px 0 rgb(0 0 0 / 0.18), 0 12px 30px -10px rgb(154 118 66 / 0.85); }
+.pv-btn-onyx { color: var(--pv-champagne); background: var(--pv-onyx); box-shadow: inset 0 0 0 1px var(--pv-gold); }
+.pv-btn-onyx:hover { color: var(--pv-onyx); background: var(--pv-gold); }
+.pv-btn-line { color: var(--pv-ink); box-shadow: inset 0 0 0 1px var(--pv-ink); }
+.pv-btn-line:hover { color: var(--pv-ivory); background: var(--pv-ink); }
+.pv-btn:active { transform: scale(0.98); }
+
+/* smoked glass on black: for controls over photographs */
+.pv-smoke { background: rgb(14 13 11 / 0.55); -webkit-backdrop-filter: blur(18px) saturate(1.2); backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px rgb(228 210 168 / 0.28), inset 0 1px 0 rgb(255 255 255 / 0.12); }
+
+/* status in jewel tones (each text 6.6:1 or more on its ground); "how it is offered" stays quiet */
+.pv-badge { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 1.75rem; padding: 0 0.75rem; border-radius: 999px; font-size: 0.8125rem; font-weight: 500; }
+.pv-badge::before { content: ""; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: currentColor; }
+.pv-badge-available { background: #E3EDE5; color: #1F5A3D; }
+.pv-badge-offer { background: #F3E9D2; color: #6B4A10; }
+.pv-badge-closed { background: #F2E0DC; color: #7E2A22; }
+.pv-badge-quiet { background: var(--pv-ivory); color: var(--pv-ink); }
+.pv-badge-quiet::before { display: none; }
+
+/* the portfolio card: the photo opens behind a mask, then settles */
+.pv-card { display: grid; text-decoration: none; color: inherit; }
+.pv-card-photo { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--pv-onyx-2); }
+.pv-card-photo img { transition: transform 1200ms var(--pv-ease); }
+.pv-card:hover .pv-card-photo img { transform: scale(1.04); }
+.pv-card:focus-visible { outline: 2px solid var(--pv-deep-gold); outline-offset: 6px; }
+.pv-reveal { animation: pv-reveal 1600ms var(--pv-ease) backwards; }
+@keyframes pv-reveal { from { clip-path: inset(100% 0 0 0); transform: scale(1.08); } }
+.pv-rise { animation: pv-rise 1100ms var(--pv-ease) calc(200ms + var(--i, 0) * 120ms) backwards; }
+@keyframes pv-rise { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-rule, .pv-reveal { animation: none; }
+  .pv-rise { animation: pv-fade 300ms backwards; }
+  .pv-card-photo img, .pv-btn { transition: none; }
+}
+@keyframes pv-fade { from { opacity: 0; } }
+@media (prefers-reduced-transparency: reduce) { .pv-smoke { background: var(--pv-onyx); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* The lockup: the client's wordmark (in gold) over CAPITALS re-set in the display serif (user, 2026-12-11: "change the
+   typography and style of Capitals, make it capital"): capitals, wide tracking, brushed gold, between two gold hairlines. */
+.pv-logo { display: inline-grid; justify-items: center; gap: 4.4cqi; text-decoration: none; container-type: inline-size; }
+.pv-logo img { display: block; width: 100%; height: auto; }
+.pv-logo-caps { display: flex; align-items: center; gap: 0.7em; width: 100%; font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 8cqi; /* follows the logo width, never the text size, so the lockup keeps its proportions */
+  font-weight: 600; text-transform: uppercase; letter-spacing: 0.42em; line-height: 1; }
+.pv-logo-caps span { margin-right: -0.42em; /* the last letter's tracking would push the word off centre */
+  background: linear-gradient(180deg, var(--pv-gold-hi), var(--pv-gold) 55%, var(--pv-gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pv-logo-caps::before, .pv-logo-caps::after { content: ""; flex: 1; height: 1px; background: var(--pv-gold); opacity: 0.7; }
+.pv-logo-ivory .pv-logo-caps span { background: none; color: var(--pv-ink); }
+.pv-logo-ivory .pv-logo-caps::before, .pv-logo-ivory .pv-logo-caps::after { background: var(--pv-deep-gold); }
