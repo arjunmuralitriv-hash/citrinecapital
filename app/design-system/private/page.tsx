@@ -55,33 +55,53 @@ function Portfolio({ e, i }: { e: Entry; i: number }) {
 
 export default async function PrivateOffice() {
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
+  const regions = [...new Set([...buy, ...lease].map((e) => [e.region, e.country].filter(Boolean).join(", ")))].sort();
   const picks = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image).slice(0, 3);
   return (
     <div className={`pv ${cormorant.variable} min-h-svh`}>
-      {/* Hero: one photograph, one claim, one gold rule, two invitations */}
-      <section className="pv-dark relative isolate grid min-h-[min(100svh,64rem)] overflow-hidden">
-        <Image src={hero} alt="" fill priority placeholder="blur" sizes="100vw" className="pv-reveal -z-10 object-cover opacity-70" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(14_13_11/0.75),rgb(14_13_11/0.2)_35%,rgb(14_13_11/0.92))]" />
+      {/* Hero: a statement set like an engraving, beside one photograph in an arched window; the choice floats on liquid glass */}
+      <section className="pv-dark relative isolate overflow-hidden">
         <header className="pv-wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-4 pt-8">
           <Logo />
-          <nav aria-label="Main" className="flex flex-wrap items-center gap-x-8 gap-y-2 text-[0.9375rem] text-[var(--pv-champagne)]">
+          <span className="lg:hidden"><Link href="#" className="pv-glass pv-btn min-h-11 px-6">Menu</Link></span>
+          <nav aria-label="Main" className="hidden flex-wrap items-center gap-x-8 gap-y-2 text-[0.9375rem] text-[var(--pv-champagne)] lg:flex">
             <Link href="/buy">Acquire</Link><Link href="/lease">Lease</Link><Link href="/list-your-property">Offer a property</Link><Link href="/about">About</Link>
             <Link href="/contact" className="pv-btn pv-btn-onyx min-h-11 px-6">Speak with us</Link>
           </nav>
         </header>
-        <div className="pv-wrap self-end pt-24 pb-16 lg:pb-24">
-          <h1 className="pv-display pv-rise max-w-5xl text-[clamp(2rem,10vw,7.5rem)] text-balance" style={{ "--i": 0 } as React.CSSProperties}>
-            Hotels and resorts, <em className="text-[var(--pv-champagne)]">to acquire or to lease</em>
-          </h1>
-          <div className="pv-rule mt-10 max-w-xl" />
-          <p className="pv-rise mt-8 max-w-xl font-[family-name:var(--font-source-serif)] text-[1.1875rem] leading-relaxed text-[var(--pv-ivory)]/85" style={{ "--i": 1 } as React.CSSProperties}>
-            Citrine advises on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
-          </p>
-          <div data-no-overlap className="pv-rise mt-10 flex flex-wrap gap-4" style={{ "--i": 2 } as React.CSSProperties}>
-            <Link href="/buy" className="pv-btn pv-btn-gold">View properties to acquire</Link>
-            <Link href="/lease" className="pv-btn pv-smoke text-[var(--pv-ivory)]">To lease</Link>
+        <div className="pv-wrap grid items-center gap-x-16 gap-y-14 pt-14 pb-16 [grid-template-columns:repeat(auto-fit,minmax(min(100%,26rem),1fr))] lg:grid-cols-[minmax(0,1.45fr)_minmax(22rem,1fr)] lg:pt-16 lg:pb-20">
+          <div>
+            <h1 className="pv-display pv-rise text-[clamp(3.25rem,13vw,8.25rem)] lg:text-[clamp(4rem,7.2vw,8.25rem)] leading-[0.9] font-medium tracking-[-0.02em]" style={{ "--i": 0 } as React.CSSProperties}>
+              Where hotels <br />change hands <br /><em className="font-normal text-[var(--pv-gold)]">quietly.</em>
+            </h1>
+            <div className="pv-rule mt-10 max-w-md" />
+            <p className="pv-rise mt-8 max-w-lg font-[family-name:var(--font-source-serif)] text-[1.1875rem] leading-relaxed text-[var(--pv-muted-dark)]" style={{ "--i": 1 } as React.CSSProperties}>
+              Citrine advises owners, investors and operators on the sale and lease of hotels and resorts, with the discretion such decisions deserve.
+            </p>
+            <div data-no-overlap className="pv-rise mt-10 flex flex-wrap gap-4" style={{ "--i": 2 } as React.CSSProperties}>
+              <Link href="/buy" className="pv-btn pv-btn-gold">See the current selection</Link>
+              <Link href="/list-your-property" className="pv-btn pv-btn-onyx">Offer a property in confidence</Link>
+            </div>
+          </div>
+          <div className="relative mx-auto w-full max-w-[30rem]">
+            <div className="pv-arch pv-reveal relative aspect-[4/5]">
+              <Image src={hero} alt="" fill priority placeholder="blur" sizes="(min-width: 1024px) 34rem, 100vw" className="object-cover" />
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgb(14_13_11/0.55))]" />
+              <nav aria-label="Acquire or lease" className="pv-glass pv-glass-seg absolute inset-x-6 bottom-6">
+                <Link href="/buy" aria-current="page">Acquire</Link>
+                <Link href="/lease">Lease</Link>
+              </nav>
+            </div>
           </div>
         </div>
+        {/* where the current selection is, from the data: the reach, not the count */}
+        {regions.length > 0 && (
+          <div className="border-t border-[var(--pv-rule)]">
+            <ul data-no-overlap aria-label="Where the current selection is" className="pv-wrap flex flex-wrap items-center gap-x-10 gap-y-3 py-6 pv-serif text-[1.25rem] text-[var(--pv-champagne)]">
+              {regions.map((r) => <li key={r}>{r}</li>)}
+            </ul>
+          </div>
+        )}
       </section>
 
       {/* Portfolio: fewer, larger, like lots in a private sale */}
@@ -96,6 +116,32 @@ export default async function PrivateOffice() {
           </div>
           <div data-no-overlap className="mt-14 grid gap-x-8 gap-y-14 [grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))]">
             {picks.map((e, i) => <Portfolio key={e.slug} e={e} i={i} />)}
+          </div>
+        </section>
+      )}
+
+      {/* A property presented as particulars: the photograph, then the facts set like a ledger */}
+      {picks[0] && (
+        <section className="pv-parchment">
+          <div className="pv-wrap grid items-center gap-x-20 gap-y-12 py-24 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))] lg:py-32">
+            <div className="relative aspect-[4/5] overflow-hidden">
+              {picks[0].card.image && <Image src={picks[0].card.image.src} alt={picks[0].card.image.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />}
+            </div>
+            <div>
+              <span className="pv-badge pv-badge-available">Available</span>
+              <h2 className="pv-display mt-6 text-[clamp(2rem,6vw,4.5rem)] leading-[0.98] font-medium">{picks[0].title}</h2>
+              <p className="mt-4 font-[family-name:var(--font-source-serif)] text-[1.125rem] text-[var(--pv-muted-light)]">{picks[0].card.place}</p>
+              <dl className="pv-ledger mt-10 text-[1rem]">
+                {picks[0].keys !== null && <div><dt>Keys</dt><dd>{picks[0].keys}</dd></div>}
+                <div><dt>Type</dt><dd>{picks[0].type === "resort" ? "Resort" : "Hotel"}</dd></div>
+                <div><dt>Offered</dt><dd>{picks[0].forSale && picks[0].forLease ? "For sale or lease" : picks[0].forSale ? "For sale" : "To lease"}</dd></div>
+                <div><dt>{picks[0].card.mode === "buy" ? "Asking" : "Rent"}</dt><dd className="pv-serif text-[1.375rem] text-[var(--pv-deep-gold)]">{formatPrice(picks[0].card.price)}</dd></div>
+              </dl>
+              <div data-no-overlap className="mt-10 flex flex-wrap gap-4">
+                <Link href="/contact" className="pv-btn pv-btn-gold">Request the particulars</Link>
+                <Link href={picks[0].card.href} className="pv-btn pv-btn-line">Arrange a viewing</Link>
+              </div>
+            </div>
           </div>
         </section>
       )}

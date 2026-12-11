@@ -1,0 +1,48 @@
+/* A4 landscape sheets, for printing to PDF */
+@page { size: 297mm 210mm; margin: 0; }
+.book { background: #777; }
+.book .sheet { position: relative; width: 297mm; height: 210mm; padding: 16mm 18mm 20mm; overflow: hidden; break-after: page; background: var(--pv-ivory); display: flex; flex-direction: column; gap: 8mm; margin: 0 auto 6mm; box-sizing: border-box; }
+.book .sheet.pv-dark { background: var(--pv-onyx); }
+@media print { .book { background: none; } .book .sheet { margin: 0; } }
+.book .sheet { font-size: 11pt; line-height: 1.55; } /* inherited, so Tailwind sizes on a paragraph still win */
+.book .folio { position: absolute; inset: auto 18mm 9mm; display: flex; justify-content: space-between; font-size: 8pt; letter-spacing: 0.08em; color: var(--pv-muted-light); border-top: 1px solid var(--pv-rule); padding-top: 3mm; }
+.book .pv-dark .folio { color: var(--pv-muted-dark); }
+.book .cover { flex: 1; display: grid; align-content: space-between; }
+.book .cover h1 { font-size: 64pt; line-height: 0.95; font-weight: 500; margin-top: 30mm; }
+.book .cover h1 + p { font-size: 26pt; margin-top: 4mm; }
+.book .small { font-size: 9pt; color: var(--pv-muted-dark); letter-spacing: 0.04em; }
+.book .big { font-size: 50pt; line-height: 0.95; font-weight: 500; }
+.book .big em { color: var(--pv-deep-gold); font-weight: 400; }
+.book .mid { font-size: 36pt; line-height: 1; font-weight: 500; }
+.book .small-h { font-size: 22pt; font-weight: 500; }
+.book .two { flex: 1; display: grid; grid-template-columns: 1fr 1.1fr; gap: 16mm; }
+.book .principles { display: grid; gap: 5mm; align-content: center; }
+.book .principles h3 { font-size: 17pt; font-weight: 600; }
+.book .principles p { font-size: 10pt; color: var(--pv-muted-light); }
+.book .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4mm; list-style: none; padding: 0; }
+.book .swatches li { display: grid; gap: 1.5mm; align-content: start; font-size: 8.5pt; color: var(--pv-muted-light); }
+.book .swatches .chip { height: 40mm; border-radius: 3mm; box-shadow: inset 0 0 0 1px rgb(28 26 23 / 0.12); }
+.book .swatches b { font-size: 13pt; font-weight: 500; color: var(--pv-ink); }
+.book .swatches i { font-style: normal; color: var(--pv-deep-gold); font-variant-numeric: tabular-nums; }
+.book .note { max-width: 190mm; color: var(--pv-muted-light); font-size: 10pt; }
+.book .note.dim { color: var(--pv-muted-dark); }
+.book .specimen { font-size: 150pt; line-height: 0.9; color: var(--pv-deep-gold); }
+.book .scale { display: grid; gap: 6mm; align-content: center; }
+.book .marks { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+.book .mark { display: grid; place-items: center; border-radius: 4mm; }
+.book .mark.onyx { box-shadow: inset 0 0 0 1px var(--pv-rule); }
+.book .mark.ivory { background: var(--pv-ivory); }
+.book .glass-shot { position: relative; height: 150mm; border-radius: 999px 999px 0 0; overflow: hidden; }
+.book .actions { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 7mm; }
+.book .motion { width: 100%; border-collapse: collapse; margin-top: 4mm; }
+.book .motion th, .book .motion td { text-align: left; padding: 5mm 4mm 5mm 0; border-bottom: 1px solid var(--pv-rule); vertical-align: baseline; font-size: 11pt; }
+.book .motion th { font-size: 18pt; font-weight: 500; width: 55mm; }
+.book .motion td:last-child { color: var(--pv-deep-gold); white-space: nowrap; text-align: right; }
+.book .shot { position: relative; width: 100%; max-height: 150mm; overflow: hidden; border-radius: 2mm; box-shadow: 0 6mm 16mm -8mm rgb(0 0 0 / 0.45); }
+.book .phones { flex: 1; display: flex; justify-content: center; gap: 12mm; }
+.book .phone { position: relative; width: 66mm; height: 143mm; border-radius: 9mm; overflow: hidden; box-shadow: 0 0 0 2.5mm var(--pv-ink), 0 8mm 20mm -8mm rgb(0 0 0 / 0.5); }
+.book .asks { margin-top: 6mm; padding-left: 5mm; font-size: 14pt; line-height: 1.8; color: var(--pv-champagne); font-family: var(--font-source-serif); }
+.book .sheet:last-child { break-after: auto; margin-bottom: 0; }
+/* Chrome prints gradient-clipped text with a hairline box: solid gold in the PDF */
+.book .pv-logo-caps, .book .pv-logo-caps span { background: none !important; -webkit-text-fill-color: currentColor; color: var(--pv-gold); }
+.book .pv-logo-ivory .pv-logo-caps, .book .pv-logo-ivory .pv-logo-caps span { color: var(--pv-deep-gold); }
