@@ -1,6 +1,8 @@
 "use client";
 import { useState } from "react";
 import { HeroReel, TRANSITIONS, type Transition } from "@/components/brand/hero-reel";
+import { Logo } from "@/components/brand/logo";
+import { LogoOpener } from "@/components/brand/logo-opener";
 import type { Slide } from "@/lib/slides";
 
 const NOTES: Record<Transition, string> = {
@@ -32,6 +34,32 @@ export function TransitionLab({ slides }: { slides: Slide[] }) {
       <HeroReel key={t} slides={slides} transition={t} className="min-h-[85svh]">
         <p className="pv-display max-w-[14ch] text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] font-medium">{TRANSITIONS[t]}</p>
       </HeroReel>
+    </section>
+  );
+}
+
+/** The first-visit logo opener over the real hero, replayable. The little header stands in for the site's. */
+export function OpenerLab({ slides }: { slides: Slide[] }) {
+  const [run, setRun] = useState(0);
+  return (
+    <section className="pv-dark" aria-labelledby="opener">
+      <div className="pv-wrap py-24 lg:py-32">
+        <h2 id="opener" className="pv-display text-[clamp(1.5rem,7vw,4rem)]">Logo opener</h2>
+        <p className="mt-4 max-w-[40rem] text-[1.0625rem] text-[var(--pv-muted-dark)]">
+          On the first visit only: the wordmark rises on onyx inside a thin gold frame, the frame opens out to the whole
+          screen, and the wordmark glides into its place in the header. About two and a half seconds; skipped for reduced motion.
+        </p>
+        <button type="button" onClick={() => setRun((n) => n + 1)} className="pv-btn pv-btn-gold mt-8 min-h-11 px-5">
+          {run ? "Play it again" : "Play the opener"}
+        </button>
+      </div>
+      <div className="relative overflow-hidden">
+        <header className="absolute top-6 left-6 z-10 lg:left-10"><Logo alt="" /></header>
+        <HeroReel slides={slides} transition="aperture" className="min-h-[85svh]">
+          <p className="pv-display max-w-[14ch] text-[clamp(2.5rem,7vw,6rem)] leading-[0.95] font-medium">Own or lease a hotel.</p>
+        </HeroReel>
+        {run > 0 && <LogoOpener key={run} contained />}
+      </div>
     </section>
   );
 }
