@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { Suspense, ViewTransition } from "react";
 import { CalendarIcon, FileTextIcon, MessageCircleIcon } from "lucide-react";
 import { thumbHashToDataURL } from "thumbhash";
-import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
+import { ListingCard, ListingGrid, UspList } from "@/components/brand/listing-card";
 import { ModeSwitch, type Mode } from "@/components/brand/mode-switch";
 import { OfferBadge, offerOf, StatusBadge } from "@/components/brand/status-badge";
 import { Factsheet } from "@/components/motion/motion";
@@ -126,6 +126,12 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
       {/* wraps instead of squeezing: the price card sits beside the content only while both keep a readable width (also at 200 % text) */}
       <div className="wrap flex flex-wrap items-start gap-12 py-12 lg:py-16">
         <div className="min-w-0 [flex:999_1_min(100%,28rem)]">
+          {l.usps.length > 0 && (
+            <section aria-labelledby="usps" className="mb-12">
+              <h2 id="usps" className="font-heading text-h3">Why this property</h2>
+              <UspList usps={l.usps} className="mt-5 gap-2 font-body text-body" />
+            </section>
+          )}
           <section aria-labelledby="facts">
             <h2 id="facts" className="font-heading text-h3">Key facts</h2>
             <Factsheet data-no-overlap className="mt-6 grid gap-x-8 gap-y-8 [grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr))] max-sm:gap-x-6 max-sm:[grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))]">

@@ -26,6 +26,7 @@ export type SampleListing = {
   leaseModel?: LeaseModel; leaseMinYears?: number;
   salePrice?: number; rent?: number; rentPeriod?: "month" | "year";
   saleTerms?: string; leaseTerms?: string; highlights: string[]; about: string;
+  usps?: { text: string; distance?: string }[];
 };
 
 export const LISTINGS: SampleListing[] = [
@@ -36,6 +37,7 @@ export const LISTINGS: SampleListing[] = [
     classification: "4-star", amenities: ["Pool", "Spa", "Beach access", "Restaurant", "Event lawn"], settings: ["beach"], currency: "INR",
     salePrice: crore(62), saleTerms: "Freehold. Sold with furniture, fittings and the operating licence; staff transfer to be agreed.",
     highlights: ["Direct steps to the beach", "48 keys incl. 12 pool villas", "Ayurveda spa with 6 treatment rooms", "Room for 20 more keys on the upper plot"],
+    usps: [{ text: "Technopark IT campus", distance: "48 km" }, { text: "Trivandrum international airport", distance: "42 km" }, { text: "Wedding lawn for 250 guests" }],
     about: "A terraced resort on the cliff, with most rooms facing the sea and a lawn that hosts weddings of up to 250 guests.",
   },
   {

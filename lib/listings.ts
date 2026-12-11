@@ -27,7 +27,7 @@ function toCard(l: Row, cover: Photo | undefined, mode: Mode): ListingCardProps 
   return {
     href: `/properties/${l.slug}${l.forSale && l.forLease ? `?mode=${mode}` : ""}`,
     title: l.title, place: placeOf(l), keys: l.keys ?? undefined, mode, price: priceFor(l, mode), status: l.status as ListingCardProps["status"], offer: offerOf(l.forSale, l.forLease),
-    image: cover && { src: cover.url, alt: cover.alt },
+    image: cover && { src: cover.url, alt: cover.alt }, usps: l.usps.slice(0, 2), // the top two on cards
   };
 }
 
@@ -65,7 +65,7 @@ export async function searchEntries(mode: Mode): Promise<Entry[]> {
   return rows.map((l) => ({
     slug: l.slug, title: l.title, type: l.type, status: l.status as Item["status"],
     country: l.country, region: l.region, city: l.city, lat: l.lat, lng: l.lng,
-    settings: l.settings, amenities: l.amenities, highlights: l.highlights,
+    settings: l.settings, amenities: l.amenities, highlights: l.highlights, usps: l.usps,
     keys: l.keys, landM2: num(l.landAreaM2), areaUnit: l.areaUnit, publishedAt: l.publishedAt?.getTime() ?? 0,
     currency: l.currency, leaseModel: l.leaseModel, leaseMinYears: l.leaseMinYears,
     price: mode === "buy" ? (l.salePrice === null ? null : l.salePrice / 100) : (l.rentYearly === null ? null : l.rentYearly / 100),

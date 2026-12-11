@@ -6,7 +6,7 @@ import {
   smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { LISTING_STATUSES } from "../status.ts";
-import { LEASE_MODELS, SETTINGS } from "../search.ts";
+import { LEASE_MODELS, SETTINGS, type Usp } from "../search.ts";
 
 const tsvector = customType<{ data: string }>({ dataType: () => "tsvector" });
 const now = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
@@ -152,6 +152,7 @@ export const listing = pgTable("listing", {
   saleTerms: text("sale_terms"),
   description: text("description").notNull().default(""), // sanitised HTML
   highlights: text("highlights").array().notNull().default(sql`'{}'::text[]`),
+  usps: jsonb("usps").$type<Usp[]>().notNull().default(sql`'[]'::jsonb`), // "Why this property", in order
   seoTitle: text("seo_title"),
   seoDescription: text("seo_description"),
   publishedAt: at("published_at"),

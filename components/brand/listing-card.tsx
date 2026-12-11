@@ -4,6 +4,7 @@ import { useId, ViewTransition } from "react";
 import { BedDoubleIcon, ImageOffIcon } from "lucide-react";
 import { formatPrice, type Price } from "@/lib/price";
 import type { ListingStatus } from "@/lib/status";
+import type { Usp } from "@/lib/search";
 import { OfferBadge, StatusBadge, type Offer } from "./status-badge";
 import type { Mode } from "./mode-switch";
 
@@ -22,10 +23,12 @@ export type ListingCardProps = {
   action?: React.ReactNode;
   /** Extra facts under the place (setting, land, price per key), shown in search results. */
   extra?: React.ReactNode;
+  /** The property's top USPs, under the place. */
+  usps?: Usp[];
 };
 
 /** A listing in a grid: photo (or a neutral placeholder of the same 4:3), status, title, place, keys and price. */
-export function ListingCard({ href, title, place, keys, price, status, offer, image, action, extra }: ListingCardProps) {
+export function ListingCard({ href, title, place, keys, price, status, offer, image, action, extra, usps }: ListingCardProps) {
   const slug = href.startsWith("/") ? href.split("?")[0].split("/").pop() : undefined; // "#" sample cards get no morph
   const about = useId(); // per card: one listing can show twice (results and recently viewed)
   return (
@@ -58,6 +61,7 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
         {/* one card, one announcement (as on Airbnb): the link's description is the place, facts and price below it */}
         <div id={about} className="contents">
         <p className="font-ui text-ui text-fg-secondary [overflow-wrap:anywhere]">{place}</p>
+        {usps && usps.length > 0 && <UspList usps={usps} className="mt-1 font-ui text-[0.875rem]" />}
         {extra}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui">
           {keys !== undefined && (
@@ -71,6 +75,20 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
         </div>
       </div>
     </article>
+  );
+}
+
+/** USPs as short lines with a gold lozenge; the distance follows the place it belongs to. */
+export function UspList({ usps, className = "" }: { usps: Usp[]; className?: string }) {
+  return (
+    <ul data-no-overlap className={`grid gap-1 ${className}`}>
+      {usps.map((u) => (
+        <li key={u.text} className="flex gap-2 [overflow-wrap:anywhere]">
+          <span aria-hidden="true" className="mt-[0.5em] size-1.5 shrink-0 rotate-45 bg-[var(--pv-gold)]" />
+          <span>{u.text}{u.distance && <span className="text-fg-muted"> · {u.distance}</span>}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { UspList } from "@/components/brand/listing-card";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -24,6 +25,7 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
   const list = shared ?? own;
   const mine = notes.use();
   const [copied, setCopied] = useState(false);
+  const [diffOnly, setDiffOnly] = useState(false);
   const pool = mode === "buy" ? buy : lease;
   const all = list.flatMap((s) => pool.find((e) => e.slug === s) ?? []);
   const shown = all.slice(0, COMPARE_MAX);
@@ -38,6 +40,7 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
 
   const rows: [string, (e: Entry) => React.ReactNode][] = [
     ["Place", (e) => e.card.place],
+    ["Why this property", (e) => (e.usps?.length ? <UspList usps={e.usps} /> : null)],
     ["Type", (e) => (e.type === "resort" ? "Resort" : "Hotel")],
     ["Setting", (e) => e.settings.map((s) => SETTING_LABEL[s]).join(", ")],
     ["Keys", (e) => e.keys],
@@ -54,6 +57,11 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
     ["Classification", (e) => e.classification],
     ["Amenities", (e) => e.amenities.join(", ")],
   ];
+
+  // "Highlight differences": a row whose answer is the same for every property is hidden. The USP row is the only one that
+  // returns an element, so it is compared by its USPs.
+  const sig = (e: Entry, cell: (e: Entry) => React.ReactNode) => { const v = cell(e); return v == null || v === "" ? "" : typeof v === "object" ? JSON.stringify(e.usps) : String(v); };
+  const visible = diffOnly && shown.length > 1 ? rows.filter(([, cell]) => new Set(shown.map((e) => sig(e, cell))).size > 1) : rows;
 
   return (
     <>
@@ -80,6 +88,12 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
             <p className="font-ui text-ui text-fg-secondary">
               {all.length > COMPARE_MAX ? `Showing the ${COMPARE_MAX} ${shared ? "added last" : "you added last. Remove one to bring in another."}` : ""}
             </p>
+            {shown.length > 1 && (
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 font-ui text-ui">
+                <input type="checkbox" checked={diffOnly} onChange={(ev) => setDiffOnly(ev.target.checked)} className="size-5 accent-[var(--pv-gold-lo)]" />
+                Only where they differ
+              </label>
+            )}
             {!shared && (
               <button type="button" onClick={share} className={buttonVariants({ variant: "secondary", size: "sm" })}>
                 {copied ? <CheckIcon aria-hidden="true" className="size-4" /> : <Share2Icon aria-hidden="true" className="size-4" />}
@@ -108,7 +122,7 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
                 </tr>
               </thead>
               <tbody className="font-ui text-ui">
-                {rows.map(([label, cell]) => (
+                {visible.map(([label, cell]) => (
                   <tr key={label} className="border-t border-black/10">
                     <th scope="row" className="py-3 pr-3 align-top font-normal text-fg-secondary">{label}</th>
                     {shown.map((e) => <td key={e.slug} className="px-3 py-3 align-top [overflow-wrap:anywhere]">{cell(e) ?? "—"}</td>)}

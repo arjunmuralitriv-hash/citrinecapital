@@ -1,0 +1,1 @@
+ALTER TABLE "listing" ADD COLUMN "usps" jsonb DEFAULT '[]'::jsonb NOT NULL;
