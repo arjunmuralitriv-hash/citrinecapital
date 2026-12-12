@@ -99,7 +99,6 @@
 .pv-logo-ivory::before, header .pv-logo::before { content: none; }
 /* the opener's onyx veil: once open, the butterfly is cut out of it as a window onto the page (logo-opener.tsx sets size and place) */
 /* never shown again in a session, nor for reduced motion (before React knows either) */
-html[data-opener-seen] .pv-opener:not(.absolute) { display: none; }
 @media (prefers-reduced-motion: reduce) { .pv-opener { display: none; } }
 .pv-opener-veil[data-open] { mask-image: url(/butterfly-window.png), linear-gradient(black, black); -webkit-mask-image: url(/butterfly-window.png), linear-gradient(black, black);
   mask-composite: exclude; -webkit-mask-composite: xor; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; } /* the navbar is onyx already: no halo to spill */

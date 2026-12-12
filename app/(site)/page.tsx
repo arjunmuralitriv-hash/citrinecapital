@@ -17,8 +17,6 @@ const HOW = [
   ["In confidence", "What owners and investors tell Citrine stays with Citrine's team. Details go to the people who need them, when they need them."],
 ] as const;
 
-// Runs before first paint: a session that has seen the opener gets <html data-opener-seen>, which hides it in the style sheet
-const OPENER_SEEN = `try{sessionStorage.getItem("cc-opener")&&document.documentElement.setAttribute("data-opener-seen","")}catch(e){}`;
 
 const count = (n: number, mode: Mode) => (n === 1 ? "1 property" : `${n} properties`) + (mode === "buy" ? " for sale" : " to lease");
 
@@ -50,10 +48,9 @@ export default async function Home() {
   ];
   return (
     <>
-      {/* The first-visit opener: the inline script hides it before paint for a session that has seen it; without script it never shows */}
-      <script dangerouslySetInnerHTML={{ __html: OPENER_SEEN }} />
+      {/* The opener plays on every visit and reload of the home page (user, 2026-12-13); without script it never shows */}
       <noscript><style>{".pv-opener{display:none}"}</style></noscript>
-      <LogoOpener session="cc-opener" />
+      <LogoOpener />
       {/* The listings themselves are the first screen, one at a time; the statement and the two ways in set large across them */}
       <HeroReel slides={heroSlides(buy, lease)} transition="aperture" className="min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-76px)]">
         <div>
