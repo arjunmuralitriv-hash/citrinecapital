@@ -13,6 +13,10 @@ const PHOTOS: Record<string, string> = {
   "sample-mallorca-finca-hotel": "mallorca-finca.webp",
   "sample-desert-camp-resort": "desert-camp.webp",
   "sample-city-business-hotel": "city-hotel.webp",
+  "sample-cliffside-beach-resort": "varkala-cliff-resort.webp",
+  "sample-tea-estate-bungalow-hotel": "munnar-tea-bungalow.webp",
+  "sample-palace-heritage-hotel": "udaipur-lake-palace.webp",
+  "sample-mountain-lodge": "manali-mountain-lodge.webp",
 };
 export const photosFor = (slug: string): string[] => (PHOTOS[slug] ? [PHOTOS[slug]] : []);
 
