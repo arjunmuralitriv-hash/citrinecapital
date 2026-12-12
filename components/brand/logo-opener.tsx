@@ -24,9 +24,10 @@ type P = { sx: number; sy: number; tx: number; ty: number; px: number; py: numbe
  * The first-visit opener: gold particles drift in, sparkle as they arrive and settle into the Citrine Capitals logo,
  * which turns solid; then its butterfly opens into a window and the view flies through it into the page beneath.
  * About 4.7 s; a click or Escape skips it. `contained` keeps it inside its positioned parent (the design-system demo).
+ * `session` names a sessionStorage key: the opener then plays once per browser session (the page marks <html data-opener-seen> before paint).
  * Reduced motion: nothing is shown.
  */
-export function LogoOpener({ contained = false, onDone }: { contained?: boolean; onDone?: () => void }) {
+export function LogoOpener({ contained = false, session, onDone }: { contained?: boolean; session?: string; onDone?: () => void }) {
   const reduce = useReducedMotion();
   const root = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
@@ -39,6 +40,10 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
 
   useEffect(() => {
     if (reduce || !root.current || !canvas.current || !veil.current || !logo.current) return;
+    if (session) {
+      if (document.documentElement.hasAttribute("data-opener-seen")) return; // already hidden by the style sheet
+      try { sessionStorage.setItem(session, "1"); } catch {} // marked at the start, so leaving mid-way doesn't replay it
+    }
     const el = root.current, cv = canvas.current, vl = veil.current, lg = logo.current;
     let raf = 0, live = true;
     const ctx = cv.getContext("2d");
@@ -139,7 +144,7 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
     const skip = (e: KeyboardEvent) => e.key === "Escape" && finish();
     addEventListener("keydown", skip);
     return () => { live = false; cancelAnimationFrame(raf); removeEventListener("keydown", skip); };
-  }, [reduce, finish]);
+  }, [reduce, finish, session]);
 
   if (reduce || done) return null;
   return (

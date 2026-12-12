@@ -18,7 +18,7 @@ export const viewport: Viewport = { themeColor: "#0E0E0E", viewportFit: "cover" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${outfit.variable} ${sourceSerif.variable}`}>
+    <html lang="en" className={`${cormorant.variable} ${outfit.variable} ${sourceSerif.variable}`} suppressHydrationWarning /* the home page marks a session that has seen the opener before React loads */>
       <body className="bg-surface-page font-body text-body text-fg-primary">
         <GlassHighlight />
         <MotionRoot>{children}</MotionRoot>
