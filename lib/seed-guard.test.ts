@@ -11,3 +11,8 @@ test("a remote database needs --remote (e.g. a Neon preview branch)", () => {
   assert.match(seedRefusal({ DATABASE_URL: "postgres://x" }, []) ?? "", /--remote/);
   assert.equal(seedRefusal({ DATABASE_URL: "postgres://x", VERCEL_ENV: "preview" }, ["--remote"]), null);
 });
+test("a demo production opts in with DEMO_SEED=1, and still needs --remote", () => {
+  assert.equal(seedRefusal({ VERCEL_ENV: "production", DEMO_SEED: "1", DATABASE_URL: "postgres://x" }, ["--remote"]), null);
+  assert.match(seedRefusal({ VERCEL_ENV: "production", DEMO_SEED: "1", DATABASE_URL: "postgres://x" }, []) ?? "", /--remote/);
+  assert.match(seedRefusal({ VERCEL_ENV: "production", DEMO_SEED: "0" }, ["--remote"]) ?? "", /production/);
+});

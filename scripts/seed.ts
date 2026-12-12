@@ -2,6 +2,7 @@
 //   node scripts/seed.ts                    local PGlite (stop the dev server first)
 //   node scripts/seed.ts --reset            replace the sample data with a fresh copy
 //   node scripts/seed.ts --remote [--reset] the DATABASE_URL database, if it is not production (e.g. a Neon preview branch)
+//   node scripts/seed.ts --demo --remote    run by the build: seeds only when DEMO_SEED=1 (a demo deployment), else does nothing
 import { readFile } from "node:fs/promises";
 import { inArray, like } from "drizzle-orm";
 import { connect } from "../lib/db/connect.ts";
@@ -10,6 +11,7 @@ import { describeImage } from "../lib/media/describe.ts";
 import { seedRefusal } from "../lib/seed-guard.ts";
 import { describe, INTEREST, LEADS, LISTINGS, MISSES, OWNERS, photosFor } from "./sample-data.ts";
 
+if (process.argv.includes("--demo") && process.env.DEMO_SEED !== "1") process.exit(0);
 const refusal = seedRefusal(process.env, process.argv);
 if (refusal) {
   console.error(refusal);
