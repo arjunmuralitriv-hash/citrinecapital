@@ -80,7 +80,7 @@ export function LogoOpener({ contained = false, session, onDone }: { contained?:
           sx: w / 2 + Math.cos(a) * r, sy: h / 2 + Math.sin(a) * r, tx: lx + x, ty: ly + y, px: x * k, py: y * k,
           curl: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.22),
           delay: 150 + (x / L) * 520 + Math.random() * 380, dur: 1100 + Math.random() * 450,
-          glint: Math.random() < 0.13 ? 5 + Math.random() * 7 : 0, phase: Math.random() * 6.28,
+          glint: Math.random() < 0.04 ? 3 + Math.random() * 3 : 0, phase: Math.random() * 6.28,
         });
       }
       const spark = getComputedStyle(el).getPropertyValue("--pv-champagne").trim();
@@ -109,14 +109,14 @@ export function LogoOpener({ contained = false, session, onDone }: { contained?:
             const e = clamp((t - p.delay) / p.dur);
             if (e <= 0) continue;
             // a flash as it lands, then a slow twinkle while the logo holds
-            const g = Math.max(Math.exp(-(((e - 0.93) / 0.09) ** 2)), e >= 1 ? Math.max(0, Math.sin(t * 0.006 + p.phase)) ** 10 : 0) * (t < SOLID[1] ? 1 : fade);
+            const g = Math.max(Math.exp(-(((e - 0.93) / 0.09) ** 2)), e >= 1 ? Math.max(0, Math.sin(t * 0.006 + p.phase)) ** 24 : 0) * (t < SOLID[1] ? 1 : fade) * 0.55;
             if (g < 0.02) continue;
             const ee = outCubic(e), dx = p.tx - p.sx, dy = p.ty - p.sy, bend = Math.sin(Math.PI * ee) * p.curl;
             const x = p.sx + dx * ee - dy * bend, y = p.sy + dy * ee + dx * bend, s = p.glint * (0.6 + g * 0.6);
             ctx.globalAlpha = g;
             ctx.fillRect(x - s, y - 0.5, s * 2, 1);
             ctx.fillRect(x - 0.5, y - s, 1, s * 2);
-            ctx.globalAlpha = g * 0.5;
+            ctx.globalAlpha = g * 0.3;
             ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
           }
           ctx.globalAlpha = 1;
