@@ -5,7 +5,7 @@ const crore = (n: number) => paise(n * 1e7);
 const lakh = (n: number) => paise(n * 1e5);
 const cents = (n: number) => Math.round(n * 100); // EUR, MYR, AED minor units
 
-const NOTE = "<p><em>Sample listing for demonstration. Not a real property.</em></p>";
+const NOTE = "<p>Sample listing for demonstration. Not a real property.</p>";
 // AI-generated (Higgsfield) photos of made-up places, in public/samples/. Listings without one show the "no photo yet" placeholder.
 // Never use photos of Citrine's own hotels here: beside sample listings they would read as those hotels being for sale.
 const PHOTOS: Record<string, string> = {

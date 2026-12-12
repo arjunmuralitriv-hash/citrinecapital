@@ -6,7 +6,7 @@ import { offerOf } from "@/components/brand/status-badge";
 import type { Mode } from "@/components/brand/mode-switch";
 import { getDb, t } from "@/lib/db";
 import type { Price } from "@/lib/price";
-import type { Item } from "@/lib/search";
+import { SETTING_LABEL, type Item } from "@/lib/search";
 
 const ON_SITE = ["live", "under_offer"] as const; // in the Buy and Lease lists
 const VIEWABLE = ["live", "under_offer", "sold", "leased"] as const; // a property page still answers once a deal is done
@@ -21,6 +21,9 @@ export function priceFor(l: Pick<Row, "currency" | "salePrice" | "rent" | "rentP
     : { amount: l.rent === null ? null : l.rent / 100, currency: l.currency, period: l.rentPeriod ?? "year" };
 }
 
+/** "CC-0008": how the site prints a listing's reference. */
+export const refCode = (n: number) => `CC-${String(n).padStart(4, "0")}`;
+
 export const placeOf = (l: Pick<Row, "city" | "region" | "country">) => [l.city, l.region, l.country].filter(Boolean).join(", ");
 
 function toCard(l: Row, cover: Photo | undefined, mode: Mode): ListingCardProps {
@@ -28,6 +31,7 @@ function toCard(l: Row, cover: Photo | undefined, mode: Mode): ListingCardProps 
     href: `/properties/${l.slug}${l.forSale && l.forLease ? `?mode=${mode}` : ""}`,
     title: l.title, place: placeOf(l), keys: l.keys ?? undefined, mode, price: priceFor(l, mode), status: l.status as ListingCardProps["status"], offer: offerOf(l.forSale, l.forLease),
     image: cover && { src: cover.url, alt: cover.alt }, usps: l.usps.slice(0, 2), // the top two on cards
+    refCode: refCode(l.refNo), setting: l.settings[0] && SETTING_LABEL[l.settings[0]],
   };
 }
 

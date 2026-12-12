@@ -68,6 +68,16 @@
 .pv-card-photo img { transition: transform 1200ms var(--pv-ease); }
 .pv-card:hover .pv-card-photo img { transform: scale(1.04); }
 .pv-card:focus-visible { outline: 2px solid var(--pv-deep-gold); outline-offset: 6px; }
+/* a card whose link is inside it (the listing card) shows the same ring when that link has keyboard focus */
+.pv-card:has(a:focus-visible) { outline: 2px solid var(--pv-deep-gold); outline-offset: 4px; }
+.pv-card:has(a:focus-visible) .pv-card-photo img, .pv-card:hover .pv-card-photo img { transform: scale(1.04); }
+/* the reference: always there on touch screens; with a pointer it slides up from under the price when the card is pointed at */
+.pv-card-ref { overflow: clip; color: var(--pv-deep-gold); letter-spacing: 0.04em; }
+.pv-card-ref-in { display: block; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pv-card-ref-in { transform: translateY(105%); opacity: 0; transition: transform 500ms var(--pv-ease), opacity 300ms; }
+  .pv-card:hover .pv-card-ref-in, .pv-card:has(a:focus-visible) .pv-card-ref-in { transform: none; opacity: 1; }
+}
 .pv-reveal { animation: pv-reveal 1600ms var(--pv-ease) backwards; }
 @keyframes pv-reveal { from { clip-path: inset(100% 0 0 0); transform: scale(1.08); } }
 .pv-rise { animation: pv-rise 1100ms var(--pv-ease) calc(200ms + var(--i, 0) * 120ms) backwards; }
@@ -235,3 +245,42 @@ html[data-opener-seen] .pv-opener:not(.absolute) { display: none; }
   :is(.pv-nav-menu-list li, .pv-nav-menu-cta) { filter: none; transform: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .pv-nav-panel { background: var(--pv-onyx-2); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* The selection wheel (home): the table is onyx with a faint gold felt; the ring carries the references like a dial */
+.pv-table { background: radial-gradient(120% 90% at 50% 110%, rgb(220 199 154 / 0.16), transparent 60%), var(--pv-onyx); }
+.pv-table-ring { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--pv-rule); pointer-events: none; }
+.pv-wheel-card { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--card-radius); background: var(--pv-onyx-2);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(220 199 154 / 0.25); transition: box-shadow 400ms var(--pv-ease); }
+.pv-wheel-card[data-hand] { box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.9), inset 0 0 0 1px var(--pv-gold); }
+.pv-wheel-card:focus-visible { outline: 2px solid var(--pv-gold-hi); outline-offset: 6px; }
+.pv-wheel-back { border-radius: inherit; }
+/* the back of a card while it is dealt: onyx with a gold rule inset, like a card face down */
+.pv-wheel-back { position: absolute; inset: 0; background: var(--pv-onyx); box-shadow: inset 0 0 0 10px var(--pv-onyx), inset 0 0 0 11px var(--pv-gold); pointer-events: none; }
+.pv-wheel-code { font-family: var(--font-ui); font-size: 0.75rem; letter-spacing: 0.14em; white-space: nowrap; color: var(--pv-muted-dark); transition: color 300ms; }
+.pv-wheel-code[data-lit] { color: var(--pv-champagne); }
+.pv-wheel-btn { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; color: var(--pv-champagne); box-shadow: inset 0 0 0 1px var(--pv-gold); transition: background-color 200ms, color 200ms; }
+.pv-wheel-btn:hover:not(:disabled) { background: var(--pv-gold); color: var(--pv-onyx); }
+.pv-wheel-btn:disabled { opacity: 0.35; }
+.pv-wheel-btn:focus-visible { outline: 2px solid var(--pv-gold-hi); outline-offset: 3px; }
+
+/* Entrances (components/brand/reveal.tsx), amended plan 2026-12-13: held back only once script has armed them, and never
+   under reduced motion. Transform, opacity and clip-path only; each under 1.2 s, staggered by --i. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal="armed"].pv-in-mask { clip-path: inset(100% 0 0 0); }
+  [data-reveal="shown"].pv-in-mask { animation: pv-in-mask 1100ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
+  [data-reveal="armed"].pv-in-deal { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--i, 0) * 3deg)); }
+  [data-reveal="shown"].pv-in-deal { animation: pv-in-deal 900ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
+  [data-reveal="armed"].pv-in-rise { opacity: 0; transform: translateY(24px); }
+  [data-reveal="shown"].pv-in-rise { animation: pv-in-rise 900ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
+}
+@keyframes pv-in-mask { from { clip-path: inset(100% 0 0 0); } }
+@keyframes pv-in-deal { from { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--i, 0) * 3deg)); } }
+@keyframes pv-in-rise { from { opacity: 0; transform: translateY(24px); } }
+
+/* A rail of tall panels (home, settings): grows sideways and scrolls, never squeezes; snaps panel by panel */
+.pv-rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 17rem); gap: 1rem; overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; padding-block: 0.5rem 1rem; scrollbar-width: thin; }
+.pv-rail > li { scroll-snap-align: start; }
+
+/* No italics (user, 2026-12-11): also covers <em>/<i> in stored listing text */
+em, i, cite, address { font-style: normal; }

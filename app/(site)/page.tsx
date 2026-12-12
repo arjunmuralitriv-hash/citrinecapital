@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
-import { EnquiryCard } from "@/components/brand/enquiry-card";
-import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
+import { Reveal } from "@/components/brand/reveal";
+import { SelectionWheel } from "@/components/brand/selection-wheel";
 import { HeroReel } from "@/components/brand/hero-reel";
 import { LogoOpener } from "@/components/brand/logo-opener";
 import { Section } from "@/components/brand/section";
@@ -42,7 +42,7 @@ function exploreTiles(buy: Entry[], lease: Entry[]) {
 export default async function Home() {
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
   // A property offered both ways appears once, with its sale card
-  const recent = [...buy, ...lease.filter((e) => !buy.some((x) => x.slug === e.slug))].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 3);
+  const selection = [...buy, ...lease.filter((e) => !buy.some((x) => x.slug === e.slug))].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 12);
   const { settings, regions, sizes } = exploreTiles(buy, lease);
   const choices = [
     { mode: "buy" as const, title: "Hotels to own", n: buy.length },
@@ -82,34 +82,36 @@ export default async function Home() {
         </div>
       </HeroReel>
 
-      {/* Positioning (client meeting, 11 Dec): a consultancy, not a broker */}
+      {/* Positioning (client meeting, 11 Dec): a consultancy, not a broker. A pinned split: the heading holds while the three points pass */}
       <section aria-labelledby="how" className="pv-dark">
-        <div className="wrap section">
-          <h2 id="how" className="font-heading text-h2">How Citrine works</h2>
-          <dl data-no-overlap className="mt-10 grid gap-x-12 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
+        <div className="wrap section flex flex-wrap gap-x-16 gap-y-12">
+          <div className="min-w-0 flex-[5_1_16rem] lg:sticky lg:top-[136px] lg:self-start">
+            <h2 id="how" className="pv-display text-[clamp(2.75rem,5.5vw,5rem)] leading-[0.98]">How Citrine works</h2>
+            <div className="pv-rule mt-8 max-w-xs" />
+            <Link href="/about" className="mt-8 inline-flex min-h-11 items-center font-ui text-ui text-[var(--pv-champagne)] underline underline-offset-4">How an engagement runs</Link>
+          </div>
+          <dl data-no-overlap className="grid min-w-0 flex-[7_1_22rem] gap-16 lg:gap-32 lg:py-16">
             {HOW.map(([title, body]) => (
-              <div key={title} className="border-t border-[var(--pv-rule)] pt-6">
-                <dt className="font-heading text-h3 text-[var(--pv-gold-hi)]">{title}</dt>
-                <dd className="mt-3 font-body text-body text-[var(--pv-muted-dark)]">{body}</dd>
-              </div>
+              <Reveal key={title} kind="rise">
+                <dt className="pv-display text-[clamp(2rem,3.6vw,3.5rem)] leading-[1.02] text-[var(--pv-gold-hi)]">{title}</dt>
+                <dd className="mt-5 max-w-xl font-body text-[1.125rem] leading-relaxed text-[var(--pv-muted-dark)]">{body}</dd>
+              </Reveal>
             ))}
           </dl>
-          <Link href="/about" className="mt-10 inline-flex font-ui text-ui text-[var(--pv-champagne)] underline underline-offset-4">How an engagement runs</Link>
         </div>
       </section>
 
-      {recent.length > 0 && (
-        <Section>
-          <div data-no-overlap className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-            <h2 className="font-heading text-h2">Recently added</h2>
+      {/* The selection: the newest twelve listings, dealt onto a table and turned like a wheel as the page scrolls */}
+      {selection.length > 0 && (
+        <section aria-labelledby="selection" className="pt-[72px] lg:pt-[120px]">
+          <div data-no-overlap className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-10">
+            <h2 id="selection" className="font-heading text-h2">The selection</h2>
             <Button asChild variant="secondary">
               <Link href="/buy">See all properties <ArrowRightIcon aria-hidden="true" /></Link>
             </Button>
           </div>
-          <div className="mt-10">
-            <ListingGrid>{recent.map((e) => <ListingCard key={e.slug} {...e.card} />)}</ListingGrid>
-          </div>
-        </Section>
+          <SelectionWheel cards={selection.map((e) => e.card)} />
+        </section>
       )}
 
       {settings.length + regions.length + sizes.length > 0 && (
@@ -118,16 +120,21 @@ export default async function Home() {
           {settings.length > 0 && (
             <>
               <h3 className="mt-10 font-heading text-h4">Setting</h3>
-              <ul data-no-overlap className="mt-5 grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))] max-sm:gap-3 max-sm:[grid-template-columns:repeat(auto-fill,minmax(min(100%,9.5rem),1fr))]">
-                {settings.map((s) => (
-                  <li key={s.href}>
-                    <Link href={s.href} className="on-photo group relative isolate flex aspect-[4/3] flex-col justify-end overflow-hidden rounded-card bg-surface-raised p-5 text-white max-sm:aspect-[4/5] max-sm:p-4">
-                      {s.cover && <Image src={s.cover.src} alt="" fill sizes="(min-width: 1024px) 20vw, 50vw" className="-z-10 object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />}
-                      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 to-black/0" />
-                      <span className="font-heading text-h4">{s.label}</span>
-                      <span className="font-ui text-ui text-white/85">{count(s.n, s.mode)}</span>
+              <ul data-no-overlap aria-label="Settings" className="pv-rail mt-5">
+                {settings.map((s, i) => (
+                  <Reveal as="li" kind="deal" i={i} key={s.href}>
+                    <Link href={s.href} className="on-photo group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-card bg-[var(--pv-onyx)] p-5 text-white">
+                      {s.cover ? (
+                        <Image src={s.cover.src} alt="" fill sizes="18rem" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                      ) : (
+                        // eslint-disable-next-line @next/next/no-img-element -- the butterfly cut from the client's gold logo
+                        <img src="/butterfly-gold.png" alt="" width={393} height={202} className="absolute top-[30%] left-1/2 -z-10 h-auto w-[38%] -translate-x-1/2" />
+                      )}
+                      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-black/0" />
+                      <span className="pv-display text-[2rem] leading-[1.05]">{s.label}</span>
+                      <span className="mt-1 font-ui text-ui text-white/85">{count(s.n, s.mode)}</span>
                     </Link>
-                  </li>
+                  </Reveal>
                 ))}
               </ul>
             </>
@@ -150,13 +157,15 @@ export default async function Home() {
         </Section>
       )}
 
-      <Section>
-        <EnquiryCard
-          title="Own a hotel or resort?"
-          body="Tell us about it, in confidence. We'll say plainly whether we can help you sell or lease it."
-          action={<Button asChild variant="inverse"><Link href="/list-your-property">List it with Citrine</Link></Button>}
-        />
-      </Section>
+      {/* Owners: the invitation set large, a gold rule, one action */}
+      <section aria-labelledby="owners" className="wrap section flex flex-wrap items-end gap-x-16 gap-y-10">
+        <Reveal kind="rise" className="min-w-0 flex-[7_1_22rem]"><h2 id="owners" className="pv-display text-[clamp(3rem,7.5vw,7rem)] leading-[0.95]">Own a hotel or resort?</h2></Reveal>
+        <Reveal kind="rise" i={1} className="min-w-0 flex-[5_1_20rem]">
+          <p className="max-w-md font-body text-[1.125rem] leading-relaxed text-fg-secondary">Tell us about it, in confidence. We&rsquo;ll say plainly whether we can help you sell or lease it.</p>
+          <div className="pv-rule mt-8 max-w-xs" />
+          <Link href="/list-your-property" className="pv-btn pv-btn-gold mt-8">List it with Citrine</Link>
+        </Reveal>
+      </section>
     </>
   );
 }

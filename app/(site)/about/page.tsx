@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
+import { Reveal } from "@/components/brand/reveal";
 import { Section } from "@/components/brand/section";
 import { Criteria } from "@/components/site/criteria";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,9 @@ const STEPS = [
   ["The terms", "Price, rent or share, and the conditions around them, negotiated on your side."],
   ["The close", "Agreements, handover and the first months of running, with Citrine still at hand."],
 ] as const;
+
+// the palette's grounds, in turn, so the five read as a dealt hand rather than a row of boxes
+const GROUNDS = ["bg-[var(--pv-onyx)] text-[var(--pv-ivory)]", "pv-parchment text-fg-primary", "bg-[var(--pv-ivory)] text-fg-primary ring-1 ring-[var(--pv-rule)]"];
 
 const POINTS = [
   ["Only hotels and resorts", "Citrine deals in hotel and resort property and nothing else: no homes, offices, plots or shops. Every conversation is about keys, guests and how a property is run."],
@@ -48,24 +52,26 @@ export default async function About() {
           ))}
         </dl>
       </Section>
-      <Section tone="subtle">
+      <Section className="bg-[var(--pv-parchment)]">
         <Criteria intro="Citrine puts its name only to properties that already work as hotels. Every property in the selection has met these three tests." />
       </Section>
       <Section>
         <h2 className="font-heading text-h2">How an engagement runs</h2>
-        <ol data-no-overlap className="mt-8 grid gap-x-10 gap-y-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))]">
-          {STEPS.map(([title, body]) => (
-            <li key={title} className="border-t border-[var(--pv-rule)] pt-5">
-              <h3 className="font-heading text-h4">{title}</h3>
-              <p className="mt-2 font-body text-body-sm text-fg-secondary">{body}</p>
-            </li>
+        <ol data-no-overlap aria-label="The steps of an engagement" className="pv-rail mt-10 [grid-auto-columns:min(78vw,19rem)]">
+          {STEPS.map(([title, body], i) => (
+            <Reveal as="li" kind="deal" i={i} key={title}>
+              <div className={`flex h-full flex-col justify-end rounded-card p-6 pt-24 [container-type:inline-size] ${GROUNDS[i % GROUNDS.length]}`}>
+                <h3 className="pv-display text-[min(2rem,11cqi)] leading-[1.05]">{title}</h3>
+                <p className="mt-3 font-body text-[1rem] leading-relaxed opacity-85">{body}</p>
+              </div>
+            </Reveal>
           ))}
         </ol>
       </Section>
       <Section tone="subtle">
         <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
-          <section className="flex flex-col rounded-card bg-surface-raised p-6 sm:p-8 lg:p-10">
-            <h2 className="font-heading text-h3 [font-size:clamp(1.25rem,7vw,var(--text-h3))]">Looking for a property?</h2>
+          <section className="flex flex-col rounded-card bg-surface-raised p-6 [container-type:inline-size] sm:p-8 lg:p-10">
+            <h2 className="font-heading text-h3 [font-size:min(clamp(1.25rem,7vw,var(--text-h3)),8cqi)]">Looking for a property?</h2>
             <p className="mt-3 max-w-prose font-body text-body text-fg-secondary">Browse what is offered for sale or to lease, or answer four questions and see what fits.</p>
             <ul data-no-overlap className="mt-6 grid gap-3 font-ui text-ui">
               <li><Link href="/buy" className="text-link">{buy.length ? count(buy.length, "for sale") : "Buy"}</Link></li>

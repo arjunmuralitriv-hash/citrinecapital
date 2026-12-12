@@ -146,7 +146,8 @@ export function LogoOpener({ contained = false, session, onDone }: { contained?:
     return () => { live = false; cancelAnimationFrame(raf); removeEventListener("keydown", skip); };
   }, [reduce, finish, session]);
 
-  if (reduce || done) return null;
+  // under reduced motion the style sheet hides it: rendering it still keeps the server and browser HTML the same
+  if (done) return null;
   return (
     <div ref={root} aria-hidden="true" onClick={() => finish()} className={`pv-opener ${contained ? "absolute" : "fixed"} inset-0 z-[60] cursor-pointer overflow-hidden`}>
       <div ref={veil} className="pv-opener-veil absolute inset-0 bg-[var(--pv-onyx)]" />

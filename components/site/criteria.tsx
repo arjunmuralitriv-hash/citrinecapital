@@ -12,11 +12,11 @@ export function Criteria({ intro, className = "" }: { intro?: string; className?
     <section aria-labelledby="criteria" className={className}>
       <h2 id="criteria" className="font-heading text-h2">What Citrine takes on</h2>
       {intro && <p className="mt-4 max-w-prose font-body text-body text-fg-secondary">{intro}</p>}
-      <dl data-no-overlap className="mt-8 grid gap-x-12 gap-y-8 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+      <dl data-no-overlap className="mt-10 grid max-w-4xl gap-8 [container-type:inline-size]">
         {CRITERIA.map(([title, body]) => (
-          <div key={title} className="border-t border-[var(--pv-rule)] pt-5">
-            <dt className="font-heading text-h3">{title}</dt>
-            <dd className="mt-2 font-body text-body text-fg-secondary">{body}</dd>
+          <div key={title} className="flex flex-wrap gap-x-10 gap-y-2 border-b border-dotted border-[var(--pv-gold)] pb-8">
+            <dt className="pv-display flex-[1_1_14rem] text-[min(clamp(2rem,3.4vw,3rem),12cqi)] leading-[1.02]">{title}</dt>
+            <dd className="min-w-0 flex-[2_1_22rem] font-body text-[1.125rem] leading-relaxed text-fg-secondary md:pt-3">{body}</dd>
           </div>
         ))}
       </dl>
