@@ -82,11 +82,15 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
 /** USPs as short lines with a gold lozenge; the distance follows the place it belongs to. */
 export function UspList({ usps, className = "" }: { usps: Usp[]; className?: string }) {
   return (
-    <ul data-no-overlap className={`grid gap-1 ${className}`}>
+    <ul data-no-overlap className={`grid gap-1 leading-[1.5] ${className}`}>
       {usps.map((u) => (
-        <li key={u.text} className="flex gap-2 [overflow-wrap:anywhere]">
+        <li key={u.text} className="flex gap-2">
           <span aria-hidden="true" className="mt-[0.5em] size-1.5 shrink-0 rotate-45 bg-[var(--pv-gold)]" />
-          <span>{u.text}{u.distance && <span className="text-fg-muted"> · {u.distance}</span>}</span>
+          {/* the distance is its own piece: when the line is full it moves down whole, never under the place's wrapped words */}
+          <span className="flex min-w-0 flex-wrap gap-x-1.5">
+            <span className="min-w-0">{u.text}</span>
+            {u.distance && <span className="whitespace-nowrap text-fg-muted">· {u.distance}</span>}
+          </span>
         </li>
       ))}
     </ul>
