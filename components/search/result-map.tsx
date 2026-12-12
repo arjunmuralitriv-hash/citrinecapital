@@ -20,8 +20,9 @@ function pinCard(p: Pin) {
   return a;
 }
 
-// A quiet grey map (OpenFreeMap "positron": free, no key) so the photographs stay the colour on the page.
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
+// A quiet grey map (VersaTiles "graybeard": free, no key) so the photographs stay the colour on the page. OpenFreeMap was
+// dropped on 2026-12-12: in Chrome some of its tiles hung for 15 s or more, leaving the map blank.
+const STYLE = "https://tiles.versatiles.org/assets/styles/graybeard/style.json";
 
 /** No label over another (the no-overlap rule): in result order, a labelled pin that would touch one already shown
  *  is drawn as a dot until zooming in makes room. Its name and figure stay in its accessible label. */
@@ -60,6 +61,7 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
       m.on("dragend", () => setMoved(true));
       m.on("zoomend", (e) => { if ("originalEvent" in e && e.originalEvent) setMoved(true); });
       m.on("moveend", () => declutter(markers.current));
+      m.on("style.load", () => m.setProjection({ type: "mercator" })); // the style ships a globe; a flat map fills the panel
       map.current = m;
       setReady(true); // markers and fitBounds need no "load": that event never came here, as the map kept redrawing, so no pins showed
     });
