@@ -58,7 +58,7 @@ function Table({ cards, g, room }: { cards: ListingCardProps[]; g: Wheel; room: 
     <div ref={outer} style={{ height: stickyH + (n - 1) * SEG }} className="pv-dark relative">
       <div className="sticky top-[72px] flex flex-col justify-center lg:top-[76px]" style={{ height: stickyH }}>
         {/* the table: the cards sink past its lower edge, so the wheel reads as larger than the screen */}
-        <div ref={table} className="pv-table relative shrink-0 overflow-hidden" style={{ height: g.field }}>
+        <div ref={table} className="pv-table pv-felt shrink-0 overflow-hidden" style={{ height: g.field }}>
           <div aria-hidden="true" className="pv-table-ring absolute left-1/2" style={{ width: 2 * (g.ring + 14), height: 2 * (g.ring + 14), top: g.top + (g.lift * g.h) / 2 + g.r - g.ring - 14, marginLeft: -(g.ring + 14) }} />
           <ul data-no-overlap aria-label="The selection" className="absolute inset-0"
             onKeyDown={(e) => {

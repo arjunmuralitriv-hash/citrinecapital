@@ -248,6 +248,23 @@ html[data-opener-seen] .pv-opener:not(.absolute) { display: none; }
 
 /* The selection wheel (home): the table is onyx with a faint gold felt; the ring carries the references like a dial */
 .pv-table { background: radial-gradient(120% 90% at 50% 110%, rgb(220 199 154 / 0.16), transparent 60%), var(--pv-onyx); }
+/* a live gradient (user, 2026-12-13: behind the selection cards and How Citrine works): three pools of gold light drifting
+   slowly. Moved by transform only, on a layer larger than its section; still under reduced motion. Clip, not hidden, so
+   sticky children still stick. */
+.pv-felt { position: relative; isolation: isolate; overflow: clip; }
+.pv-felt::before { content: ""; position: absolute; inset: -35%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(32% 38% at 28% 42%, rgb(228 210 168 / 0.20), transparent 70%),
+    radial-gradient(36% 42% at 74% 58%, rgb(184 154 98 / 0.22), transparent 70%),
+    radial-gradient(44% 34% at 50% 88%, rgb(126 95 47 / 0.30), transparent 72%); }
+@media (prefers-reduced-motion: no-preference) {
+  .pv-felt::before { animation: pv-felt 22s ease-in-out infinite alternate; }
+}
+@keyframes pv-felt {
+  0% { transform: translate3d(-6%, -3%, 0) rotate(-6deg) scale(1); }
+  50% { transform: translate3d(5%, 4%, 0) rotate(4deg) scale(1.08); }
+  100% { transform: translate3d(-2%, 6%, 0) rotate(9deg) scale(0.96); }
+}
 .pv-table-ring { border-radius: 50%; box-shadow: inset 0 0 0 1px var(--pv-rule); pointer-events: none; }
 .pv-wheel-card { position: absolute; inset: 0; display: block; overflow: hidden; border-radius: var(--card-radius); background: var(--pv-onyx-2);
   box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8), inset 0 0 0 1px rgb(220 199 154 / 0.25); transition: box-shadow 400ms var(--pv-ease); }

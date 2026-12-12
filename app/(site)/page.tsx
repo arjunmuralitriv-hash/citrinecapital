@@ -83,7 +83,7 @@ export default async function Home() {
       </HeroReel>
 
       {/* Positioning (client meeting, 11 Dec): a consultancy, not a broker. A pinned split: the heading holds while the three points pass */}
-      <section aria-labelledby="how" className="pv-dark">
+      <section aria-labelledby="how" className="pv-dark pv-felt">
         <div className="wrap section flex flex-wrap gap-x-16 gap-y-12">
           <div className="min-w-0 flex-[5_1_16rem] lg:sticky lg:top-[136px] lg:self-start">
             <h2 id="how" className="pv-display text-[clamp(2.75rem,5.5vw,5rem)] leading-[0.98]">How Citrine works</h2>
