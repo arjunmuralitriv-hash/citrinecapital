@@ -64,7 +64,7 @@ export function ModeSwitch({
   }, [i]);
 
   // the labels' colour changes over the thumb's own time, so a label is never white on white mid-slide
-  const item = "relative z-10 flex h-11 min-w-28 flex-1 items-center justify-center rounded-pill px-6 font-ui text-ui font-medium transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
+  const item = "relative z-10 flex h-11 min-w-0 flex-1 items-center justify-center rounded-pill px-[min(1.5rem,5vw)] whitespace-nowrap font-ui text-ui font-medium transition-colors duration-[450ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
   const on = "text-white";
   const off = "text-fg-primary hover:bg-black/5";
   const slider = <span ref={thumb} aria-hidden="true" className="mode-thumb liquid-graphite pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-pill" style={{ transform: at(i) }} />;

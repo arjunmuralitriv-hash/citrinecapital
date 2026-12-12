@@ -132,8 +132,8 @@ export function Showcase() {
             <Block id="buttons" title="Buttons">
               <div className="grid gap-6">
                 <ButtonRow />
-                <div className="rounded-card bg-surface-subtle p-6"><ButtonRow /></div>
-                <div className="on-photo relative overflow-hidden rounded-card p-6">
+                <div className="rounded-card bg-surface-subtle p-[min(1.5rem,4vw)]"><ButtonRow /></div>
+                <div className="on-photo relative overflow-hidden rounded-card p-[min(1.5rem,4vw)]">
                   <Image src="/samples/desert-camp.webp" alt="" fill sizes="100vw" className="-z-10 object-cover" />
                   <ButtonRow />
                 </div>
@@ -268,7 +268,7 @@ export function Showcase() {
                   <h3 className="mb-4 font-ui text-ui text-fg-muted">Three listings, one with a long name and no photo</h3>
                   <ListingGrid>{SAMPLE.map((l) => <ListingCard key={l.title} {...l} />)}</ListingGrid>
                 </div>
-                <div className="rounded-card bg-surface-subtle px-6">
+                <div className="rounded-card bg-surface-subtle px-[min(1.5rem,4vw)]">
                   <EmptyState
                     title="New hotels and resorts are coming"
                     body="There are no listings to buy right now. Tell us what you are looking for and we will write when one fits."
