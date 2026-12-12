@@ -55,7 +55,7 @@ export default async function Home() {
       <noscript><style>{".pv-opener{display:none}"}</style></noscript>
       <LogoOpener session="cc-opener" />
       {/* The listings themselves are the first screen, one at a time; the statement and the two ways in set large across them */}
-      <HeroReel slides={heroSlides(buy, lease)} className="min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-76px)]">
+      <HeroReel slides={heroSlides(buy, lease)} transition="aperture" className="min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-76px)]">
         <div>
           <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 0 } as React.CSSProperties}>
             Own or lease <br className="lg:hidden" />a hotel.
