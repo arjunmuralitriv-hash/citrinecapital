@@ -7,6 +7,10 @@ import { formatPrice } from "@/lib/price";
 import { HeroReel } from "@/components/brand/hero-reel";
 import { heroSlides } from "@/lib/slides";
 import { OpenerLab, TransitionLab } from "./transition-lab";
+import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
+import { Reveal } from "@/components/brand/reveal";
+import { SelectionWheel } from "@/components/brand/selection-wheel";
+import { Criteria } from "@/components/site/criteria";
 
 // The proposed display serif: high-contrast, engraved, made for large sizes.
 
@@ -56,7 +60,10 @@ export default async function PrivateOffice() {
   const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
   const regions = [...new Set([...buy, ...lease].map((e) => [e.region, e.country].filter(Boolean).join(", ")))].sort();
   const slides = heroSlides(buy, lease);
-  const picks = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))].filter((e) => e.card.image).slice(0, 3);
+  const all = [...buy, ...lease.filter((e) => !buy.some((b) => b.slug === e.slug))];
+  const picks = all.filter((e) => e.card.image).slice(0, 3);
+  // the card as the site shows it: two with photographs and, when there is one, a listing without (the butterfly field)
+  const cards = [...picks.slice(0, 2), ...all.filter((e) => !e.card.image).slice(0, 1)].map((e) => e.card);
   return (
     <div className="pv min-h-svh">
       {/* Hero: the listings themselves, full bleed, one at a time; the statement set large across them */}
@@ -118,6 +125,54 @@ export default async function PrivateOffice() {
           </div>
         </section>
       )}
+
+      {/* On the live site (2026-12-13): the pieces the home, listing and about pages use, rendered from the real components */}
+      {all.length > 0 && (
+        <section aria-labelledby="live-pieces" className="py-24 lg:py-32">
+          <div className="pv-wrap">
+            <h2 id="live-pieces" className="pv-display text-[clamp(1.5rem,7vw,4rem)]">On the live site</h2>
+            <p className="mt-4 max-w-lg text-[var(--pv-muted-light)]">The same components the pages use, with the current listings. Changing one here changes the site.</p>
+
+            <h3 className="pv-display mt-16 text-[clamp(1.5rem,4vw,2.5rem)]">The listing card</h3>
+            <p className="mt-2 max-w-lg text-[var(--pv-muted-light)]">Rounded and raised, a portrait photograph or the gold butterfly field, keys, price and the reference. Hover or focus slides the reference up.</p>
+            <div className="mt-8"><ListingGrid>{cards.map((c) => <ListingCard key={c.href} {...c} />)}</ListingGrid></div>
+          </div>
+
+          <div className="pv-wrap mt-20">
+            <h3 className="pv-display text-[clamp(1.5rem,4vw,2.5rem)]">The selection wheel</h3>
+            <p className="mt-2 max-w-lg text-[var(--pv-muted-light)]">Dealt face down onto the table, then turned with scroll, the buttons or the arrow keys. Reduced motion, one listing or no script: the card grid.</p>
+          </div>
+          <div className="mt-8"><SelectionWheel cards={all.slice(0, 12).map((e) => e.card)} /></div>
+
+          <div className="pv-wrap mt-20">
+            <h3 className="pv-display text-[clamp(1.5rem,4vw,2.5rem)]">The rail, dealt in</h3>
+            <p className="mt-2 max-w-lg text-[var(--pv-muted-light)]">.pv-rail grows sideways and snaps instead of squeezing; each panel enters with .pv-in-deal.</p>
+            <ul data-no-overlap aria-label="Rail sample" className="pv-rail mt-8">
+              {all.map((e, i) => (
+                <Reveal as="li" kind="deal" i={i} key={e.slug}>
+                  <Link href={e.card.href} className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-card bg-[var(--pv-onyx)] p-5 text-white">
+                    {e.card.image ? (
+                      <Image src={e.card.image.src} alt="" fill sizes="18rem" className="-z-10 object-cover transition-transform duration-700 group-hover:scale-105 motion-reduce:transition-none" />
+                    ) : (
+                      <img src="/butterfly-gold.png" alt="" width={393} height={202} className="absolute top-[30%] left-1/2 -z-10 h-auto w-[38%] -translate-x-1/2" />
+                    )}
+                    <span aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/75 via-black/10 to-black/0" />
+                    <span className="pv-display text-[1.75rem] leading-[1.05]">{e.card.setting ?? e.card.title}</span>
+                    <span className="mt-1 font-ui text-ui text-white/85">{e.card.refCode}</span>
+                  </Link>
+                </Reveal>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {/* The ledger: the three tests on parchment, as /about and /list-your-property show them */}
+      <section className="pv-parchment">
+        <div className="pv-wrap py-24 lg:py-32">
+          <Criteria intro="The ledger: a large title, a dotted gold rule, the words beside it; rows wrap rather than squeeze." />
+        </div>
+      </section>
 
       {/* A property presented as particulars: the photograph, then the facts set like a ledger */}
       {picks[0] && (
