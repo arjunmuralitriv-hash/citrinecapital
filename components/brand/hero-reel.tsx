@@ -161,9 +161,10 @@ export function HeroReel({ slides, header, className = "min-h-svh", transition =
                 ))}
               </h2>
               <p className="mt-1 text-[0.9375rem] text-[var(--pv-muted-dark)]">{s.place}</p>
-              <div data-no-overlap className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              {/* the price shrinks with the card rather than break or overrun it (large text on a narrow phone) */}
+              <div data-no-overlap className="mt-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 [container-type:inline-size]">
                 <span className="text-[0.9375rem]">{s.facts.join(" · ")}</span>
-                <span className="pv-display pv-figure text-[1.5rem] text-[var(--pv-gold)]">{s.price}</span>
+                <span className="pv-display pv-figure whitespace-nowrap text-[min(1.5rem,10cqi)] text-[var(--pv-gold)]">{s.price}</span>
               </div>
               <Link href={s.href} className="pv-reel-link mt-5">View the particulars <span aria-hidden="true">→</span></Link>
             </div>

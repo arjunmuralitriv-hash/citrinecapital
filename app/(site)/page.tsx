@@ -71,7 +71,7 @@ export default async function Home() {
                 {choices.map((c, k) => (
                   <li key={c.mode}>
                     <Link href={`/${c.mode}`} className={`pv-btn ${k === 0 ? "pv-btn-gold" : "pv-glass"}`}>
-                      {c.title}{c.n > 0 && <span className="opacity-70">· {c.n}</span>}
+                      {c.title}{c.n > 0 && <span className="whitespace-nowrap opacity-70">· {c.n}</span>}
                     </Link>
                   </li>
                 ))}

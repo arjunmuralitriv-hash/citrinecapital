@@ -63,14 +63,15 @@ export function ListingCard({ href, title, place, keys, price, status, offer, im
         <p className="font-ui text-ui text-fg-secondary [overflow-wrap:anywhere]">{place}</p>
         {usps && usps.length > 0 && <UspList usps={usps} className="mt-1 font-ui text-[0.875rem]" />}
         {extra}
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui">
+        {/* the price shrinks with the card rather than break or overrun it (large text on a narrow phone) */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-1 pt-3 font-ui text-ui [container-type:inline-size]">
           {keys !== undefined && (
             <span className="inline-flex items-center gap-1.5 text-fg-secondary">
               <BedDoubleIcon aria-hidden="true" className="size-4" />
               {keys} keys
             </span>
           )}
-          <span data-price className="font-heading text-[1.375rem] leading-none font-medium text-fg-brand [overflow-wrap:anywhere]">{formatPrice(price)}</span>
+          <span data-price className="font-heading whitespace-nowrap text-[min(1.375rem,10cqi)] leading-none font-medium text-fg-brand">{formatPrice(price)}</span>
         </div>
         </div>
       </div>
