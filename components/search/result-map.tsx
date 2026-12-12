@@ -1,11 +1,24 @@
 "use client";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef, useState } from "react";
-import type { Map as MlMap, Marker } from "maplibre-gl";
+import type { Map as MlMap, Marker, Popup } from "maplibre-gl";
 import { Button } from "@/components/ui/button";
 
 /** label: a short figure on the pin (keys), given only to the strongest few results; the rest are plain dots. */
-export type Pin = { slug: string; title: string; lat: number; lng: number; href: string; label?: string };
+export type Pin = { slug: string; title: string; lat: number; lng: number; href: string; label?: string; place?: string; keys?: number; image?: { src: string; alt: string } };
+
+/** The small property card a pin opens: built from text nodes, never HTML, since titles come from the CMS. */
+function pinCard(p: Pin) {
+  const a = document.createElement("a");
+  a.href = p.href;
+  a.className = "map-card";
+  if (p.image) { const img = document.createElement("img"); img.src = p.image.src; img.alt = ""; a.append(img); }
+  for (const [cls, text] of [["map-card-title", p.title], ["map-card-meta", [p.place, p.keys ? `${p.keys} keys` : ""].filter(Boolean).join(" · ")]]) {
+    if (!text) continue;
+    const el = document.createElement("span"); el.className = cls; el.textContent = text; a.append(el);
+  }
+  return a;
+}
 
 // A quiet grey map (OpenFreeMap "positron": free, no key) so the photographs stay the colour on the page.
 const STYLE = "https://tiles.openfreemap.org/styles/positron";
@@ -13,11 +26,11 @@ const STYLE = "https://tiles.openfreemap.org/styles/positron";
 /** No label over another (the no-overlap rule): in result order, a labelled pin that would touch one already shown
  *  is drawn as a dot until zooming in makes room. Its name and figure stay in its accessible label. */
 function declutter(markers: Map<string, Marker>) {
-  const shown: DOMRect[] = [];
-  for (const mk of markers.values()) {
-    const el = mk.getElement();
+  const els = [...markers.values()].map((mk) => mk.getElement());
+  els.forEach((el) => el.removeAttribute("data-collapsed"));
+  const shown: DOMRect[] = els.filter((el) => !el.classList.contains("map-pin-label")).map((el) => el.getBoundingClientRect()); // plain dots, never under a label either
+  for (const el of els) {
     if (!el.classList.contains("map-pin-label")) continue;
-    el.removeAttribute("data-collapsed");
     const r = el.getBoundingClientRect();
     if (shown.some((s) => r.left < s.right + 4 && r.right > s.left - 4 && r.top < s.bottom + 4 && r.bottom > s.top - 4)) el.setAttribute("data-collapsed", "");
     else shown.push(r);
@@ -32,6 +45,7 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef(new Map<string, Marker>());
+  const card = useRef<Popup | null>(null);
   const [moved, setMoved] = useState(false);
   const [ready, setReady] = useState(false);
 
@@ -40,13 +54,14 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
     import("maplibre-gl").then(({ Map, NavigationControl, setWorkerUrl }) => {
       if (gone || !box.current) return;
       setWorkerUrl("/vendor/maplibre-gl-worker.mjs"); // bundling breaks MapLibre's own lookup; the copy is made on install
-      const m = new Map({ container: box.current, style: STYLE, center: [78, 15], zoom: 3, attributionControl: { compact: true }, cooperativeGestures: true });
+      // Opens on the whole world (the portfolio spans countries), then fits whatever pins there are.
+      const m = new Map({ container: box.current, style: STYLE, center: [20, 20], zoom: 1, minZoom: 0.5, renderWorldCopies: false, attributionControl: { compact: true }, cooperativeGestures: true });
       m.addControl(new NavigationControl({ showCompass: false }), "top-right");
       m.on("dragend", () => setMoved(true));
       m.on("zoomend", (e) => { if ("originalEvent" in e && e.originalEvent) setMoved(true); });
-      m.on("load", () => setReady(true));
       m.on("moveend", () => declutter(markers.current));
       map.current = m;
+      setReady(true); // markers and fitBounds need no "load": that event never came here, as the map kept redrawing, so no pins showed
     });
     return () => { gone = true; map.current?.remove(); map.current = null; };
   }, []);
@@ -56,8 +71,9 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
     const m = map.current;
     if (!m || !ready) return;
     let stale = false;
-    import("maplibre-gl").then(({ Marker, LngLatBounds }) => {
+    import("maplibre-gl").then(({ Marker, LngLatBounds, Popup }) => {
       if (stale) return;
+      card.current?.remove();
       markers.current.forEach((mk) => mk.remove());
       markers.current.clear();
       for (const p of pins) {
@@ -70,6 +86,13 @@ export function ResultMap({ pins, active, onActive, onArea, className }: {
         el.addEventListener("mouseleave", () => onActive(null));
         el.addEventListener("focus", () => onActive(p.slug));
         el.addEventListener("blur", () => onActive(null));
+        // A pointer click opens the card first (what a pin is on a phone); a keyboard Enter (detail 0) goes straight to the page.
+        el.addEventListener("click", (ev) => {
+          if (ev.detail === 0) return;
+          ev.preventDefault();
+          card.current?.remove(); // closeOnClick off: the pin's own click reaches the map and would close the card at once
+          card.current = new Popup({ offset: 16, maxWidth: "240px", focusAfterOpen: false, closeOnClick: false }).setLngLat([p.lng, p.lat]).setDOMContent(pinCard(p)).addTo(m);
+        });
         markers.current.set(p.slug, new Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m));
       }
       declutter(markers.current);

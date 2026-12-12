@@ -84,7 +84,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
   const pins: Pin[] = useMemo(() => resultKey.split(",").flatMap((slug, i) => {
     const e = byslug.get(slug);
     return e && e.lat !== null && e.lng !== null
-      ? [{ slug, title: e.title, lat: e.lat, lng: e.lng, href: e.card.href, label: i < LABELLED_PINS && e.keys !== null ? `${e.keys} keys` : undefined }]
+      ? [{ slug, title: e.title, lat: e.lat, lng: e.lng, href: e.card.href, place: e.card.place, keys: e.keys ?? undefined, image: e.card.image || undefined, label: i < LABELLED_PINS && e.keys !== null ? `${e.keys} keys` : undefined }]
       : [];
   }), [resultKey, byslug]);
   const count = `${results.length === 1 ? "1 property" : `${results.length} properties`}`;

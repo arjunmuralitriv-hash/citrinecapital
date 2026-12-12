@@ -170,6 +170,13 @@
 .map-pin-label[data-active], .map-pin-label:hover, .map-pin-label:focus-visible { transform: scale(1.1); }
 .map-pin-label[data-collapsed]:not([data-active], :hover, :focus-visible) { width: 18px; height: 18px; padding: 0; border-width: 3px; font-size: 0; }
 @media (prefers-reduced-motion: reduce) { .map-pin { transition: none; } }
+.maplibregl-popup:has(.map-card) { z-index: 4; } /* above every pin, the hovered one (3) included */
+.maplibregl-popup-content:has(.map-card) { padding: 0; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 28px rgb(0 0 0 / 0.18); }
+.map-card { display: grid; gap: 2px; padding-bottom: 12px; color: #1C1A17; text-decoration: none; }
+.map-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 8px; }
+.map-card-title { padding: 0 14px; font: 500 17px/1.25 var(--font-heading); overflow-wrap: anywhere; }
+.map-card-meta { padding: 0 14px; font: 400 13px/1.4 var(--font-ui); color: #5C564C; overflow-wrap: anywhere; }
+.map-card:hover .map-card-title, .map-card:focus-visible .map-card-title { text-decoration: underline; }
 /* Motion (impeccable animate pass). The default state is the finished page: entrances only fill backwards. */
 
 /* Home, first screen: the photo settles while headline, line, the two choices and the finder arrive in turn.
