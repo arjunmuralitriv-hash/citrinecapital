@@ -26,11 +26,10 @@ export function StatusBadge({ status }: { status: ListingStatus }) {
   );
 }
 
-export type Offer = "sale" | "lease" | "both";
-export const offerOf = (forSale: boolean, forLease: boolean): Offer => (forSale && forLease ? "both" : forSale ? "sale" : "lease");
-const OFFER_LABEL: Record<Offer, string> = { sale: "For sale", lease: "To lease", both: "For sale or lease" };
+export { offerOf, type Offer } from "@/lib/search";
+import type { Offer } from "@/lib/search";
 
 /** How a property is offered, beside its status: neutral, so the status colour stays the one signal. */
 export function OfferBadge({ offer }: { offer: Offer }) {
-  return <Badge variant="outline" className="border-transparent bg-surface-raised font-medium text-fg-primary">{OFFER_LABEL[offer]}</Badge>;
+  return <Badge variant="outline" className="border-transparent bg-surface-raised font-medium text-fg-primary">{offer}</Badge>;
 }

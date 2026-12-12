@@ -20,7 +20,8 @@ export const TRANSITIONS = {
 } as const;
 export type Transition = keyof typeof TRANSITIONS;
 
-const EASE = [0.7, 0, 0.2, 1] as const; // a slow start and a long settle: the view opens, then rests
+const EASE = [0.45, 0, 0.15, 1] as const; // an even start and a long settle: the view opens, then rests, with no lurch mid-way
+const DUR = 1.6; // s, the aperture
 const STRIPS = 6;
 
 type Move = { from: number; to: number; rect?: { t: number; r: number; b: number; l: number }; at?: { x: number; y: number } };
@@ -99,27 +100,34 @@ export function HeroReel({ slides, header, className = "min-h-svh", transition =
         {/* the next photograph, loaded but unseen, so no transition opens onto a blank */}
         {slides.length > 1 && <div aria-hidden="true" className="invisible absolute inset-0">{photo(next)}</div>}
 
-        {move && (
-          <motion.div key={`out-${move.from}-${move.to}`} aria-hidden="true" className="absolute inset-0"
-            initial={{ scale: 1 }} animate={{ scale: transition === "aperture" ? 0.94 : 1 }} transition={{ duration: 1.4, ease: EASE }}>
+        {/* aperture and fade: one layer per photograph, kept by its slide, so a photograph is never remounted mid-change (that
+            restarted its slow zoom: a visible jump as each change began and again as it ended) */}
+        {!move || transition === "aperture" || transition === "fade" ? (
+          (move ? [move.from, move.to] : [i]).map((k) => {
+            const incoming = move?.to === k, outgoing = move?.from === k;
+            const r = transition === "aperture" ? move?.rect : undefined;
+            return (
+              <motion.div key={`layer-${k}`} role={k === i ? "img" : undefined} aria-label={k === i ? slides[k]?.alt : undefined} aria-hidden={k === i ? undefined : true}
+                className="absolute inset-0 overflow-hidden" style={{ zIndex: incoming ? 1 : 0 }}
+                initial={incoming ? (r ? { clipPath: `inset(${r.t}px ${r.r}px ${r.b}px ${r.l}px round 28px)` } : { opacity: 0 }) : false}
+                animate={outgoing ? { scale: transition === "aperture" ? 0.94 : 1 } : { clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1, scale: 1 }}
+                transition={transition === "fade" ? { duration: 1.8, ease: [0.2, 0, 0, 1] } : { duration: DUR, ease: EASE }}
+                onAnimationComplete={incoming ? done : undefined}>
+                {/* the photograph counter-scales while the window grows, so it never looks stretched */}
+                <motion.div className="absolute inset-0" initial={incoming && r ? { scale: 1.15 } : false} animate={{ scale: 1 }} transition={{ duration: DUR, ease: EASE }}>
+                  {slides[k] && photo(slides[k], k === 0)}
+                </motion.div>
+                {outgoing && dim && <motion.div className="absolute inset-0 bg-[var(--pv-onyx)]" initial={{ opacity: 0 }} animate={{ opacity: 0.35 }} transition={{ duration: DUR, ease: EASE }} />}
+              </motion.div>
+            );
+          })
+        ) : (
+          <motion.div key={`out-${move.from}-${move.to}`} aria-hidden="true" className="absolute inset-0">
             {photo(slides[move.from])}
             {dim && <motion.div className="absolute inset-0 bg-[var(--pv-onyx)]" initial={{ opacity: 0 }} animate={{ opacity: 0.35 }} transition={{ duration: 1.4 }} />}
           </motion.div>
         )}
-
-        {!move || transition === "fade" ? (
-          <motion.div key={`on-${i}`} role="img" aria-label={s?.alt} className="absolute inset-0"
-            initial={{ opacity: move ? 0 : 1 }} animate={{ opacity: 1 }} transition={{ duration: move ? 1.8 : 0, ease: [0.2, 0, 0, 1] }} onAnimationComplete={move ? done : undefined}>
-            {s && photo(s, i === 0)}
-          </motion.div>
-        ) : transition === "aperture" && move.rect ? (
-          <motion.div key={`ap-${move.to}`} aria-hidden="true" className="absolute inset-0 overflow-hidden"
-            initial={{ clipPath: `inset(${move.rect.t}px ${move.rect.r}px ${move.rect.b}px ${move.rect.l}px round 28px)` }}
-            animate={{ clipPath: "inset(0px 0px 0px 0px round 0px)" }} transition={{ duration: 1.4, ease: EASE }} onAnimationComplete={done}>
-            {/* the photograph counter-scales while the window grows, so it never looks stretched */}
-            <motion.div className="absolute inset-0" initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 1.4, ease: EASE }}>{photo(s)}</motion.div>
-          </motion.div>
-        ) : transition === "shutter" ? (
+        {move && transition === "shutter" ? (
           // six louvres, each the whole photograph clipped to its slat, opening left to right like a hotel shutter
           Array.from({ length: STRIPS }, (_, k) => {
             const l = (k * 100) / STRIPS, r = 100 - ((k + 1) * 100) / STRIPS;
@@ -131,7 +139,7 @@ export function HeroReel({ slides, header, className = "min-h-svh", transition =
               </motion.div>
             );
           })
-        ) : transition === "iris" && move.at ? (
+        ) : move && transition === "iris" && move.at ? (
           <motion.div key={`ir-${move.to}`} aria-hidden="true" className="absolute inset-0"
             initial={{ clipPath: `circle(0px at ${move.at.x}px ${move.at.y}px)` }} animate={{ clipPath: `circle(150vmax at ${move.at.x}px ${move.at.y}px)` }}
             transition={{ duration: 1.3, ease: EASE }} onAnimationComplete={done}>

@@ -13,9 +13,9 @@ import { TrackView } from "@/components/search/property-client";
 import { HeartButton } from "@/components/search/result-parts";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { formatArea } from "@/lib/area";
-import { placeOf, priceFor, publicListing, searchEntries } from "@/lib/listings";
+import { placeOf, priceFor, publicListing, searchEntries, waysOf } from "@/lib/listings";
 import { formatPrice } from "@/lib/price";
-import { similar } from "@/lib/search";
+import { MODE_INFO, MODES, similar } from "@/lib/search";
 import { siteContacts } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
 import type { ListingStatus } from "@/lib/status";
@@ -36,18 +36,19 @@ export async function generateStaticParams() {
   // PGlite allows one process per data folder, and dev runs this in a separate worker beside the server: a second
   // connection failed there and once damaged the local database. Dev renders every page on request anyway.
   if (process.env.NODE_ENV === "development" && !process.env.DATABASE_URL) return [{ slug: "__none" }];
-  const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
-  const slugs = [...new Set([...buy, ...lease].map((e) => e.slug))];
+  const pools = await Promise.all(MODES.map((m) => searchEntries(m)));
+  const slugs = [...new Set(pools.flat().map((e) => e.slug))];
   return slugs.length ? slugs.map((slug) => ({ slug })) : [{ slug: "__none" }];
 }
 
 type Listing = NonNullable<Awaited<ReturnType<typeof publicListing>>>;
 type Search = PageProps<"/properties/[slug]">["searchParams"];
 
-/** Sale or lease terms: the page shows the one asked for, when the property is offered both ways. */
+/** Sale, lease or share terms: the page shows the one asked for, when the property is offered more than one way. */
 async function modeOf(l: Listing, searchParams: Search): Promise<Mode> {
   const asked = (await searchParams).mode;
-  return l.forSale && l.forLease ? (asked === "lease" ? "lease" : "buy") : l.forSale ? "buy" : "lease";
+  const ways = waysOf(l);
+  return ways.find((w) => w === asked) ?? ways[0];
 }
 const enquiry = (l: Listing, mode: Mode, kind: string) => `/contact?ref=${ref(l.refNo)}&mode=${mode}&kind=${kind}`;
 
@@ -87,7 +88,7 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
           <div className="min-w-0 [flex:1_1_28rem]">
             <div data-no-overlap className="flex flex-wrap items-center gap-2">
               <StatusBadge status={l.status as ListingStatus} />
-              <OfferBadge offer={offerOf(l.forSale, l.forLease)} />
+              <OfferBadge offer={offerOf(l.forSale, l.forLease, l.forShare)} />
               <HeartButton slug={l.slug} title={l.title} className="size-10 bg-surface-subtle" />
             </div>
             {/* on phones the title follows the screen width, so an 18-letter place name still fits whole on one line at 320 px */}
@@ -98,7 +99,7 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
               <PhonePrice l={l} searchParams={searchParams} />
             </Suspense>
           </div>
-          {l.forSale && l.forLease && (
+          {waysOf(l).length > 1 && (
             <Suspense fallback={<div className="h-12 w-56" />}>
               <Switch l={l} searchParams={searchParams} />
             </Suspense>
@@ -190,11 +191,12 @@ type Part = { l: Listing; searchParams: Search };
 
 async function Crumb({ l, searchParams }: Part) {
   const mode = await modeOf(l, searchParams);
-  return <Link href={`/${mode}`} className="hover:underline">{mode === "buy" ? "Buy" : "Lease"}</Link>;
+  return <Link href={MODE_INFO[mode].path} className="hover:underline">{MODE_INFO[mode].label}</Link>;
 }
 
 async function Switch({ l, searchParams }: Part) {
-  return <ModeSwitch value={await modeOf(l, searchParams)} hrefs={{ buy: `?mode=buy`, lease: `?mode=lease` }} label="Show sale or lease terms" />;
+  const hrefs = Object.fromEntries(waysOf(l).map((m) => [m, `?mode=${m}`]));
+  return <ModeSwitch value={await modeOf(l, searchParams)} hrefs={hrefs} label="Show the terms for each way to take it" />;
 }
 
 async function PhonePrice({ l, searchParams }: Part) {
@@ -204,12 +206,12 @@ async function PhonePrice({ l, searchParams }: Part) {
 async function PriceCard({ l, searchParams }: Part) {
   const [mode, contacts] = await Promise.all([modeOf(l, searchParams), siteContacts()]);
   const price = formatPrice(priceFor(l, mode));
-  const terms = mode === "buy" ? l.saleTerms : l.leaseTerms;
+  const terms = mode === "buy" ? l.saleTerms : mode === "lease" ? l.leaseTerms : l.shareTerms;
   const yearly = mode === "lease" && l.rentPeriod === "month" && l.rentYearly ? formatPrice({ amount: l.rentYearly / 100, currency: l.currency, period: "year" }) : null;
   const whatsapp = contacts.whatsapp && `https://wa.me/${contacts.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello Citrine, I'd like to know more about ${ref(l.refNo)}, ${l.title}.`)}`;
   return (
     <section aria-labelledby="price" className="on-photo pv-dark rounded-card p-8 shadow-lg ring-1 ring-[var(--pv-rule)]">
-      <h2 id="price" className="font-ui text-ui text-white/75">{mode === "buy" ? "Sale · asking price" : "Lease · rent"}</h2>
+      <h2 id="price" className="font-ui text-ui text-white/75">{mode === "buy" ? "Sale · asking price" : mode === "lease" ? "Lease · rent" : "Own a part · price of a share"}</h2>
       <p data-price className="mt-2 font-heading text-h2 text-[var(--pv-gold-hi)] [overflow-wrap:anywhere]">{price}</p>
       {yearly && <p className="mt-1 font-ui text-ui text-white/75">{yearly}</p>}
       {terms && <p className="mt-5 font-body text-body-sm text-white/80">{terms}</p>}

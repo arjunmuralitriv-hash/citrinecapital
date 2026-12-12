@@ -10,26 +10,28 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { formatArea } from "@/lib/area";
 import type { Entry } from "@/lib/listings";
 import { formatCompact, formatPrice } from "@/lib/price";
-import { LEASE_LABEL, pricePerKey, SETTING_LABEL, type Mode } from "@/lib/search";
+import { LEASE_LABEL, MODE_INFO, MODES, pricePerKey, SETTING_LABEL, type Mode } from "@/lib/search";
 import { COMPARE_MAX, notes, shortlist } from "./stores";
 
 /** Up to three shortlisted properties side by side; the shortlist lives on this device, so the page is built in the browser. */
-export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
+export function CompareView({ pools }: { pools: Record<Mode, Entry[]> }) {
   const params = useSearchParams();
-  const [mode, setMode] = useState<Mode>(params.get("m") === "lease" ? "lease" : "buy");
+  const [mode, setMode] = useState<Mode>(MODES.find((m) => m === params.get("m")) ?? "buy");
   const own = shortlist.use();
   // a shortlist someone shared (Airbnb's shared wishlists): the slugs travel in the link, never their notes
   // only slugs of published listings count: a stale or edited link can't put anything else in the visitor's shortlist
-  const known = new Set([...buy, ...lease].map((e) => e.slug));
+  const known = new Set(MODES.flatMap((m) => pools[m].map((e) => e.slug)));
   const shared = params.get("s")?.split(",").filter((s) => known.has(s)).slice(0, 24) ?? null;
   const list = shared ?? own;
   const mine = notes.use();
   const [copied, setCopied] = useState(false);
   const [diffOnly, setDiffOnly] = useState(false);
-  const pool = mode === "buy" ? buy : lease;
+  const pool = pools[mode];
   const all = list.flatMap((s) => pool.find((e) => e.slug === s) ?? []);
   const shown = all.slice(0, COMPARE_MAX);
-  const other = (mode === "buy" ? lease : buy).filter((e) => list.includes(e.slug)).length;
+  // shortlisted properties offered another way only (a property offered several ways is in each of their lists)
+  const elsewhere = MODES.filter((m) => m !== mode).map((m) => [m, pools[m].filter((e) => list.includes(e.slug) && !pool.some((p) => p.slug === e.slug)).length] as const).filter(([, c]) => c);
+  const other = elsewhere.reduce((a, [, c]) => a + c, 0);
   const share = async () => {
     const url = `${location.origin}/compare?m=${mode}&s=${all.map((e) => e.slug).join(",")}`;
     if (navigator.share) { try { await navigator.share({ title: "A shortlist from Citrine Capitals", url }); } catch {} return; }
@@ -44,7 +46,7 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
     ["Type", (e) => (e.type === "resort" ? "Resort" : "Hotel")],
     ["Setting", (e) => e.settings.map((s) => SETTING_LABEL[s]).join(", ")],
     ["Keys", (e) => e.keys],
-    [mode === "buy" ? "Asking price" : "Rent", (e) => formatPrice(e.card.price)],
+    [mode === "buy" ? "Asking price" : mode === "lease" ? "Rent" : "Price of a share", (e) => formatPrice(e.card.price)],
     ...(mode === "buy" ? [["Price per key", (e: Entry) => { const p = pricePerKey(e); return p === null ? null : formatCompact(p, e.currency); }] as [string, (e: Entry) => React.ReactNode]] : []),
     ...(mode === "lease" ? [
       ["Lease model", (e: Entry) => (e.leaseModel ? LEASE_LABEL[e.leaseModel] : null)],
@@ -72,14 +74,14 @@ export function CompareView({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
           <Link href={`/compare?m=${mode}`} className="text-link">See my own shortlist</Link>
         </div>
       )}
-      <ModeSwitch value={mode} onChange={setMode} label="Compare properties for sale or to lease" className="mt-8" />
+      <ModeSwitch value={mode} onChange={setMode} label="Compare properties for sale, to lease or to own in part" className="mt-8" />
       {shown.length === 0 ? (
         <div className="mt-10 max-w-prose">
           <p className="font-body text-body-lg text-fg-secondary">
-            {other ? `Your shortlist has ${other === 1 ? "1 property" : `${other} properties`} ${mode === "buy" ? "to lease" : "for sale"}. Switch above to compare ${other === 1 ? "it" : "them"}.` : "Nothing shortlisted yet. Tap the heart on any property to keep it here."}
+            {other ? `Your shortlist has ${other === 1 ? "1 property" : `${other} properties`} ${elsewhere.map(([m]) => MODE_INFO[m].noun).join(" or ")}. Switch above to compare ${other === 1 ? "it" : "them"}.` : "Nothing shortlisted yet. Tap the heart on any property to keep it here."}
           </p>
-          <Link href={mode === "buy" ? "/buy" : "/lease"} className={`${buttonVariants({ variant: "secondary" })} mt-6`}>
-            {mode === "buy" ? "Browse properties for sale" : "Browse properties to lease"}
+          <Link href={MODE_INFO[mode].path} className={`${buttonVariants({ variant: "secondary" })} mt-6`}>
+            Browse properties {MODE_INFO[mode].noun}
           </Link>
         </div>
       ) : (

@@ -5,27 +5,28 @@ import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import type { Entry } from "@/lib/listings";
-import { DEFAULTS, search, SETTING_LABEL, SETTINGS, SIZE_BANDS, toQuery, type Filters, type Mode } from "@/lib/search";
+import { DEFAULTS, MODE_INFO, search, SETTING_LABEL, SETTINGS, SIZE_BANDS, toQuery, type Filters, type Mode } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
 type Option = { key: string; label: string; note?: string; patch: Partial<Filters> & { mode?: Mode } };
 
 /** "Help me find a property": four questions, each option showing how many properties it leaves; ends on the filtered list. */
-export function Finder({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
+export function Finder({ pools }: { pools: Record<Mode, Entry[]> }) {
   const [mode, setMode] = useState<Mode | null>(null);
   const [f, setF] = useState<Filters>(DEFAULTS);
   const [step, setStep] = useState(0);
-  const pool = (m: Mode) => (m === "buy" ? buy : lease);
+  const pool = (m: Mode) => pools[m];
   const n = (m: Mode, next: Filters) => search(pool(m), next, m).results.length;
   const m = mode ?? "buy";
   const countries = [...new Set(pool(m).map((e) => e.country))].sort();
 
   const steps: { q: string; multi?: boolean; options: Option[]; picked: (o: Option) => boolean }[] = [
     {
-      q: "Are you looking to buy or to lease?",
+      q: "Are you looking to buy, to lease or to own a part?",
       options: [
         { key: "buy", label: "Buy", note: "Hotels and resorts for sale", patch: { mode: "buy" } },
         { key: "lease", label: "Lease", note: "Properties to operate on lease", patch: { mode: "lease" } },
+        { key: "share", label: "Own a part", note: "A share in a hotel or resort", patch: { mode: "share" } },
       ],
       picked: (o) => o.patch.mode === mode,
     },
@@ -63,7 +64,7 @@ export function Finder({ buy, lease }: { buy: Entry[]; lease: Entry[] }) {
     if (s.multi) { setF(apply(o)); return; }
     setF(s.picked(o) ? { ...f, keysMin: undefined, keysMax: undefined } : apply(o));
   };
-  const href = mode ? `/${mode}${toQuery(f) ? `?${toQuery(f)}` : ""}` : "/buy";
+  const href = mode ? `${MODE_INFO[mode].path}${toQuery(f) ? `?${toQuery(f)}` : ""}` : "/buy";
 
   return (
     <div className="mt-10 max-w-3xl">

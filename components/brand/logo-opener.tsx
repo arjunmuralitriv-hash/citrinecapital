@@ -82,10 +82,13 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
           delay: 150 + (x / L) * 520 + Math.random() * 380, dur: 1100 + Math.random() * 450,
         });
       }
-      const t0 = performance.now();
+      // the timeline advances by at most two frames per frame: when the page beneath is busy loading, the opener waits
+      // rather than leaping ahead (a long frame used to skip a stretch of it)
+      let t = 0, last = performance.now();
 
       const frame = (now: number) => {
-        const t = now - t0;
+        t += Math.min(now - last, 34);
+        last = now;
         // 1. particles (no sparkle or twinkle: the user wants no shine, 2026-12-13)
         ctx.clearRect(0, 0, w, h);
         const fade = 1 - clamp((t - SOLID[0]) / (SOLID[1] - SOLID[0]));
@@ -96,7 +99,7 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
           for (const p of ps) {
             const e = outCubic(clamp((t - p.delay) / p.dur));
             if (e <= 0) continue;
-            const a = Math.round(Math.min(1, e * 1.4) * fade * 5) / 5;
+            const a = Math.round(Math.min(1, e * 1.4) * 10) / 10; // the fade-out is applied per batch below, so it is continuous
             if (!a) continue;
             const dx = p.tx - p.sx, dy = p.ty - p.sy, bend = Math.sin(Math.PI * e) * p.curl;
             const x = p.sx + dx * e - dy * bend, y = p.sy + dy * e + dx * bend, r = p.rad * (0.55 + 0.45 * e); // fine in flight, full as it lands
@@ -108,14 +111,14 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
           }
           for (const [key, path] of batch) {
             const [col, a] = key.split("|");
-            ctx.globalAlpha = Number(a);
+            ctx.globalAlpha = Number(a) * fade;
             ctx.fillStyle = col;
             ctx.fill(path);
           }
           ctx.globalAlpha = 1;
         }
         // 2. the solid logo, then gone around the butterfly
-        lg.style.opacity = String(clamp((t - SOLID[0]) / (SOLID[1] - SOLID[0])) * (1 - clamp((t - OPEN) / 350)));
+        lg.style.opacity = String(inOutCubic(clamp((t - SOLID[0]) / (SOLID[1] - SOLID[0]))) * (1 - inOutCubic(clamp((t - OPEN) / 500))));
 
         // 3. the butterfly as a window, then the flight through it
         if (t >= OPEN) {
@@ -127,6 +130,9 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
           vl.style.setProperty("mask-size", size); vl.style.setProperty("-webkit-mask-size", size);
           vl.style.setProperty("mask-position", pos); vl.style.setProperty("-webkit-mask-position", pos);
           vl.dataset.open = "";
+          // the lockup flies with its butterfly while it fades, so the window and the logo never part
+          lg.style.transformOrigin = `${fx - lx}px ${fy - ly}px`;
+          lg.style.transform = `translate(${cx - fx}px, ${cy - fy}px) scale(${s})`;
         }
         if (t >= ZOOM[1]) return finish();
         raf = requestAnimationFrame(frame);

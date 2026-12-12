@@ -183,8 +183,7 @@
    slip down behind their masks, then the panel draws in to a compact pill, then the menu button rises in from the right;
    back at the top it plays in reverse. The menu opens the same panel downward, its links clearing from a blur one by one. */
 .pv-nav { --pv-nav-h: var(--nav-height-mobile); position: sticky; top: 0; z-index: 40; height: var(--pv-nav-h); pointer-events: none;
-  padding: calc((var(--pv-nav-h) - 3.75rem) / 2) clamp(0.75rem, 2.5vw, 1.25rem) 0; background: var(--pv-onyx); transition: background-color 500ms var(--pv-ease); }
-.pv-nav[data-scrolled] { background: transparent; }
+  padding: calc((var(--pv-nav-h) - 3.75rem) / 2) clamp(0.75rem, 2.5vw, 1.25rem) 0; } /* no band behind it: only the floating panel (user, 2026-12-13) */
 .pv-nav-panel { pointer-events: auto; width: 100%; max-width: 84rem; margin-inline: auto; border-radius: 0.875rem; color: var(--pv-ivory);
   background: rgb(var(--glass-dark) / var(--glass-dark-a)); -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
   box-shadow: var(--pv-nav-rim); transition: max-width 500ms var(--pv-ease) 150ms; }

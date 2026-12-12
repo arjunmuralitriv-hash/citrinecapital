@@ -20,7 +20,7 @@ export const listingSetting = pgEnum("listing_setting", SETTINGS);
 export const leaseModel = pgEnum("lease_model", LEASE_MODELS);
 export const areaUnit = pgEnum("area_unit", ["sqm", "sqft", "acre", "hectare", "cent"]);
 export const leadKind = pgEnum("lead_kind", ["enquiry", "viewing", "documents", "general"]);
-export const leadMode = pgEnum("lead_mode", ["buy", "lease"]);
+export const leadMode = pgEnum("lead_mode", ["buy", "lease", "share"]);
 export const leadStage = pgEnum("lead_stage", ["new", "contacted", "qualified", "nda_signed", "viewing", "offer", "won", "lost"]);
 export const submissionState = pgEnum("submission_state", ["new", "contacted", "converted", "declined"]);
 export const documentAccess = pgEnum("document_access", ["public", "nda"]);
@@ -120,6 +120,7 @@ export const listing = pgTable("listing", {
   type: listingType("type").notNull(),
   forSale: boolean("for_sale").notNull().default(false),
   forLease: boolean("for_lease").notNull().default(false),
+  forShare: boolean("for_share").notNull().default(false), // a share (part ownership) can be arranged (user, 2026-12-13)
   status: listingStatus("status").notNull().default("draft"),
   confidential: boolean("confidential").notNull().default(false), // Release 2
   title: text("title").notNull(), // the public title
@@ -150,6 +151,7 @@ export const listing = pgTable("listing", {
   leaseModel: leaseModel("lease_model"),
   leaseMinYears: smallint("lease_min_years"),
   saleTerms: text("sale_terms"),
+  shareTerms: text("share_terms"), // how a share would work, in words; no share prices are stored
   description: text("description").notNull().default(""), // sanitised HTML
   highlights: text("highlights").array().notNull().default(sql`'{}'::text[]`),
   usps: jsonb("usps").$type<Usp[]>().notNull().default(sql`'[]'::jsonb`), // "Why this property", in order
@@ -163,7 +165,7 @@ export const listing = pgTable("listing", {
     sql`to_tsvector('simple', coalesce(title, '') || ' ' || coalesce(city, '') || ' ' || coalesce(region, '') || ' ' || country)`,
   ),
 }, (t) => [
-  check("listing_offered", sql`${t.forSale} or ${t.forLease}`),
+  check("listing_offered", sql`${t.forSale} or ${t.forLease} or ${t.forShare}`),
   check("listing_currency", sql`${t.currency} ~ '^[A-Z]{3}$'`),
   check("listing_money", sql`coalesce(${t.salePrice}, 0) >= 0 and coalesce(${t.rent}, 0) >= 0`),
   check("listing_rent_period", sql`(${t.rent} is null) = (${t.rentPeriod} is null)`),
@@ -275,6 +277,7 @@ export const interestProfile = pgTable("interest_profile", {
   email: text("email").notNull(),
   buy: boolean("buy").notNull().default(false),
   lease: boolean("lease").notNull().default(false),
+  share: boolean("share").notNull().default(false), // wants to own part of a property
   countries: text("countries").array().notNull().default(sql`'{}'::text[]`),
   regions: text("regions").array().notNull().default(sql`'{}'::text[]`),
   currency: text("currency"),

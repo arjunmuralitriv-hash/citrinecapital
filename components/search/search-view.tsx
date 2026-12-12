@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { Entry } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
-import { activeCount, search, SORTS, toQuery, type Filters, type Mode, type Sort } from "@/lib/search";
+import { activeCount, MODE_INFO, search, SORTS, toQuery, type Filters, type Mode, type Sort } from "@/lib/search";
 import { cn } from "@/lib/utils";
 import {
   AmenityGroup, BudgetGroup, LandGroup, LeaseGroup, SettingGroup, SizeGroup, StatusGroup, TypeGroup, WhereGroup, type GroupProps,
@@ -22,12 +22,13 @@ import { CompareDock, Facts, HeartButton, RecentStrip, ResultRow } from "./resul
 import { useFilters } from "./use-filters";
 import { Result, Results } from "@/components/motion/motion";
 
-const GROUPS: { key: string; label: (m: Mode) => string; active: (f: Filters) => boolean; C: (p: GroupProps) => React.ReactNode; only?: Mode; wide?: boolean }[] = [
+const GROUPS: { key: string; label: (m: Mode) => string; active: (f: Filters) => boolean; C: (p: GroupProps) => React.ReactNode; only?: Mode; not?: Mode; wide?: boolean }[] = [
+  // shares carry no price on the site, so there is nothing to filter by budget
   { key: "where", label: () => "Where", active: (f) => !!(f.country?.length || f.region?.length), C: WhereGroup },
   { key: "type", label: () => "Hotel or resort", active: (f) => !!f.type?.length, C: TypeGroup },
   { key: "setting", label: () => "Setting", active: (f) => !!f.setting?.length, C: SettingGroup },
   { key: "size", label: () => "Keys", active: (f) => f.keysMin !== undefined || f.keysMax !== undefined, C: SizeGroup, wide: true },
-  { key: "budget", label: (m) => (m === "buy" ? "Price" : "Rent"), active: (f) => f.priceMin !== undefined || f.priceMax !== undefined || f.ppkMax !== undefined || !f.onRequest, C: BudgetGroup, wide: true },
+  { key: "budget", label: (m) => (m === "buy" ? "Price" : "Rent"), active: (f) => f.priceMin !== undefined || f.priceMax !== undefined || f.ppkMax !== undefined || !f.onRequest, C: BudgetGroup, wide: true, not: "share" },
   { key: "lease", label: () => "Lease terms", active: (f) => !!f.lease?.length || f.termMax !== undefined, C: LeaseGroup, only: "lease" },
   { key: "land", label: () => "Land", active: (f) => f.landMin !== undefined, C: LandGroup },
   { key: "amenity", label: () => "Amenities", active: (f) => !!f.amenity?.length, C: AmenityGroup },
@@ -76,7 +77,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
   const n = activeCount(filters);
   const query = toQuery(filters);
   const props: GroupProps = { filters, set, facets, mode, areaUnit };
-  const groups = GROUPS.filter((g) => !g.only || g.only === mode);
+  const groups = GROUPS.filter((g) => (!g.only || g.only === mode) && g.not !== mode);
   const onQ = useCallback((q?: string) => set({ q }), [set]);
   const resultKey = results.map((r) => r.slug).join(); // the map refits only when the set of results changes
   // Airbnb found most people click only one or two pins: the first few results in the chosen order get a labelled
@@ -161,7 +162,7 @@ export function SearchView({ entries, mode }: { entries: Entry[]; mode: Mode }) 
 
       <div data-no-overlap className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <p className="font-ui text-ui text-fg-secondary" aria-live="polite" aria-atomic="true">
-          {count} {mode === "buy" ? "for sale" : "to lease"}{n ? " match" : ""}
+          {count} {MODE_INFO[mode].noun}{n ? " match" : ""}
         </p>
         <div data-no-overlap className="flex flex-wrap items-center gap-3">
           <Select value={filters.sort} onValueChange={(sort) => set({ sort: sort as Sort })}>

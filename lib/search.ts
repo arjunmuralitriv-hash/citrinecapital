@@ -20,7 +20,22 @@ export const SIZE_BANDS = [
 ] as const;
 export const SORTS = { new: "Newest", "price-asc": "Price, low to high", "price-desc": "Price, high to low", ppk: "Price per key", keys: "Most keys", land: "Largest land" } as const;
 export type Sort = keyof typeof SORTS;
-export type Mode = "buy" | "lease";
+export type Mode = "buy" | "lease" | "share"; // share: owning a part of the property (user, 2026-12-13)
+export const MODES = ["buy", "lease", "share"] as const;
+
+/** How a property is offered, in words: "For sale", "To lease", "Share available", or "For sale, lease or share". */
+export type Offer = string;
+export function offerOf(forSale: boolean, forLease: boolean, forShare = false): Offer {
+  const ways = [forSale && "sale", forLease && "lease", forShare && "share"].filter((w): w is string => Boolean(w));
+  if (ways.length === 1) return { sale: "For sale", lease: "To lease", share: "Share available" }[ways[0]]!;
+  return `For ${ways.slice(0, -1).join(", ")} or ${ways.at(-1)}`;
+}
+/** What each way of taking a property is called, where it is browsed, and how its count reads ("6 for sale"). */
+export const MODE_INFO: Record<Mode, { label: string; path: string; noun: string; title: string; price: string }> = {
+  buy: { label: "Buy", path: "/buy", noun: "for sale", title: "Hotels and resorts for sale", price: "Price" },
+  lease: { label: "Lease", path: "/lease", noun: "to lease", title: "Hotels and resorts to lease", price: "Rent" },
+  share: { label: "Own a part", path: "/own-a-part", noun: "to own in part", title: "Own part of a hotel or resort", price: "Price" },
+};
 
 /** Why a property stands out (client meeting, 11 Dec): a short line, with the distance or travel time when it names a place
  * ("Technopark IT campus", "4 km"). Entered by staff from the owner's or client's own information, never generated. */

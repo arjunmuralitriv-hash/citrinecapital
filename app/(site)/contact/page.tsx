@@ -4,7 +4,7 @@ import { Section } from "@/components/brand/section";
 import { ContactForm } from "@/components/site/contact-form";
 import { Contacts } from "@/components/site/contacts";
 import { KINDS, refNumber } from "@/lib/enquiry";
-import { listingByRef } from "@/lib/listings";
+import { listingByRef, waysOf } from "@/lib/listings";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -51,7 +51,7 @@ async function Body({ searchParams }: { searchParams: Search }) {
   const listing = l && { title: l.title, slug: l.slug, ref: `CC-${String(l.refNo).padStart(4, "0")}` };
   const kind = (one("kind") ?? "") in KINDS ? (one("kind") as keyof typeof KINDS) : "enquiry";
   const asked = one("mode");
-  const mode = l ? ((asked === "lease" && l.forLease) || !l.forSale ? "lease" : "buy") : undefined;
+  const mode = l ? (waysOf(l).find((w) => w === asked) ?? waysOf(l)[0]) : undefined;
   return (
     <>
       <Intro listing={listing} />

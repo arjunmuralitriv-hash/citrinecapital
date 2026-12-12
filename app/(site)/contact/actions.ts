@@ -6,7 +6,7 @@ import TeamEmail from "@/emails/owner-submission";
 import { getDb, t } from "@/lib/db";
 import { EnquiryInput, KINDS, refNumber } from "@/lib/enquiry";
 import { sendEmail } from "@/lib/email/send";
-import { listingByRef } from "@/lib/listings";
+import { listingByRef, waysOf } from "@/lib/listings";
 import { allow } from "@/lib/rate-limit";
 
 export type EnquiryState = { errors?: Record<string, string>; values?: Record<string, string> };
@@ -29,7 +29,7 @@ export async function sendEnquiry(_: EnquiryState, form: FormData): Promise<Enqu
   const n = refNumber(e.ref);
   const listing = n === null ? null : await listingByRef(n);
   const kind = listing ? (e.kind === "general" ? "enquiry" : e.kind) : "general";
-  const mode = listing ? ((e.mode === "lease" && listing.forLease) || !listing.forSale ? "lease" : "buy") : (e.mode ?? null);
+  const mode = listing ? (waysOf(listing).find((w) => w === e.mode) ?? waysOf(listing)[0]) : (e.mode ?? null);
 
   await db.insert(t.lead).values({
     name: e.name, email: e.email.toLowerCase(), phone: e.phone ?? null, company: e.company ?? null,
@@ -45,7 +45,7 @@ export async function sendEnquiry(_: EnquiryState, form: FormData): Promise<Enqu
       const lines: [string, string][] = [
         ["From", `${e.name}${e.company ? `, ${e.company}` : ""}`], ["Email", e.email], ...(e.phone ? [["Phone", e.phone] as [string, string]] : []),
         ["Request", what],
-        ...(listing ? [["Property", `${listing.title} (CC-${String(listing.refNo).padStart(4, "0")}), ${mode === "lease" ? "to lease" : "to buy"}`] as [string, string]] : []),
+        ...(listing ? [["Property", `${listing.title} (CC-${String(listing.refNo).padStart(4, "0")}), ${mode === "lease" ? "to lease" : mode === "share" ? "to own in part" : "to buy"}`] as [string, string]] : []),
         ...(kind === "viewing" && e.dates ? [["Preferred dates", e.dates] as [string, string]] : []),
         ...(e.message ? [["Message", e.message] as [string, string]] : []),
       ];

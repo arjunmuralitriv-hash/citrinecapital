@@ -23,19 +23,19 @@ export const photosFor = (slug: string): string[] => (PHOTOS[slug] ? [PHOTOS[slu
 import type { LeaseModel, Setting } from "../lib/search.ts";
 type Status = "draft" | "live" | "under_offer" | "sold" | "leased";
 export type SampleListing = {
-  slug: string; type: "hotel" | "resort"; forSale?: boolean; forLease?: boolean; status: Status; daysAgo: number;
+  slug: string; type: "hotel" | "resort"; forSale?: boolean; forLease?: boolean; forShare?: boolean; status: Status; daysAgo: number;
   title: string; country: string; region: string; city: string; lat: number; lng: number; airportKm: number;
   keys: number; builtAreaM2: number; landAreaM2: number; areaUnit: "sqm" | "acre" | "hectare"; yearBuilt: number;
   classification?: string; amenities: string[]; settings: Setting[]; currency: string;
   leaseModel?: LeaseModel; leaseMinYears?: number;
   salePrice?: number; rent?: number; rentPeriod?: "month" | "year";
-  saleTerms?: string; leaseTerms?: string; highlights: string[]; about: string;
+  saleTerms?: string; leaseTerms?: string; shareTerms?: string; highlights: string[]; about: string;
   usps?: { text: string; distance?: string }[];
 };
 
 export const LISTINGS: SampleListing[] = [
   {
-    slug: "sample-cliffside-beach-resort", type: "resort", forSale: true, status: "live", daysAgo: 6,
+    slug: "sample-cliffside-beach-resort", type: "resort", forSale: true, forShare: true, status: "live", daysAgo: 6,
     title: "Cliffside beach resort with sea-view villas", country: "India", region: "Kerala", city: "Varkala",
     lat: 8.7379, lng: 76.7163, airportKm: 42, keys: 48, builtAreaM2: 6200, landAreaM2: 20234, areaUnit: "acre", yearBuilt: 2014,
     classification: "4-star", amenities: ["Pool", "Spa", "Beach access", "Restaurant", "Event lawn"], settings: ["beach"], currency: "INR",
@@ -100,7 +100,7 @@ export const LISTINGS: SampleListing[] = [
     about: "A resort on its own bay, with villas in the rainforest above the beach.",
   },
   {
-    slug: "sample-mallorca-finca-hotel", type: "hotel", forSale: true, forLease: true, status: "live", daysAgo: 2,
+    slug: "sample-mallorca-finca-hotel", type: "hotel", forSale: true, forLease: true, forShare: true, shareTerms: "A minority share can be arranged alongside the current owners; terms on request.", status: "live", daysAgo: 2,
     title: "Finca hotel among olive groves", country: "Spain", region: "Balearic Islands", city: "Mallorca",
     lat: 39.6953, lng: 2.9131, airportKm: 35, keys: 24, builtAreaM2: 2900, landAreaM2: 120000, areaUnit: "hectare", yearBuilt: 1750,
     amenities: ["Pool", "Restaurant", "Olive groves", "Event courtyard"], settings: ["heritage", "hills"], leaseModel: "fixed_rent", leaseMinYears: 20, currency: "EUR",

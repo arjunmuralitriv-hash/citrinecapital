@@ -2,9 +2,9 @@ import "server-only";
 import { and, count, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
 import { getDb, t } from "@/lib/db";
 import { formatPrice } from "@/lib/price";
-import { placeOf, priceFor } from "@/lib/listings";
+import { placeOf, priceFor, waysOf } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
-import { parseFilters } from "@/lib/search";
+import { MODE_INFO, MODES, parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
 import { criteriaOf, placeOfFacts } from "@/lib/owner-draft";
 
@@ -17,7 +17,7 @@ export async function listingRows(): Promise<ListingRow[]> {
     ref: `CC-${String(l.refNo).padStart(4, "0")}`, slug: l.slug, title: l.title, place: placeOf(l),
     status: statusLabel(l.status as ListingStatus),
     offered: [l.forSale && "Sale", l.forLease && "Lease"].filter(Boolean).join(" · "),
-    keys: l.keys, price: formatPrice(priceFor(l, l.forSale ? "buy" : "lease")), updated: day(l.updatedAt),
+    keys: l.keys, price: formatPrice(priceFor(l, waysOf(l)[0])), updated: day(l.updatedAt),
   }));
 }
 
@@ -28,7 +28,7 @@ export type LeadRow = { name: string; company: string; listing: string; kind: st
 export async function leadRows(): Promise<LeadRow[]> {
   const rows = await (await getDb()).select({ l: t.lead, title: t.listing.title }).from(t.lead).leftJoin(t.listing, eq(t.lead.listingId, t.listing.id)).orderBy(desc(t.lead.createdAt));
   return rows.map(({ l, title }) => ({
-    name: l.name, company: l.company ?? "", listing: title ?? "General enquiry", kind: KIND[l.kind], mode: l.mode === "lease" ? "Lease" : l.mode === "buy" ? "Buy" : "",
+    name: l.name, company: l.company ?? "", listing: title ?? "General enquiry", kind: KIND[l.kind], mode: l.mode ? MODE_INFO[l.mode].label : "",
     stage: STAGE[l.stage], followUp: day(l.followUpAt), received: day(l.createdAt),
   }));
 }
@@ -50,9 +50,9 @@ export async function dashboardFigures() {
 /** A stored search query ("mode=buy&region=…") in the words the search chips use. */
 function describe(search: string | null) {
   const q = new URLSearchParams(search ?? "");
-  const mode = q.get("mode") === "lease" ? "lease" : "buy";
+  const mode = MODES.find((m) => m === q.get("mode")) ?? "buy";
   const words = chipsFor(parseFilters(q), mode, "hectare").map((c) => c.label).join(" · ");
-  return { mode: mode === "buy" ? "Buy" : "Lease", what: words || "Anything" };
+  return { mode: MODE_INFO[mode].label, what: words || "Anything" };
 }
 
 export type MissRow = { mode: string; what: string; count: number; last: string };
@@ -68,7 +68,7 @@ export async function demandRows(): Promise<{ misses: MissRow[]; interest: Inter
     misses: misses.map((m) => ({ ...describe(m.search), count: m.count, last: day(m.lastAt) })),
     interest: interest.map((i) => ({
       name: i.name, email: i.email, received: day(i.createdAt),
-      ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease"].filter(Boolean).join(" · "), what: [...i.regions, ...i.countries].join(", ") || "Anything" }),
+      ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease", i.share && "Own a part"].filter(Boolean).join(" · "), what: [...i.regions, ...i.countries].join(", ") || "Anything" }),
     })),
   };
 }

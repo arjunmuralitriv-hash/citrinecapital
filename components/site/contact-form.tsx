@@ -11,7 +11,7 @@ import { shake } from "@/lib/feedback";
 type Listing = { title: string; ref: string; slug: string } | null;
 
 /** The contact form: a general message, or a request about the property the visitor came from. Works without JavaScript. */
-export function ContactForm({ listing, kind: initialKind, mode }: { listing: Listing; kind: keyof typeof KINDS; mode?: "buy" | "lease" }) {
+export function ContactForm({ listing, kind: initialKind, mode }: { listing: Listing; kind: keyof typeof KINDS; mode?: "buy" | "lease" | "share" }) {
   const [state, action, pending] = useActionState<EnquiryState, FormData>(sendEnquiry, {});
   const [kind, setKind] = useState(initialKind);
   const typed = state.values?.kind as keyof typeof KINDS | undefined;
@@ -38,7 +38,7 @@ export function ContactForm({ listing, kind: initialKind, mode }: { listing: Lis
           <div className="rounded-card bg-surface-subtle p-5 font-ui text-ui">
             <span className="text-fg-secondary">About </span>
             <Link href={`/properties/${listing.slug}${mode ? `?mode=${mode}` : ""}`} className="font-medium underline-offset-4 hover:underline [overflow-wrap:anywhere]">{listing.title}</Link>
-            <span className="text-fg-secondary"> · <span className="whitespace-nowrap">{listing.ref}</span>{mode ? <> · <span className="whitespace-nowrap">{mode === "buy" ? "to buy" : "to lease"}</span></> : null}</span>
+            <span className="text-fg-secondary"> · <span className="whitespace-nowrap">{listing.ref}</span>{mode ? <> · <span className="whitespace-nowrap">{mode === "buy" ? "to buy" : mode === "lease" ? "to lease" : "to own in part"}</span></> : null}</span>
           </div>
           <fieldset className="grid gap-2">
             <legend className="mb-1.5 font-ui text-ui font-medium">You would like to</legend>

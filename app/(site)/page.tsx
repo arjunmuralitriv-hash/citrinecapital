@@ -8,7 +8,7 @@ import { LogoOpener } from "@/components/brand/logo-opener";
 import { Section } from "@/components/brand/section";
 import { Button } from "@/components/ui/button";
 import { searchEntries, type Entry } from "@/lib/listings";
-import { SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
+import { MODE_INFO, SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
 import { heroSlides } from "@/lib/slides";
 
 const HOW = [
@@ -18,7 +18,7 @@ const HOW = [
 ] as const;
 
 
-const count = (n: number, mode: Mode) => (n === 1 ? "1 property" : `${n} properties`) + (mode === "buy" ? " for sale" : " to lease");
+const count = (n: number, mode: Mode) => `${n === 1 ? "1 property" : `${n} properties`} ${MODE_INFO[mode].noun}`;
 
 /** Ways into search, built from what is listed: a tile appears only when it leads somewhere. */
 function exploreTiles(buy: Entry[], lease: Entry[]) {
@@ -38,13 +38,14 @@ function exploreTiles(buy: Entry[], lease: Entry[]) {
 }
 
 export default async function Home() {
-  const [buy, lease] = await Promise.all([searchEntries("buy"), searchEntries("lease")]);
+  const [buy, lease, share] = await Promise.all([searchEntries("buy"), searchEntries("lease"), searchEntries("share")]);
   // A property offered both ways appears once, with its sale card
   const selection = [...buy, ...lease.filter((e) => !buy.some((x) => x.slug === e.slug))].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 12);
   const { settings, regions, sizes } = exploreTiles(buy, lease);
   const choices = [
     { mode: "buy" as const, title: "Hotels to own", n: buy.length },
     { mode: "lease" as const, title: "Hotels to lease", n: lease.length },
+    { mode: "share" as const, title: "Own a part", n: share.length },
   ];
   return (
     <>
@@ -52,7 +53,7 @@ export default async function Home() {
       <noscript><style>{".pv-opener{display:none}"}</style></noscript>
       <LogoOpener />
       {/* The listings themselves are the first screen, one at a time; the statement and the two ways in set large across them */}
-      <HeroReel slides={heroSlides(buy, lease)} transition="aperture" className="min-h-[calc(100svh-72px)] lg:min-h-[calc(100svh-76px)]">
+      <HeroReel slides={heroSlides(buy, lease)} transition="aperture" className="-mt-[var(--nav-height-mobile)] min-h-svh pt-[var(--nav-height-mobile)] lg:-mt-[var(--nav-height)] lg:pt-[var(--nav-height)]">
         <div>
           <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 0 } as React.CSSProperties}>
             Own or lease <br className="lg:hidden" />a hotel.
@@ -67,7 +68,7 @@ export default async function Home() {
               <ul data-no-overlap className="mt-7 flex flex-wrap gap-3">
                 {choices.map((c, k) => (
                   <li key={c.mode}>
-                    <Link href={`/${c.mode}`} className={`pv-btn ${k === 0 ? "pv-btn-gold" : "pv-glass"}`}>
+                    <Link href={MODE_INFO[c.mode].path} className={`pv-btn ${k === 0 ? "pv-btn-gold" : "pv-glass"}`}>
                       {c.title}{c.n > 0 && <span className="whitespace-nowrap opacity-70">· {c.n}</span>}
                     </Link>
                   </li>
@@ -142,7 +143,7 @@ export default async function Home() {
               <ul data-no-overlap className="mt-5 flex flex-wrap gap-3">
                 {(tiles as typeof regions).map((t) => (
                   <li key={t.href}>
-                    <Link href={t.href} className="inline-flex min-h-12 flex-wrap items-baseline gap-x-2 rounded-pill bg-surface-raised px-5 py-3 font-ui text-ui ring-1 ring-black/5 hover:ring-black/20">
+                    <Link href={t.href} className="inline-flex min-h-12 flex-wrap items-center justify-center gap-x-2 gap-y-1.5 rounded-pill bg-surface-raised px-5 py-3 font-ui text-ui ring-1 ring-black/5 hover:ring-black/20">
                       <span className="font-medium [overflow-wrap:anywhere]">{t.label}</span>
                       <span className="text-fg-secondary">{t.n}</span>
                     </Link>
