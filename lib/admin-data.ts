@@ -1,5 +1,6 @@
 import "server-only";
-import { and, count, desc, eq, gte, inArray, isNull, lte } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { getDb, t } from "@/lib/db";
 import { formatPrice } from "@/lib/price";
 import { placeOf, priceFor, waysOf } from "@/lib/listings";
@@ -8,6 +9,7 @@ import { MODE_INFO, MODES, parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
 import { criteriaOf, placeOfFacts } from "@/lib/owner-draft";
 import { fileSize } from "@/lib/vault-rules";
+import { activityLabel } from "@/lib/back-office";
 
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
 
@@ -160,3 +162,51 @@ export async function adminListing(refNo: number) {
   const [l] = await (await getDb()).select().from(t.listing).where(eq(t.listing.refNo, refNo));
   return l ? { id: l.id, slug: l.slug, title: l.title, ref: `CC-${String(l.refNo).padStart(4, "0")}`, status: statusLabel(l.status as ListingStatus), draft: l.status === "draft", place: placeOf(l), usps: l.usps } : null;
 }
+
+export type StaffRow = { id: string; name: string; email: string; role: "admin" | "agent"; removed: boolean; since: string };
+export type InviteRow = { id: string; email: string; role: "admin" | "agent"; expires: string; by: string };
+/** Everyone who can (or could) sign in, and the invitations nobody has used yet. */
+export async function teamRows(): Promise<{ staff: StaffRow[]; invites: InviteRow[] }> {
+  const db = await getDb();
+  const [staff, invites] = await Promise.all([
+    db.select().from(t.user).orderBy(t.user.name),
+    db.select({ i: t.invitation, by: t.user.name, byEmail: t.user.email }).from(t.invitation).leftJoin(t.user, eq(t.invitation.invitedBy, t.user.id))
+      .where(and(isNull(t.invitation.acceptedAt), isNull(t.invitation.revokedAt), gte(t.invitation.expiresAt, new Date()))).orderBy(desc(t.invitation.createdAt)),
+  ]);
+  return {
+    staff: staff.map((u) => ({ id: u.id, name: u.name, email: u.email, role: u.role === "admin" ? "admin" : "agent", removed: !!u.banned, since: day(u.createdAt) })),
+    invites: invites.map(({ i, by, byEmail }) => ({ id: i.id, email: i.email, role: i.role === "admin" ? "admin" : "agent", expires: day(i.expiresAt), by: by || byEmail || "the setup script" })),
+  };
+}
+
+export async function siteSettings() {
+  const [s] = await (await getDb()).select().from(t.setting);
+  return { phone: s?.phone ?? "", whatsapp: s?.whatsapp ?? "", email: s?.email ?? "", address: s?.address ?? "", notifyEmails: s?.notifyEmails ?? [] };
+}
+
+export type ActivityRow = { id: string; at: string; who: string; what: string; item: string; href: string | null };
+/** The latest 300 entries, newest first, each with the thing it touched named and linked where it still exists. */
+export async function activityRows(): Promise<ActivityRow[]> {
+  const target = alias(t.user, "target_user");
+  const rows = await (await getDb())
+    .select({ a: t.activityLog, who: t.user.name, whoEmail: t.user.email, ref: t.listing.refNo, title: t.listing.title, lead: t.lead.name, person: target.email })
+    .from(t.activityLog)
+    .leftJoin(t.user, eq(t.activityLog.actorId, t.user.id))
+    .leftJoin(t.listing, and(eq(t.activityLog.targetType, "listing"), sql`${t.listing.id}::text = ${t.activityLog.targetId}`))
+    .leftJoin(t.lead, and(eq(t.activityLog.targetType, "lead"), sql`${t.lead.id}::text = ${t.activityLog.targetId}`))
+    .leftJoin(target, and(eq(t.activityLog.targetType, "user"), eq(target.id, t.activityLog.targetId)))
+    .orderBy(desc(t.activityLog.at)).limit(300);
+  return rows.map(({ a, who, whoEmail, ref, title, lead, person }) => {
+    const refNo = ref === null ? null : `CC-${String(ref).padStart(4, "0")}`;
+    const [item, href] =
+      refNo ? [`${title} (${refNo})`, `/admin/listings/${refNo}`]
+      : lead ? [lead, `/admin/enquiries/${a.targetId}`]
+      : a.targetType === "owner_submission" ? ["Owner submission", "/admin/owners"]
+      : a.targetType === "invitation" ? [String((a.after as { email?: string } | null)?.email ?? "Invitation"), null]
+      : person ? [person, "/admin/team"]
+      : a.targetType === "setting" ? ["Settings", "/admin/settings"]
+      : ["No longer exists", null];
+    return { id: a.id, at: a.at.toISOString(), who: who || whoEmail || "Removed account", what: activityLabel(a.action), item, href };
+  });
+}
+

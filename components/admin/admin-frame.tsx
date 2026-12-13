@@ -1,5 +1,5 @@
 "use client";
-import { Building2Icon, FileInputIcon, InboxIcon, LayoutDashboardIcon, TrendingUpIcon } from "lucide-react";
+import { Building2Icon, FileInputIcon, HistoryIcon, InboxIcon, LayoutDashboardIcon, SettingsIcon, TrendingUpIcon, UsersIcon } from "lucide-react";
 import { AdminShell, type AdminNavItem } from "./admin-shell";
 import { can, type Role } from "@/lib/roles";
 
@@ -9,8 +9,9 @@ const NAV: (AdminNavItem & { adminOnly?: boolean })[] = [
   { label: "Enquiries", href: "/admin/enquiries", icon: InboxIcon },
   { label: "Owner submissions", href: "/admin/owners", icon: FileInputIcon },
   { label: "Demand", href: "/admin/demand", icon: TrendingUpIcon },
-  // Team, Settings (Admin only) and Activity return here when their pages are built (release plan, back office); until then
-  // they would open a 404
+  { label: "Team", href: "/admin/team", icon: UsersIcon, adminOnly: true },
+  { label: "Settings", href: "/admin/settings", icon: SettingsIcon, adminOnly: true },
+  { label: "Activity", href: "/admin/activity", icon: HistoryIcon },
 ];
 
 /** The back office frame for a signed-in staff member; Agents don't see Admin-only sections (the server refuses them too). */

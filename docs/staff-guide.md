@@ -1,6 +1,6 @@
 # Citrine Capitals back office: a short guide for staff
 
-This guide covers what you do day to day: enquiries (leads), USPs on listings, and the private document vault.
+This guide covers what you do day to day: enquiries (leads), USPs on listings and the private document vault, then the Activity page and, for Admins, Team and Settings.
 Last reviewed 13 December 2026.
 
 ## Signing in
@@ -10,7 +10,7 @@ Last reviewed 13 December 2026.
    for 15 minutes.
 3. On the Dashboard you can add a **passkey**, so next time you sign in with Face ID, Touch ID or your device PIN.
 
-Only invited people can sign in. If the link doesn't arrive, check spam, then ask an Admin to check your invitation.
+Only invited people can sign in. If the link doesn't arrive, check spam, then ask an Admin to look you up in **Team**.
 You stay signed in for a week on that device. On a shared computer, close the browser when you're done.
 
 ## Enquiries (leads)
@@ -52,6 +52,30 @@ NDAs, ID copies and similar files.
 - Every upload, download and deletion is recorded with who did it and when.
 
 Please don't download vault files to personal devices, or forward them, unless the deal needs it.
+
+## Activity
+
+**Activity** lists who did what and when, newest first: listing and USP changes, enquiry updates, documents added,
+downloaded or deleted, and team and settings changes. Click the item to open it. Use the search box to find a person,
+an action or a property. Nobody can edit or delete these entries.
+
+## Team (Admins only)
+
+- **Invite someone**: type their work email, choose **Agent** or **Admin**, press **Send invitation**. They get an
+  email pointing to the sign-in page; the invitation lasts 7 days. Until they sign in they are listed under
+  **Waiting to sign in**, where you can **Cancel invitation**.
+- **Agents** work on listings, enquiries, owner submissions and documents. **Admins** can also manage the team and
+  settings, and delete documents.
+- **Change a role**: choose the new role next to their name and press **Save role**.
+- **Remove access** when someone leaves. They are signed out straight away and can't sign in; their notes and history
+  stay. **Give access again** undoes it; they then sign in with an email link and add their passkey again.
+- You can't change your own role or access. Ask another Admin.
+
+## Settings (Admins only)
+
+- **On the website**: the phone, WhatsApp, email and address shown on the Contact page and each property page. Leave
+  one empty and the website leaves that button out. Changes show on the website as soon as you save.
+- **Who is emailed**: the addresses that get an email for every new enquiry and owner submission, one per line.
 
 ## If something goes wrong
 

@@ -37,9 +37,10 @@ function build(db: Db) {
       magicLink({
         expiresIn: 15 * 60,
         storeToken: "hashed",
-        // Send only to staff or invited emails; the response is the same either way, so emails can't be probed.
+        // Send only to staff with access or invited emails; the response is the same either way, so emails can't be probed.
         sendMagicLink: async ({ email, url }) => {
-          const known = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, email.toLowerCase())).limit(1);
+          const known = await db.select({ banned: schema.user.banned }).from(schema.user).where(eq(schema.user.email, email.toLowerCase())).limit(1);
+          if (known[0]?.banned) return; // access removed in Team: the link would be refused anyway
           if (!known.length && !(await openInvitationRole(db, email))) return;
           await sendEmail({ to: email, subject: "Your sign-in link", react: SignInEmail({ url, site: baseURL }) });
         },
