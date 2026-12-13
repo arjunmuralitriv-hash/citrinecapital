@@ -6,7 +6,7 @@ import { offerOf } from "@/components/brand/status-badge";
 import type { Mode } from "@/components/brand/mode-switch";
 import { getDb, t } from "@/lib/db";
 import type { Price } from "@/lib/price";
-import { SETTING_LABEL, type Item } from "@/lib/search";
+import { publicUsps, SETTING_LABEL, type Item } from "@/lib/search";
 
 const ON_SITE = ["live", "under_offer"] as const; // in the Buy and Lease lists
 const VIEWABLE = ["live", "under_offer", "sold", "leased"] as const; // a property page still answers once a deal is done
@@ -36,7 +36,7 @@ function toCard(l: Row, cover: Photo | undefined, mode: Mode): ListingCardProps 
   return {
     href: `/properties/${l.slug}${waysOf(l).length > 1 ? `?mode=${mode}` : ""}`,
     title: l.title, place: placeOf(l), keys: l.keys ?? undefined, mode, price: priceFor(l, mode), status: l.status as ListingCardProps["status"], offer: offerOf(l.forSale, l.forLease, l.forShare),
-    image: cover && { src: cover.url, alt: cover.alt }, usps: l.usps.slice(0, 2), // the top two on cards
+    image: cover && { src: cover.url, alt: cover.alt }, usps: publicUsps(l.usps.slice(0, 2)), // the top two on cards
     refCode: refCode(l.refNo), setting: l.settings[0] && SETTING_LABEL[l.settings[0]],
   };
 }
@@ -75,7 +75,7 @@ export async function searchEntries(mode: Mode): Promise<Entry[]> {
   return rows.map((l) => ({
     slug: l.slug, title: l.title, type: l.type, status: l.status as Item["status"],
     country: l.country, region: l.region, city: l.city, lat: l.lat, lng: l.lng,
-    settings: l.settings, amenities: l.amenities, highlights: l.highlights, usps: l.usps,
+    settings: l.settings, amenities: l.amenities, highlights: l.highlights, usps: publicUsps(l.usps),
     keys: l.keys, landM2: num(l.landAreaM2), areaUnit: l.areaUnit, publishedAt: l.publishedAt?.getTime() ?? 0,
     currency: l.currency, leaseModel: l.leaseModel, leaseMinYears: l.leaseMinYears,
     price: mode === "buy" ? (l.salePrice === null ? null : l.salePrice / 100) : mode === "lease" ? (l.rentYearly === null ? null : l.rentYearly / 100) : null,
@@ -103,5 +103,5 @@ export async function publicListing(slug: string) {
   const [l] = await db.select().from(t.listing).where(and(eq(t.listing.slug, slug), inArray(t.listing.status, [...VIEWABLE])));
   if (!l) return null;
   const photos = await db.select().from(t.media).where(eq(t.media.listingId, l.id)).orderBy(asc(t.media.position));
-  return { ...l, photos };
+  return { ...l, usps: publicUsps(l.usps), photos };
 }

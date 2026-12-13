@@ -39,7 +39,9 @@ export const MODE_INFO: Record<Mode, { label: string; path: string; noun: string
 
 /** Why a property stands out (client meeting, 11 Dec): a short line, with the distance or travel time when it names a place
  * ("Technopark IT campus", "4 km"). Entered by staff from the owner's or client's own information, never generated. */
-export type Usp = { text: string; distance?: string };
+export type Usp = { text: string; distance?: string; source?: string };
+/** `source` (how a distance was measured) is for staff only: strip it before a USP reaches a page. */
+export const publicUsps = (usps: Usp[]): Usp[] => usps.map(({ text, distance }) => (distance ? { text, distance } : { text }));
 
 /** One public listing as search sees it. Money in major units: the asking price (buy) or the rent per year (lease). */
 export type Item = {

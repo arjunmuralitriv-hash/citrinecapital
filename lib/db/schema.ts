@@ -249,6 +249,25 @@ export const leadEvent = pgTable("lead_event", {
   createdAt: now("created_at"),
 }, (t) => [index("lead_event_lead").on(t.leadId, t.createdAt)]);
 
+// ---- Document vault: private files for staff, kept with one lead or one listing ----
+
+/** A private file in the vault. Never public: it is read only through /api/vault/[id], which checks the staff session. */
+export const vaultFile = pgTable("vault_file", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  leadId: uuid("lead_id").references(() => lead.id, { onDelete: "cascade" }),
+  listingId: uuid("listing_id").references(() => listing.id, { onDelete: "cascade" }),
+  name: text("name").notNull(), // the file name as uploaded, for display and download
+  blobKey: text("blob_key").notNull().unique(), // vault/... in the private Blob store (or .vault/ locally)
+  contentType: text("content_type").notNull(),
+  bytes: integer("bytes").notNull(),
+  uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
+  createdAt: now("created_at"),
+}, (t) => [
+  check("vault_one_owner", sql`(${t.leadId} is null) <> (${t.listingId} is null)`),
+  index("vault_lead").on(t.leadId, t.createdAt.desc()),
+  index("vault_listing").on(t.listingId, t.createdAt.desc()),
+]);
+
 // ---- Owners and interest ----
 
 export const ownerSubmission = pgTable("owner_submission", {

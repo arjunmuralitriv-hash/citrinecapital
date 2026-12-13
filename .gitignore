@@ -52,3 +52,4 @@ next-env.d.ts
 
 # MapLibre worker, copied from node_modules on install (package.json postinstall)
 /public/vendor/
+/.vault/

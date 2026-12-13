@@ -7,6 +7,7 @@ import { chipsFor } from "@/lib/search-chips";
 import { MODE_INFO, MODES, parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
 import { criteriaOf, placeOfFacts } from "@/lib/owner-draft";
+import { fileSize } from "@/lib/vault-rules";
 
 const day = (d: Date | null) => d?.toISOString().slice(0, 10) ?? "";
 
@@ -21,14 +22,14 @@ export async function listingRows(): Promise<ListingRow[]> {
   }));
 }
 
-const STAGE: Record<string, string> = { new: "New", contacted: "Contacted", qualified: "Qualified", nda_signed: "NDA signed", viewing: "Viewing", offer: "Offer", won: "Won", lost: "Lost" };
-const KIND: Record<string, string> = { enquiry: "Enquiry", viewing: "Viewing", documents: "Documents", general: "General" };
+export const STAGE: Record<string, string> = { new: "New", contacted: "Contacted", qualified: "Qualified", nda_signed: "NDA signed", viewing: "Viewing", offer: "Offer", won: "Won", lost: "Lost" };
+export const KIND: Record<string, string> = { enquiry: "Enquiry", viewing: "Viewing", documents: "Documents", general: "General" };
 
-export type LeadRow = { name: string; company: string; listing: string; kind: string; mode: string; stage: string; followUp: string; received: string };
+export type LeadRow = { id: string; name: string; company: string; listing: string; kind: string; mode: string; stage: string; followUp: string; received: string };
 export async function leadRows(): Promise<LeadRow[]> {
   const rows = await (await getDb()).select({ l: t.lead, title: t.listing.title }).from(t.lead).leftJoin(t.listing, eq(t.lead.listingId, t.listing.id)).orderBy(desc(t.lead.createdAt));
   return rows.map(({ l, title }) => ({
-    name: l.name, company: l.company ?? "", listing: title ?? "General enquiry", kind: KIND[l.kind], mode: l.mode ? MODE_INFO[l.mode].label : "",
+    id: l.id, name: l.name, company: l.company ?? "", listing: title ?? "General enquiry", kind: KIND[l.kind], mode: l.mode ? MODE_INFO[l.mode].label : "",
     stage: STAGE[l.stage], followUp: day(l.followUpAt), received: day(l.createdAt),
   }));
 }
@@ -120,4 +121,42 @@ export async function ownerRows(): Promise<OwnerRow[]> {
     };
   });
   return [...rows.filter((r) => r.open).reverse(), ...rows.filter((r) => !r.open)];
+}
+
+export type VaultRow = { id: string; name: string; size: string; by: string; added: string };
+/** The vault files on one lead or one listing, newest first. */
+export async function vaultRows(owner: "lead" | "listing", id: string): Promise<VaultRow[]> {
+  const rows = await (await getDb()).select({ f: t.vaultFile, name: t.user.name, email: t.user.email }).from(t.vaultFile)
+    .leftJoin(t.user, eq(t.user.id, t.vaultFile.uploadedBy))
+    .where(eq(owner === "lead" ? t.vaultFile.leadId : t.vaultFile.listingId, id)).orderBy(desc(t.vaultFile.createdAt));
+  return rows.map(({ f, name, email }) => ({ id: f.id, name: f.name, size: fileSize(f.bytes), by: name || email || "Someone", added: day(f.createdAt) }));
+}
+
+/** One enquiry for its page: the person, the property, the message, notes and stage changes in order. */
+export async function leadDetail(id: string) {
+  const db = await getDb();
+  const [row] = await db.select({ l: t.lead, title: t.listing.title, refNo: t.listing.refNo }).from(t.lead).leftJoin(t.listing, eq(t.lead.listingId, t.listing.id)).where(eq(t.lead.id, id));
+  if (!row) return null;
+  const [notes, events] = await Promise.all([
+    db.select({ n: t.leadNote, name: t.user.name, email: t.user.email }).from(t.leadNote).leftJoin(t.user, eq(t.user.id, t.leadNote.authorId)).where(eq(t.leadNote.leadId, id)),
+    db.select({ e: t.leadEvent, name: t.user.name, email: t.user.email }).from(t.leadEvent).leftJoin(t.user, eq(t.user.id, t.leadEvent.actorId)).where(eq(t.leadEvent.leadId, id)),
+  ]);
+  const who = (name: string | null, email: string | null) => name || email || "Someone";
+  const history = [
+    ...notes.map(({ n, name, email }) => ({ id: n.id, at: n.createdAt, by: who(name, email), text: n.body, note: true })),
+    ...events.map(({ e, name, email }) => ({ id: e.id, at: e.createdAt, by: who(name, email), note: false,
+      text: e.type === "stage" ? `Stage changed from ${STAGE[String(e.data?.from)] ?? e.data?.from} to ${STAGE[String(e.data?.to)] ?? e.data?.to}` : e.type })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime()).map((h) => ({ ...h, at: h.at.toISOString().slice(0, 16).replace("T", " ") }));
+  const { l } = row;
+  return {
+    id: l.id, name: l.name, email: l.email, phone: l.phone, company: l.company, role: l.role, kind: KIND[l.kind], mode: l.mode ? MODE_INFO[l.mode].label : null,
+    message: l.message, dates: l.viewingDates?.join(", ") || null, stage: l.stage, followUp: day(l.followUpAt), received: day(l.createdAt), source: l.source,
+    listing: row.title ? { title: row.title, ref: `CC-${String(row.refNo).padStart(4, "0")}` } : null, history,
+  };
+}
+
+/** One listing in any status, for its admin page: what the USP editor and the vault need. */
+export async function adminListing(refNo: number) {
+  const [l] = await (await getDb()).select().from(t.listing).where(eq(t.listing.refNo, refNo));
+  return l ? { id: l.id, slug: l.slug, title: l.title, ref: `CC-${String(l.refNo).padStart(4, "0")}`, status: statusLabel(l.status as ListingStatus), draft: l.status === "draft", place: placeOf(l), usps: l.usps } : null;
 }

@@ -26,6 +26,7 @@ Vercel Pro is required: the free Hobby plan is for non-commercial use only.
 | Vercel (Pro) | Create a team, import the Git repository. | Hosting |
 | Neon | In Vercel: Storage → Neon → create a database in Mumbai or the nearest region; connect it to the project. Turn on preview branches. | `DATABASE_URL` |
 | Vercel Blob | In Vercel: Storage → Blob → create a store; connect it to the project. | `BLOB_READ_WRITE_TOKEN` |
+| Vercel Blob, private (document vault) | In Vercel: Storage → Blob → create a second store and choose **Private** access; connect it to the project with the environment variable prefix `VAULT`. Never make this store public. | `VAULT_BLOB_READ_WRITE_TOKEN` |
 | Resend | Create an account, add and verify the sending domain (DNS records), create an API key. | `RESEND_API_KEY`, `EMAIL_FROM` |
 | Sentry (optional until launch) | Create a Next.js project. | `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` |
 | Domain | Point it at Vercel (Project → Domains). | The site's address |
