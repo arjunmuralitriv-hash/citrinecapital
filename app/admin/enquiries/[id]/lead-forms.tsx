@@ -58,7 +58,10 @@ export function LeadForms({ id, stage, followUp, history }: { id: string; stage:
             {history.map((h) => (
               <li key={h.id} className={h.note ? "rounded-card bg-surface-raised p-4 ring-1 ring-line" : "px-1 text-fg-secondary"}>
                 <p className="whitespace-pre-line [overflow-wrap:anywhere]">{h.text}</p>
-                <p className="mt-1 font-ui text-caption text-fg-muted">{h.by}, {h.at}</p>
+                <p className="mt-1 font-ui text-caption text-fg-muted">
+                  {/* the server can't know the reader's time zone: the browser rewrites the time on load */}
+                  {h.by}, <time dateTime={h.at} suppressHydrationWarning>{new Date(h.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</time>
+                </p>
               </li>
             ))}
           </ol>

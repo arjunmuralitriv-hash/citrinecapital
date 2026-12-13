@@ -14,11 +14,11 @@ export default function DemandAdmin() {
 function Table({ caption, head, rows }: { caption: string; head: string[]; rows: React.ReactNode[][] }) {
   return (
     <div data-no-overlap className="mt-5 overflow-x-auto rounded-card ring-1 ring-black/5" tabIndex={0} role="region" aria-label={caption}>
-      <table className="w-full min-w-[36rem] border-collapse text-left font-ui text-ui">
+      <table className="w-max min-w-full border-collapse text-left font-ui text-ui">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-surface-subtle"><tr>{head.map((h) => <th key={h} scope="col" className="px-4 py-3 font-medium whitespace-nowrap">{h}</th>)}</tr></thead>
         <tbody>
-          {rows.map((r, i) => <tr key={i} className="border-t border-black/5">{r.map((c, j) => <td key={j} className="px-4 py-3 align-top [overflow-wrap:anywhere]">{c}</td>)}</tr>)}
+          {rows.map((r, i) => <tr key={i} className="border-t border-black/5">{r.map((c, j) => <td key={j} className="max-w-[24rem] px-4 py-3 align-top">{c}</td>)}</tr>)}
         </tbody>
       </table>
     </div>

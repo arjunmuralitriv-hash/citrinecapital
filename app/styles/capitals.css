@@ -292,16 +292,18 @@
 
 /* Entrances (components/brand/reveal.tsx), amended plan 2026-12-13: held back only once script has armed them, and never
    under reduced motion. Transform, opacity and clip-path only; each under 1.2 s, staggered by --i. */
+/* the stagger and tilt stop growing after the fifth item: in a long rail a card swiped in late must not wait or lean further */
+.pv-in-mask, .pv-in-deal, .pv-in-rise { --k: min(var(--i, 0), 4); }
 @media (prefers-reduced-motion: no-preference) {
   [data-reveal="armed"].pv-in-mask { clip-path: inset(100% 0 0 0); }
-  [data-reveal="shown"].pv-in-mask { animation: pv-in-mask 1100ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
-  [data-reveal="armed"].pv-in-deal { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--i, 0) * 3deg)); }
-  [data-reveal="shown"].pv-in-deal { animation: pv-in-deal 900ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
+  [data-reveal="shown"].pv-in-mask { animation: pv-in-mask 1100ms var(--pv-ease) calc(var(--k) * 90ms) backwards; }
+  [data-reveal="armed"].pv-in-deal { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--k) * 3deg)); }
+  [data-reveal="shown"].pv-in-deal { animation: pv-in-deal 900ms var(--pv-ease) calc(var(--k) * 90ms) backwards; }
   [data-reveal="armed"].pv-in-rise { opacity: 0; transform: translateY(24px); }
-  [data-reveal="shown"].pv-in-rise { animation: pv-in-rise 900ms var(--pv-ease) calc(var(--i, 0) * 90ms) backwards; }
+  [data-reveal="shown"].pv-in-rise { animation: pv-in-rise 900ms var(--pv-ease) calc(var(--k) * 90ms) backwards; }
 }
 @keyframes pv-in-mask { from { clip-path: inset(100% 0 0 0); } }
-@keyframes pv-in-deal { from { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--i, 0) * 3deg)); } }
+@keyframes pv-in-deal { from { opacity: 0; transform: translateY(48px) rotate(calc(-6deg + var(--k) * 3deg)); } }
 @keyframes pv-in-rise { from { opacity: 0; transform: translateY(24px); } }
 
 /* A rail of tall panels (home, settings): grows sideways and scrolls, never squeezes; snaps panel by panel */

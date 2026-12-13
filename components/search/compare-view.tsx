@@ -105,7 +105,8 @@ export function CompareView({ pools }: { pools: Record<Mode, Entry[]> }) {
           </div>
           {/* Wider than a phone: the table scrolls sideways inside its own frame, never past the screen edge */}
           <div data-no-overlap className="mt-8 overflow-x-auto" tabIndex={0} role="region" aria-label="Comparison">
-            <table className="w-full min-w-[40rem] table-fixed border-collapse text-left">
+            {/* each property column at least 14rem (the label column is 10rem), so more properties widen the frame rather than squeeze */}
+            <table className="w-full table-fixed border-collapse text-left" style={{ minWidth: `max(40rem, ${10 + shown.length * 14}rem)` }}>
               <colgroup><col className="w-40" />{shown.map((e) => <col key={e.slug} />)}</colgroup>
               <thead>
                 <tr>

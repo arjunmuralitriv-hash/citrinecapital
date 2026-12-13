@@ -18,8 +18,13 @@ export function parseUsps(json: string): { usps: Usp[] } | { error: string } {
   } catch {
     return { error: "The USPs could not be read. Please try again." };
   }
-  const rows = Array.isArray(raw) ? raw.filter((r) => r && typeof r === "object" && Object.values(r).some((v) => typeof v === "string" && v.trim())) : raw;
+  const kept = Array.isArray(raw) ? raw.flatMap((r, i) => (r && typeof r === "object" && Object.values(r).some((v) => typeof v === "string" && v.trim()) ? [i] : [])) : [];
+  const rows = Array.isArray(raw) ? kept.map((i) => raw[i]) : raw;
   const p = z.array(Row).max(MAX_USPS, `At most ${MAX_USPS} USPs`).safeParse(rows);
-  if (!p.success) return { error: p.error.issues[0].message };
+  if (!p.success) {
+    const { message, path } = p.error.issues[0];
+    // name the row as the editor numbers it (empty rows still count there)
+    return { error: typeof path[0] === "number" ? `USP ${kept[path[0]] + 1}: ${message}` : message };
+  }
   return { usps: p.data.map((r) => ({ text: r.text, ...(r.distance && { distance: r.distance, source: r.source }) })) };
 }

@@ -146,7 +146,7 @@ export async function leadDetail(id: string) {
     ...notes.map(({ n, name, email }) => ({ id: n.id, at: n.createdAt, by: who(name, email), text: n.body, note: true })),
     ...events.map(({ e, name, email }) => ({ id: e.id, at: e.createdAt, by: who(name, email), note: false,
       text: e.type === "stage" ? `Stage changed from ${STAGE[String(e.data?.from)] ?? e.data?.from} to ${STAGE[String(e.data?.to)] ?? e.data?.to}` : e.type })),
-  ].sort((a, b) => b.at.getTime() - a.at.getTime()).map((h) => ({ ...h, at: h.at.toISOString().slice(0, 16).replace("T", " ") }));
+  ].sort((a, b) => b.at.getTime() - a.at.getTime()).map((h) => ({ ...h, at: h.at.toISOString() })); // shown in each viewer's own time zone (lead-forms.tsx)
   const { l } = row;
   return {
     id: l.id, name: l.name, email: l.email, phone: l.phone, company: l.company, role: l.role, kind: KIND[l.kind], mode: l.mode ? MODE_INFO[l.mode].label : null,

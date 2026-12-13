@@ -33,6 +33,7 @@ export function SignInForm() {
       <div role="status" className="grid gap-2">
         <h2 className="font-heading text-h4">Check your email</h2>
         <p className="text-fg-secondary">If this email belongs to the Citrine Capitals team, a sign-in link is on its way. It works once, for 15 minutes.</p>
+        <Button type="button" variant="ghost" className="justify-self-start" onClick={() => setState("idle")}>Use a different email</Button>
       </div>
     );
   }

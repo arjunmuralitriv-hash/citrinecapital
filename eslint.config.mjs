@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // generated: the Rust prototype build, the design skill's cache and MapLibre's worker (copied in by postinstall)
+    "target/**",
+    ".taste-skill/**",
+    "public/vendor/**",
   ]),
 ]);
 

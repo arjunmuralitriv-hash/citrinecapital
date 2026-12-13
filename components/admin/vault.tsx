@@ -79,7 +79,7 @@ export function Vault({ owner, id, files, canDelete, local, path }: { owner: Vau
                 <a href={`/api/vault/${f.id}`} className="font-medium text-link [overflow-wrap:anywhere]">{f.name}</a>
                 <p className="font-ui text-caption text-fg-muted">{f.size} · added by {f.by}, {f.added}</p>
               </div>
-              {canDelete && <Remove file={f} path={path} />}
+              {canDelete && <Remove file={f} path={path} report={setStatus} />}
             </li>
           ))}
         </ul>
@@ -88,7 +88,7 @@ export function Vault({ owner, id, files, canDelete, local, path }: { owner: Vau
   );
 }
 
-function Remove({ file, path }: { file: VaultRow; path: string }) {
+function Remove({ file, path, report }: { file: VaultRow; path: string; report: (s: { ok?: string; error?: string }) => void }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   return (
@@ -101,7 +101,11 @@ function Remove({ file, path }: { file: VaultRow; path: string }) {
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel>Keep it</AlertDialogCancel>
-          <AlertDialogAction onClick={() => start(async () => { await deleteVaultFile({ id: file.id, path }); router.refresh(); })}>Delete document</AlertDialogAction>
+          <AlertDialogAction onClick={() => start(async () => {
+            const r = await deleteVaultFile({ id: file.id, path }).catch(() => ({ error: "It could not be deleted. Please try again." }));
+            report(r.error ? { error: `${file.name}: ${r.error}` } : { ok: `${file.name} deleted.` });
+            router.refresh();
+          })}>Delete document</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
