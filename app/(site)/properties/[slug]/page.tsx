@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { formatArea } from "@/lib/area";
 import { placeOf, priceFor, publicListing, searchEntries, waysOf } from "@/lib/listings";
 import { formatPrice } from "@/lib/price";
+import { safeHtml } from "@/lib/safe-html";
 import { MODE_INFO, MODES, similar } from "@/lib/search";
 import { siteContacts } from "@/lib/site-settings";
 import { cn } from "@/lib/utils";
@@ -156,8 +157,7 @@ export default async function PropertyPage({ params, searchParams }: PageProps<"
 
           <section aria-labelledby="about" className="mt-12">
             <h2 id="about" className="font-heading text-h3">About the property</h2>
-            {/* shortcut: description is staff-written HTML, not yet sanitised on save; sanitise in the listing editor before Release 1 */}
-            <div className="prose mt-5 max-w-prose font-body text-body [&_p+p]:mt-4" dangerouslySetInnerHTML={{ __html: l.description }} />
+            <div className="prose mt-5 max-w-prose font-body text-body [&_p+p]:mt-4" dangerouslySetInnerHTML={{ __html: safeHtml(l.description) }} />
           </section>
 
           {l.amenities.length > 0 && (
