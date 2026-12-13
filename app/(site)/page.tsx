@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
+import { Rail } from "@/components/brand/rail";
 import { Reveal } from "@/components/brand/reveal";
 import { SelectionWheel } from "@/components/brand/selection-wheel";
 import { HeroReel } from "@/components/brand/hero-reel";
@@ -118,7 +119,7 @@ export default async function Home() {
           {settings.length > 0 && (
             <>
               <h3 className="mt-10 font-heading text-h4">Setting</h3>
-              <ul data-no-overlap aria-label="Settings" className="pv-rail mt-5">
+              <Rail label="Settings" className="mt-5">
                 {settings.map((s, i) => (
                   <Reveal as="li" kind="deal" i={i} key={s.href}>
                     <Link href={s.href} className="on-photo group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-card bg-[var(--pv-onyx)] p-5 text-white">
@@ -134,7 +135,7 @@ export default async function Home() {
                     </Link>
                   </Reveal>
                 ))}
-              </ul>
+              </Rail>
             </>
           )}
           {[["Market", regions], ["Size", sizes]].map(([title, tiles]) => (tiles as typeof regions).length > 0 && (

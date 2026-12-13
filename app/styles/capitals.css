@@ -307,8 +307,21 @@
 @keyframes pv-in-rise { from { opacity: 0; transform: translateY(24px); } }
 
 /* A rail of tall panels (home, settings): grows sideways and scrolls, never squeezes; snaps panel by panel */
-.pv-rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 17rem); gap: 1rem; overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; padding-block: 0.5rem 1rem; }
+/* overflow-y hidden: a sideways scroller also scrolls up and down, and the cards dealt in from below used to raise a vertical bar */
+.pv-rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(72vw, 17rem); gap: 1rem; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior-x: contain; scroll-snap-type: x mandatory; padding-block: 0.5rem;
+  /* runs on to the screen's right edge, so the next panel shows and nothing is cropped at the column (the page clips the rest);
+     at the end it still stops in line with the column */
+  margin-inline-end: calc((100% - 100vw) / 2); padding-inline-end: calc((100vw - 100%) / 2); }
+/* with script the rail draws its own progress line and buttons (components/brand/rail.tsx), so the browser's bar goes */
+.pv-rail[data-armed] { scrollbar-width: none; }
+.pv-rail[data-armed]::-webkit-scrollbar { display: none; }
+.pv-rail-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: var(--pv-onyx);
+  background: rgb(255 255 255 / 0.7); box-shadow: inset 0 0 0 1px var(--pv-rule); transition: background-color 250ms, opacity 250ms, transform 250ms var(--pv-ease); }
+.pv-rail-btn:hover:not(:disabled) { background: var(--pv-gold-wash); }
+.pv-rail-btn:active:not(:disabled) { transform: scale(0.94); }
+.pv-rail-btn:disabled { opacity: 0.35; cursor: default; }
+.pv-rail-btn:focus-visible { outline: 2px solid var(--pv-gold); outline-offset: 2px; }
 .pv-rail > li { scroll-snap-align: start; }
 
 /* No italics (user, 2026-12-11): also covers <em>/<i> in stored listing text */
@@ -318,9 +331,18 @@ em, i, cite, address { font-style: normal; }
    scrollbar-color and -width are inherited, so one rule on the root covers every scroll area (Chrome, Edge, Firefox);
    the ::-webkit- rules are Safari's equivalent. */
 html { scrollbar-width: thin; scrollbar-color: rgb(184 154 98 / 0.6) transparent; }
-.pv-rail { scrollbar-color: rgb(184 154 98 / 0.45) transparent; }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgb(184 154 98 / 0.6) padding-box; border: 3px solid transparent; border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background-color: rgb(126 95 47 / 0.85); }
-.pv-rail::-webkit-scrollbar { height: 6px; }
+.pv-rail:not([data-armed])::-webkit-scrollbar { height: 6px; }
+
+/* the property dossier (docs/design/dossier-demo.html). Served finished; armed by script, and only without reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  /* the opening photograph: framed at first, then the full width over the first scroll (--open 0 to 1) */
+  .pv-dossier-photo[data-armed] { --inset: calc((1 - var(--open, 0)) * clamp(0.75rem, 6vw, 6rem));
+    clip-path: inset(0 var(--inset) round calc((1 - var(--open, 0)) * var(--card-radius))); }
+  /* the statement: grey words turn to ink in reading order */
+  .pv-lit > span { transition: color 350ms var(--pv-ease); }
+  .pv-lit[data-armed] > span:not([data-lit]) { color: color-mix(in srgb, currentColor 28%, transparent); }
+}

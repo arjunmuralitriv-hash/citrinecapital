@@ -8,6 +8,7 @@ import { HeroReel } from "@/components/brand/hero-reel";
 import { heroSlides } from "@/lib/slides";
 import { OpenerLab, TransitionLab } from "./transition-lab";
 import { ListingCard, ListingGrid } from "@/components/brand/listing-card";
+import { Rail } from "@/components/brand/rail";
 import { Reveal } from "@/components/brand/reveal";
 import { SelectionWheel } from "@/components/brand/selection-wheel";
 import { Criteria } from "@/components/site/criteria";
@@ -146,8 +147,8 @@ export default async function PrivateOffice() {
 
           <div className="pv-wrap mt-20">
             <h3 className="pv-display text-[clamp(1.5rem,4vw,2.5rem)]">The rail, dealt in</h3>
-            <p className="mt-2 max-w-lg text-[var(--pv-muted-light)]">.pv-rail grows sideways and snaps instead of squeezing; each panel enters with .pv-in-deal.</p>
-            <ul data-no-overlap aria-label="Rail sample" className="pv-rail mt-8">
+            <p className="mt-2 max-w-lg text-[var(--pv-muted-light)]">Rail: grows sideways and snaps instead of squeezing, with a gold progress line and round buttons in place of the scrollbar; each panel enters with .pv-in-deal.</p>
+            <Rail label="Rail sample" className="mt-8">
               {all.map((e, i) => (
                 <Reveal as="li" kind="deal" i={i} key={e.slug}>
                   <Link href={e.card.href} className="group relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-card bg-[var(--pv-onyx)] p-5 text-white">
@@ -162,7 +163,7 @@ export default async function PrivateOffice() {
                   </Link>
                 </Reveal>
               ))}
-            </ul>
+            </Rail>
           </div>
         </section>
       )}

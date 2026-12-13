@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { EnquiryCard } from "@/components/brand/enquiry-card";
+import { Rail } from "@/components/brand/rail";
 import { Reveal } from "@/components/brand/reveal";
 import { Section } from "@/components/brand/section";
 import { Criteria } from "@/components/site/criteria";
@@ -57,7 +58,7 @@ export default async function About() {
       </Section>
       <Section>
         <h2 className="font-heading text-h2">How an engagement runs</h2>
-        <ol data-no-overlap aria-label="The steps of an engagement" className="pv-rail mt-10 [grid-auto-columns:min(78vw,19rem)]">
+        <Rail ordered label="The steps of an engagement" className="mt-10 [&_.pv-rail]:[grid-auto-columns:min(78vw,19rem)]">
           {STEPS.map(([title, body], i) => (
             <Reveal as="li" kind="deal" i={i} key={title}>
               <div className={`flex h-full flex-col justify-end rounded-card p-6 pt-24 [container-type:inline-size] ${GROUNDS[i % GROUNDS.length]}`}>
@@ -66,7 +67,7 @@ export default async function About() {
               </div>
             </Reveal>
           ))}
-        </ol>
+        </Rail>
       </Section>
       <Section tone="subtle">
         <div data-no-overlap className="grid gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))]">
