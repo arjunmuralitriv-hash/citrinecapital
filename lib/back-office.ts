@@ -12,6 +12,18 @@ export function parseEmailList(text: string): { emails: string[] } | { error: st
   return { emails };
 }
 
+export const ACCESS_LINK_DAYS = { min: 1, max: 90 };
+
+/**
+ * Each acceptance stores the NDA version, so new words need a new version; otherwise earlier acceptances
+ * would point at text the person never saw. Returns why the change is refused, or null.
+ */
+export function ndaChangeError(before: { text: string; version: string }, after: { text: string; version: string }): string | null {
+  if (after.text && !after.version) return "Give the NDA a version, for example 1.0";
+  if (before.text && after.text !== before.text && after.version === before.version) return "The NDA text changed, so give it a new version";
+  return null;
+}
+
 const ACTIONS: Record<string, string> = {
   "listing.create": "Created a listing",
   "listing.usps": "Changed the USPs",

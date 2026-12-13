@@ -181,7 +181,8 @@ export async function teamRows(): Promise<{ staff: StaffRow[]; invites: InviteRo
 
 export async function siteSettings() {
   const [s] = await (await getDb()).select().from(t.setting);
-  return { phone: s?.phone ?? "", whatsapp: s?.whatsapp ?? "", email: s?.email ?? "", address: s?.address ?? "", notifyEmails: s?.notifyEmails ?? [] };
+  return { phone: s?.phone ?? "", whatsapp: s?.whatsapp ?? "", email: s?.email ?? "", address: s?.address ?? "", notifyEmails: s?.notifyEmails ?? [],
+    ndaText: s?.ndaText ?? "", ndaVersion: s?.ndaVersion ?? "", accessLinkDays: s?.accessLinkDays ?? 14 };
 }
 
 export type ActivityRow = { id: string; at: string; who: string; what: string; item: string; href: string | null };

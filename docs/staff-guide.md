@@ -76,6 +76,10 @@ an action or a property. Nobody can edit or delete these entries.
 - **On the website**: the phone, WhatsApp, email and address shown on the Contact page and each property page. Leave
   one empty and the website leaves that button out. Changes show on the website as soon as you save.
 - **Who is emailed**: the addresses that get an email for every new enquiry and owner submission, one per line.
+- **Confidential documents**: the NDA text from Citrine's lawyer, its version (for example 1.0) and how many days an
+  emailed access link lasts (usually 14). These are used once confidential listings open. Every acceptance records
+  the version, so when the wording changes, give it a new version too; Settings refuses new words under an old version.
+  A new link length applies to links sent after you save.
 
 ## If something goes wrong
 

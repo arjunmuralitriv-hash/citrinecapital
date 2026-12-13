@@ -19,7 +19,7 @@ async function Settings() {
   if (!can(me.role, "settings.edit")) notFound();
   return (
     <AdminFrame name={me.name || me.email} role={me.role}>
-      <PageHeader title="Settings" description="The contacts shown on the website, and who is emailed about new enquiries." />
+      <PageHeader title="Settings" description="The contacts shown on the website, who is emailed about new enquiries, the NDA and how long access links last." />
       <div className="max-w-3xl"><SettingsForm initial={await siteSettings()} /></div>
     </AdminFrame>
   );
