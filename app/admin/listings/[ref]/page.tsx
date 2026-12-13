@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { AdminFrame } from "@/components/admin/admin-frame";
 import { PageHeader } from "@/components/admin/page-header";
 import { Vault } from "@/components/admin/vault";
-import { adminListing, vaultRows } from "@/lib/admin-data";
+import { PhotoUploader } from "@/components/admin/photo-uploader";
+import { adminListing, adminPhotos, vaultRows } from "@/lib/admin-data";
 import { requireStaff } from "@/lib/auth/guard";
 import { refNumber } from "@/lib/enquiry";
 import { can } from "@/lib/roles";
@@ -30,6 +31,7 @@ async function Listing({ params }: { params: PageProps<"/admin/listings/[ref]">[
       <PageHeader title={l.title} description={`${l.ref} · ${l.status} · ${l.place}`}
         actions={l.draft ? undefined : <Link href={`/properties/${l.slug}`} className="text-link">See it on the website</Link>} />
       <div className="grid max-w-4xl gap-14">
+        <PhotoUploader listingId={l.id} photos={await adminPhotos(l.id)} />
         <section aria-labelledby="usps" className="grid gap-4">
           <h2 id="usps" className="font-heading text-h4">Why this property (USPs)</h2>
           <UspEditor id={l.id} usps={l.usps} />

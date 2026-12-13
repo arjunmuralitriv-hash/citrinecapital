@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lte, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { getDb, t } from "@/lib/db";
 import { formatPrice } from "@/lib/price";
@@ -161,6 +161,12 @@ export async function leadDetail(id: string) {
 export async function adminListing(refNo: number) {
   const [l] = await (await getDb()).select().from(t.listing).where(eq(t.listing.refNo, refNo));
   return l ? { id: l.id, slug: l.slug, title: l.title, ref: `CC-${String(l.refNo).padStart(4, "0")}`, status: statusLabel(l.status as ListingStatus), draft: l.status === "draft", place: placeOf(l), usps: l.usps } : null;
+}
+
+/** A listing's photographs in gallery order, for the admin. */
+export async function adminPhotos(listingId: string) {
+  return (await getDb()).select({ id: t.media.id, url: t.media.url, alt: t.media.alt, position: t.media.position })
+    .from(t.media).where(eq(t.media.listingId, listingId)).orderBy(asc(t.media.position));
 }
 
 export type StaffRow = { id: string; name: string; email: string; role: "admin" | "agent"; removed: boolean; since: string };
