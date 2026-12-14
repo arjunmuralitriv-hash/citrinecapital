@@ -1,9 +1,13 @@
 "use client";
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlusIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, ImagePlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { addMedia } from "@/app/admin/listings/media-actions";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader,
+  AlertDialogTitle, AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { addMedia, deleteMedia, reorderMedia } from "@/app/admin/listings/media-actions";
 import { MAX_UPLOAD_BYTES, PHOTO_TYPES } from "@/lib/media/limits";
 import { uploadPhoto } from "@/lib/media/upload-client";
 
@@ -17,13 +21,29 @@ const MB = Math.round(MAX_UPLOAD_BYTES / 1024 ** 2);
  * storage with its own progress, then is checked again on the server and added to the end of the gallery in the order
  * chosen. The first photograph is the cover. A file that fails says why, and the others carry on.
  */
-export function PhotoUploader({ listingId, photos }: { listingId: string; photos: AdminPhoto[] }) {
+export function PhotoUploader({ listingId, photos, canDelete }: { listingId: string; photos: AdminPhoto[]; canDelete: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
   const router = useRouter();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [over, setOver] = useState(false);
   const [busy, start] = useTransition();
+  // a move shows at once; the server's order replaces it on the refresh that follows
+  const [moved, setMoved] = useState<AdminPhoto[] | null>(null);
+  const [note, setNote] = useState<{ ok?: string; error?: string }>({});
+  const [saving, save] = useTransition();
+  const shown = moved ?? photos;
+  function move(k: number, by: -1 | 1) {
+    const next = [...shown];
+    [next[k], next[k + by]] = [next[k + by], next[k]];
+    setMoved(next);
+    save(async () => {
+      const r = await reorderMedia({ listingId, ids: next.map((p) => p.id) }).catch(() => ({ error: "The new order could not be saved. Please try again." }));
+      setNote(r.error ? { error: r.error } : { ok: `Moved to place ${k + by + 1} of ${next.length}${k + by === 0 ? ", the cover" : ""}.` });
+      router.refresh();
+      setMoved(null);
+    });
+  }
   const update = (key: string, patch: Partial<Job>) => setJobs((js) => js.map((j) => (j.key === key ? { ...j, ...patch } : j)));
 
   function add(list: FileList | null) {
@@ -55,21 +75,36 @@ export function PhotoUploader({ listingId, photos }: { listingId: string; photos
       <h2 id={`${id}-h`} className="font-heading text-h4">Photographs</h2>
       <p id={`${id}-hint`} className="max-w-prose font-ui text-ui text-fg-secondary">
         JPEG, PNG, WebP or AVIF, up to {MB} MB each. Choose or drop as many as you like; they are added in that order after the
-        ones already here. The first photograph is the cover.
+        ones already here. The first photograph is the cover; use Earlier and Later to change the order.
       </p>
 
-      {photos.length > 0 && (
-        <ol data-no-overlap aria-label="Photographs on this listing" className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,9rem),1fr))]">
-          {photos.map((p, k) => (
-            <li key={p.id} className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle">
-              {/* staff preview of what is stored: not page content, so no image optimisation */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.url} alt={p.alt} className="size-full object-cover" />
-              {k === 0 && <span className="absolute top-2 left-2 rounded-pill bg-black/70 px-2 py-0.5 font-ui text-caption text-white">Cover</span>}
+      {shown.length > 0 && (
+        <ol data-no-overlap aria-label="Photographs on this listing" className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(min(100%,11rem),1fr))]">
+          {shown.map((p, k) => (
+            <li key={p.id} className="grid gap-1">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-surface-subtle">
+                {/* staff preview of what is stored: not page content, so no image optimisation */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.url} alt={p.alt} className="size-full object-cover" />
+                {k === 0 && <span className="absolute top-2 left-2 rounded-pill bg-black/70 px-2 py-0.5 font-ui text-caption text-white">Cover</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-x-1">
+                <Button type="button" variant="ghost" size="sm" disabled={k === 0 || saving} onClick={() => move(k, -1)}>
+                  <ArrowLeftIcon aria-hidden="true" /> Earlier<span className="sr-only"> (photograph {k + 1})</span>
+                </Button>
+                <Button type="button" variant="ghost" size="sm" disabled={k === shown.length - 1 || saving} onClick={() => move(k, 1)}>
+                  Later <ArrowRightIcon aria-hidden="true" /><span className="sr-only"> (photograph {k + 1})</span>
+                </Button>
+                {canDelete && <Remove photo={p} place={k + 1} report={setNote} />}
+              </div>
             </li>
           ))}
         </ol>
       )}
+      <div aria-live="polite" className="font-ui text-caption">
+        {note.ok && <p>{note.ok}</p>}
+        {note.error && <p role="alert" className="text-status-closed-fg">{note.error}</p>}
+      </div>
 
       <label
         htmlFor={`${id}-f`}
@@ -91,7 +126,7 @@ export function PhotoUploader({ listingId, photos }: { listingId: string; photos
               <li key={j.key} className="grid gap-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <span className="min-w-0 [overflow-wrap:anywhere]">{j.name}</span>
-                  <span className={j.error ? "text-destructive" : "text-fg-secondary"}>{j.error ?? (j.done ? "Added" : `${Math.round(j.pct)}%`)}</span>
+                  <span className={j.error ? "text-status-closed-fg" : "text-fg-secondary"}>{j.error ?? (j.done ? "Added" : `${Math.round(j.pct)}%`)}</span>
                 </div>
                 {!j.error && (
                   <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-black/10">
@@ -108,5 +143,32 @@ export function PhotoUploader({ listingId, photos }: { listingId: string; photos
         </div>
       )}
     </section>
+  );
+}
+
+function Remove({ photo, place, report }: { photo: AdminPhoto; place: number; report: (s: { ok?: string; error?: string }) => void }) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild><Button type="button" variant="ghost" size="sm" disabled={busy}>Delete<span className="sr-only"> photograph {place}</span></Button></AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete this photograph?</AlertDialogTitle>
+          <AlertDialogDescription>
+            It is removed from the listing and from the website, and its file is deleted. This can&rsquo;t be undone.
+            {place === 1 && " The next photograph becomes the cover."}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Keep it</AlertDialogCancel>
+          <AlertDialogAction onClick={() => start(async () => {
+            const r = await deleteMedia({ id: photo.id }).catch(() => ({ error: "It could not be deleted. Please try again." }));
+            report(r.error ? { error: r.error } : { ok: "Photograph deleted." });
+            router.refresh();
+          })}>Delete photograph</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
