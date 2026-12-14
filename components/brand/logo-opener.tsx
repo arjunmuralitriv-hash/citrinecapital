@@ -42,11 +42,11 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
     const el = root.current, cv = canvas.current, vl = veil.current, lg = logo.current;
     let raf = 0, live = true;
     const ctx = cv.getContext("2d");
-    const img = new window.Image();
+    const img = new window.Image(), mask = new window.Image();
     img.src = LOGO.src;
-    new window.Image().src = MASK;
+    mask.src = MASK;
 
-    img.decode().then(() => {
+    Promise.all([img.decode(), mask.decode()]).then(() => {
       if (!live) return; // a cancelled run (React runs effects twice in development) must not end the live one
       if (!ctx) return finish();
       const { width: w, height: h } = el.getBoundingClientRect();
@@ -58,6 +58,11 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
       const L = Math.min(w * 0.62, 440), H = (L * LOGO.h) / LOGO.w, lx = (w - L) / 2, ly = (h - H) / 2;
       Object.assign(lg.style, { left: `${lx}px`, top: `${ly}px`, width: `${L}px` });
       const bw = L * BF.w, bh = bw * BF.ratio, bx = lx + L * BF.x, by = ly;
+      // the window's mask goes on now, parked off screen: a browser paints no veil at all until a new mask image is ready,
+      // which flashed the page for a frame when the window opened; the root's onyx covers the veil until then
+      for (const k of ["mask-size", "-webkit-mask-size"]) vl.style.setProperty(k, "1px 1px, 100% 100%");
+      for (const k of ["mask-position", "-webkit-mask-position"]) vl.style.setProperty(k, "-10px -10px, 0 0");
+      vl.dataset.open = "";
 
       // gold dust (user, 2026-12-13: "more particles … like gold dust just coming together", round, no shine): one fine
       // grain per point of the logo's ink, in that point's own colour, scattered a little so the grid never shows
@@ -129,7 +134,7 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
           const size = `${W}px ${Hh}px, 100% 100%`, pos = `${cx - FOCUS.x * W}px ${cy - FOCUS.y * Hh}px, 0 0`;
           vl.style.setProperty("mask-size", size); vl.style.setProperty("-webkit-mask-size", size);
           vl.style.setProperty("mask-position", pos); vl.style.setProperty("-webkit-mask-position", pos);
-          vl.dataset.open = "";
+          el.style.background = "transparent";
           // the lockup flies with its butterfly while it fades, so the window and the logo never part
           lg.style.transformOrigin = `${fx - lx}px ${fy - ly}px`;
           lg.style.transform = `translate(${cx - fx}px, ${cy - fy}px) scale(${s})`;
@@ -148,7 +153,7 @@ export function LogoOpener({ contained = false, onDone }: { contained?: boolean;
   // under reduced motion the style sheet hides it: rendering it still keeps the server and browser HTML the same
   if (done) return null;
   return (
-    <div ref={root} aria-hidden="true" onClick={() => finish()} className={`pv-opener ${contained ? "absolute" : "fixed"} inset-0 z-[60] cursor-pointer overflow-hidden`}>
+    <div ref={root} aria-hidden="true" onClick={() => finish()} className={`pv-opener ${contained ? "absolute" : "fixed"} inset-0 z-[60] cursor-pointer overflow-hidden bg-[var(--pv-onyx)]`}>
       <div ref={veil} className="pv-opener-veil absolute inset-0 bg-[var(--pv-onyx)]" />
       <canvas ref={canvas} className="absolute inset-0 size-full" />
       {/* eslint-disable-next-line @next/next/no-img-element -- the client's artwork as rendered; next/image would re-encode it */}
