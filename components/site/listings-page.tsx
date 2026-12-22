@@ -34,7 +34,7 @@ export async function ListingsPage({ mode }: { mode: Mode }) {
               There are none to show right now. Tell us what you are looking for and we will write when one fits.
             </p>
             <p className="mt-6 font-ui text-ui text-fg-secondary">
-              Own a hotel or resort? <Link href="/list-your-property" className="text-link">List it with Citrine</Link>
+              Own a hotel or resort? <Link href="/sell" className="text-link">List it with Citrine</Link>
             </p>
           </div>
           <RegisterInterest mode={mode} query="" title="Register your interest" />

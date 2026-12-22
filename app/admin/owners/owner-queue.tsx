@@ -38,7 +38,7 @@ function Submission({ r }: { r: OwnerRow }) {
 
       <dl data-no-overlap className="mt-5 grid gap-x-8 gap-y-3 font-ui text-ui [grid-template-columns:repeat(auto-fill,minmax(min(100%,14rem),1fr))]">
         {r.facts.filter(([k]) => k !== "Property" && k !== "Where").map(([k, v]) => (
-          <div key={k} className={k === "Anything else" || k === "Terms in their words" ? "col-span-full" : undefined}>
+          <div key={k} className={k === "Anything else" || k === "Terms in their words" || k === "Why now" ? "col-span-full" : undefined}>
             <dt className="text-fg-muted">{k}</dt>
             <dd className="mt-0.5 whitespace-pre-line [overflow-wrap:anywhere]">{v}</dd>
           </div>

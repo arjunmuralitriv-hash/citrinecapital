@@ -32,9 +32,9 @@ export function offerOf(forSale: boolean, forLease: boolean, forShare = false): 
 }
 /** What each way of taking a property is called, where it is browsed, and how its count reads ("6 for sale"). */
 export const MODE_INFO: Record<Mode, { label: string; path: string; noun: string; title: string; price: string }> = {
-  buy: { label: "Buy", path: "/buy", noun: "for sale", title: "Hotels and resorts for sale", price: "Price" },
-  lease: { label: "Lease", path: "/lease", noun: "to lease", title: "Hotels and resorts to lease", price: "Rent" },
-  share: { label: "Own a part", path: "/own-a-part", noun: "to own in part", title: "Own part of a hotel or resort", price: "Price" },
+  buy: { label: "Buy", path: "/opportunities", noun: "for sale", title: "Hotel and resort investment opportunities", price: "Price" },
+  lease: { label: "Lease", path: "/opportunities/lease", noun: "to lease", title: "Hotels and resorts to lease", price: "Rent" },
+  share: { label: "Own a part", path: "/opportunities/own-a-part", noun: "to own in part", title: "Own part of a hotel or resort", price: "Price" },
 };
 
 /** Why a property stands out (client meeting, 11 Dec): a short line, with the distance or travel time when it names a place

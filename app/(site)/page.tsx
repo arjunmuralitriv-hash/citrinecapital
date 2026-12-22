@@ -106,7 +106,7 @@ export default async function Home() {
           <div data-no-overlap className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-10">
             <h2 id="selection" className="font-heading text-h2">The selection</h2>
             <Button asChild variant="secondary">
-              <Link href="/buy">See all properties <ArrowRightIcon aria-hidden="true" /></Link>
+              <Link href="/opportunities">See all properties <ArrowRightIcon aria-hidden="true" /></Link>
             </Button>
           </div>
           <SelectionWheel cards={selection.map((e) => e.card)} />
@@ -162,7 +162,7 @@ export default async function Home() {
         <Reveal kind="rise" i={1} className="min-w-0 flex-[5_1_20rem]">
           <p className="max-w-md font-body text-[1.125rem] leading-relaxed text-fg-secondary">Tell us about it, in confidence. We&rsquo;ll say plainly whether we can help you sell or lease it.</p>
           <div className="pv-rule mt-8 max-w-xs" />
-          <Link href="/list-your-property" className="pv-btn pv-btn-gold mt-8">List it with Citrine</Link>
+          <Link href="/sell" className="pv-btn pv-btn-gold mt-8">List it with Citrine</Link>
         </Reveal>
       </section>
     </>

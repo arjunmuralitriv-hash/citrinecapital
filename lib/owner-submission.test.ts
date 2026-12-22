@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OwnerInput, ownPhoto } from "./owner-submission.ts";
+import { CHAPTERS, OwnerInput, ownPhoto } from "./owner-submission.ts";
 
 const base = { name: "A. Owner", email: "owner@example.com", phone: "+91 98470 00000", role: "owner", type: "resort", country: "India", place: "Wayanad", offer: "either", consent: "on" };
 
@@ -32,10 +32,21 @@ test("only photos uploaded to this site are kept, and at most twenty", () => {
   assert.equal(OwnerInput.safeParse({ ...base, photos: [{ ...photo, url: "https://evil.example/x.jpg" }] }).success, false);
 });
 
-test("the criteria answers are optional, and only the three trading states are accepted", () => {
+test("the criteria answers are optional, and only known trading states are accepted", () => {
   const r = OwnerInput.parse({ ...base, operating: "open", classification: " 4-star ", dailySales: "about Rs 6 lakh" });
   assert.equal(r.operating, "open");
   assert.equal(r.classification, "4-star");
   assert.equal(OwnerInput.parse({ ...base, operating: "" }).operating, undefined);
-  assert.equal(OwnerInput.safeParse({ ...base, operating: "closed" }).success, false);
+  assert.equal(OwnerInput.safeParse({ ...base, operating: "sold" }).success, false);
+});
+
+test("a price is read as typed; blanks drop out; unknown answers are refused", () => {
+  const r = OwnerInput.parse({ ...base, offer: "share", amount: "45 crore", currency: "INR", reason: " ", timeline: "under_6", ownership: "family", amenities: ["Pool"] });
+  assert.deepEqual([r.amount, r.reason, r.timeline, r.ownership], [450000000, undefined, "under_6", "family"]);
+  assert.equal(OwnerInput.safeParse({ ...base, amount: "around 10 to 12" }).error!.issues[0].path[0], "amount");
+  assert.equal(OwnerInput.safeParse({ ...base, timeline: "soon" }).success, false);
+});
+
+test("every answer belongs to exactly one chapter", () => {
+  assert.deepEqual(CHAPTERS.flatMap((c) => c.fields).sort(), Object.keys(OwnerInput.shape).sort());
 });

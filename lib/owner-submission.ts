@@ -1,9 +1,21 @@
-// What an owner sends from /list-your-property, checked the same way in the browser (step by step) and on the server.
+// What an owner sends from /sell, checked the same way in the browser (step by step) and on the server.
 import { z } from "zod";
+import { CURRENCIES } from "./countries.ts";
+import { parseAmount } from "./owner-parse.ts";
 import { SETTINGS } from "./search.ts";
 
 export const AREA_UNITS = { acre: "acres", hectare: "hectares", cent: "cents", sqm: "m²", sqft: "sq ft" } as const;
 export const MAX_OWNER_PHOTOS = 20;
+export const OFFERS = { sale: "Sell it", lease: "Lease it", share: "Sell a part", either: "Open to ideas" } as const;
+export const TIMELINES = { under_6: "Within 6 months", "6_to_12": "6 to 12 months", over_12: "More than a year", exploring: "Just exploring" } as const;
+export const OPERATING = { open: "Open and trading", closed: "Closed for now", opening: "Opening soon", not_built: "Not built yet" } as const;
+export const OCCUPANCY = { under_40: "Under 40%", "40_60": "40 to 60%", "60_75": "60 to 75%", over_75: "Over 75%" } as const;
+export const OWNERSHIP = { sole: "One owner", family: "A family", partners: "Partners", company: "A company", leasehold: "Held on a lease" } as const;
+export const CONTACT_BY = { call: "Call", whatsapp: "WhatsApp", email: "Email" } as const;
+export const UNCLASSIFIED = "Not classified yet";
+export const CLASSES = ["3-star", "4-star", "5-star", "5-star deluxe", "Heritage", UNCLASSIFIED] as const;
+export const AMENITIES = ["Pool", "Restaurant", "Bar", "Spa", "Gym", "Event lawn", "Banquet hall", "Meeting rooms", "Beach access", "Jetty", "Staff housing", "Parking", "Solar power"] as const;
+const oneOf = <T extends Record<string, string>>(o: T, error?: string) => z.enum(Object.keys(o) as [keyof T & string, ...(keyof T & string)[]], error ? { error } : undefined);
 
 /** A photo this site stored: the owners/ folder of our Blob store, or the local stand-in's /uploads/ in development. */
 export function ownPhoto(url: string): boolean {
@@ -33,11 +45,27 @@ export const OwnerInput = z.object({
   land: opt(z.coerce.number().positive().max(1e9)),
   landUnit: z.enum(Object.keys(AREA_UNITS) as [keyof typeof AREA_UNITS]).default("acre"),
   settings: z.array(z.enum(SETTINGS)).max(SETTINGS.length).default([]),
-  offer: z.enum(["sale", "lease", "either"], { error: "Please choose sell, lease or either" }),
+  offer: oneOf(OFFERS, "Please choose what you would like to do"),
+  timeline: opt(oneOf(TIMELINES)),
+  reason: opt(z.string().trim().max(400)),
+  ownership: opt(oneOf(OWNERSHIP)),
+  yearBuilt: opt(z.coerce.number().int("A year, such as 1998").min(1500, "A year, such as 1998").max(2100, "A year, such as 1998")),
+  amenities: z.array(z.enum(AMENITIES)).max(AMENITIES.length).default([]),
+  occupancy: opt(oneOf(OCCUPANCY)),
+  averageRate: opt(z.string().trim().max(120)),
+  // the price as they think of it: "45 crore" is read as a number; for a lease it is the rent for a year
+  amount: opt(z.string().trim().transform((s, ctx) => {
+    const n = parseAmount(s);
+    if (n === undefined || n > 1e13) { ctx.addIssue({ code: "custom", message: "Please give one figure, such as 45 crore or 18.5 million" }); return z.NEVER; }
+    return n;
+  })),
+  currency: opt(z.enum(CURRENCIES)),
+  wantsView: opt(z.literal("on")), // would rather hear Citrine's view of the value first
+  contactBy: opt(oneOf(CONTACT_BY)),
   terms: opt(z.string().trim().max(400)),
   // the acquisition criteria (client meeting, 11 Dec): running, classified, healthy daily sales. Asked, never used to turn
   // anyone away: staff read the answers. shortcut: daily sales as the owner's own words until the client sets bands.
-  operating: opt(z.enum(["open", "opening", "not_built"])),
+  operating: opt(oneOf(OPERATING)),
   classification: opt(z.string().trim().max(120)),
   dailySales: opt(z.string().trim().max(160)),
   about: opt(z.string().trim().max(4000)),
@@ -50,9 +78,12 @@ export const OwnerInput = z.object({
 });
 export type Owner = z.infer<typeof OwnerInput>;
 
-/** The fields each step asks for, so an error from the server opens the step it belongs to. */
-export const STEP_FIELDS: (keyof Owner)[][] = [
-  ["name", "email", "phone", "company", "role"],
-  ["property", "type", "country", "place", "keys", "land", "landUnit", "settings", "operating", "classification", "dailySales", "offer", "terms", "about"],
-  ["photos", "consent"],
+/** The form's chapters and what each asks for, so an error from the server opens the chapter it belongs to. */
+export const CHAPTERS: { title: string; question: string; fields: (keyof Owner)[] }[] = [
+  { title: "Your aim", question: "What would you like to do?", fields: ["offer", "timeline", "reason"] },
+  { title: "The property", question: "Tell us about the property", fields: ["type", "property", "country", "place", "settings"] },
+  { title: "Size and standing", question: "How large is it, and how does it stand?", fields: ["operating", "keys", "land", "landUnit", "yearBuilt", "classification", "amenities"] },
+  { title: "Trade and terms", question: "How does it trade, and what do you have in mind?", fields: ["occupancy", "averageRate", "dailySales", "ownership", "amount", "currency", "wantsView", "terms"] },
+  { title: "Photographs", question: "Show us the place", fields: ["photos", "about"] },
+  { title: "You", question: "Who should we speak to?", fields: ["name", "email", "phone", "company", "role", "contactBy", "consent"] },
 ];

@@ -75,7 +75,7 @@ export default async function PrivateOffice() {
             <Logo />
             <span className="lg:hidden"><Link href="#" className="pv-glass pv-btn min-h-11 px-6">Menu</Link></span>
             <nav aria-label="Main" className="hidden flex-wrap items-center gap-x-8 gap-y-2 text-[0.9375rem] text-[var(--pv-ivory)] lg:flex">
-              <Link href="/buy">Acquire</Link><Link href="/lease">Lease</Link><Link href="/list-your-property">Offer a property</Link><Link href="/about">About</Link>
+              <Link href="/opportunities">Acquire</Link><Link href="/opportunities/lease">Lease</Link><Link href="/sell">Offer a property</Link><Link href="/about">About</Link>
               <Link href="/contact" className="pv-glass pv-btn min-h-11 px-6">Speak with us</Link>
             </nav>
           </header>
@@ -92,8 +92,8 @@ export default async function PrivateOffice() {
                 Buy a hotel or resort outright, take a share in one, or lease one to run as your own. Citrine finds it, frames the terms and keeps every conversation private.
               </p>
               <div data-no-overlap className="mt-7 flex flex-wrap gap-3">
-                <Link href="/buy" className="pv-btn pv-btn-gold">See the current selection</Link>
-                <Link href="/list-your-property" className="pv-glass pv-btn">Offer a property in confidence</Link>
+                <Link href="/opportunities" className="pv-btn pv-btn-gold">See the current selection</Link>
+                <Link href="/sell" className="pv-glass pv-btn">Offer a property in confidence</Link>
               </div>
             </div>
           </div>
@@ -119,7 +119,7 @@ export default async function PrivateOffice() {
               <h2 className="pv-display text-[clamp(1.5rem,7vw,4rem)]">The current selection</h2>
               <p className="mt-4 max-w-lg text-[var(--pv-muted-light)]">Each property is presented in confidence; full particulars follow a conversation.</p>
             </div>
-            <Link href="/buy" className="pv-btn pv-btn-line">See the full selection</Link>
+            <Link href="/opportunities" className="pv-btn pv-btn-line">See the full selection</Link>
           </div>
           <div data-no-overlap className="mt-14 grid gap-x-8 gap-y-14 [grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))]">
             {picks.map((e, i) => <Portfolio key={e.slug} e={e} i={i} />)}
@@ -214,7 +214,7 @@ export default async function PrivateOffice() {
             </p>
             <div data-no-overlap className="flex flex-wrap gap-4">
               <Link href="/contact" className="pv-btn pv-btn-gold">Request the particulars</Link>
-              <Link href="/list-your-property" className="pv-btn pv-btn-onyx">Offer a property in confidence</Link>
+              <Link href="/sell" className="pv-btn pv-btn-onyx">Offer a property in confidence</Link>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { activeCount, DEFAULTS, matchesText, nearestWaysOut, niceSteps, parseFilters, search, similar, toQuery, type Filters, type Item } from "./search.ts";
+import { activeCount, DEFAULTS, matchesText, MODE_INFO, MODES, nearestWaysOut, niceSteps, parseFilters, search, similar, toQuery, type Filters, type Item } from "./search.ts";
 
 const item = (o: Partial<Item> & { slug: string }): Item => ({
   title: o.slug, type: "resort", status: "live", country: "India", region: "Kerala", city: null, lat: null, lng: null,
@@ -81,4 +81,8 @@ test("similar listings share setting or place", () => assert.deepEqual(slugs(sim
 test("budget steps cover the range in round figures", () => {
   assert.deepEqual(niceSteps(410, 6200), [500, 1000, 2000, 5000, 10000]);
   assert.deepEqual(niceSteps(0, 0), []);
+});
+
+test("the three ways to invest live under Opportunities", () => {
+  assert.deepEqual(MODES.map((m) => MODE_INFO[m].path), ["/opportunities", "/opportunities/lease", "/opportunities/own-a-part"]);
 });

@@ -76,15 +76,15 @@ export default async function About() {
             <h2 className="font-heading text-h3 [font-size:min(clamp(1.25rem,7vw,var(--text-h3)),8cqi)]">Looking for a property?</h2>
             <p className="mt-3 max-w-prose font-body text-body text-fg-secondary">Browse what is offered for sale or to lease, or answer four questions and see what fits.</p>
             <ul data-no-overlap className="mt-6 grid gap-3 font-ui text-ui">
-              <li><Link href="/buy" className="text-link">{buy.length ? count(buy.length, "for sale") : "Buy"}</Link></li>
-              <li><Link href="/lease" className="text-link">{lease.length ? count(lease.length, "to lease") : "Lease"}</Link></li>
+              <li><Link href="/opportunities" className="text-link">{buy.length ? count(buy.length, "for sale") : "Buy"}</Link></li>
+              <li><Link href="/opportunities/lease" className="text-link">{lease.length ? count(lease.length, "to lease") : "Lease"}</Link></li>
               <li><Link href="/find" className="text-link">Help me find a property</Link></li>
             </ul>
           </section>
           <EnquiryCard
             title="Own a hotel or resort?"
             body="Tell us about it, in confidence. We'll say plainly whether we can help you sell or lease it."
-            action={<Button asChild variant="inverse"><Link href="/list-your-property">List it with Citrine</Link></Button>}
+            action={<Button asChild variant="inverse"><Link href="/sell">List it with Citrine</Link></Button>}
           />
         </div>
         <p className="mt-10 font-ui text-ui text-fg-secondary">

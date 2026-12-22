@@ -11,7 +11,7 @@ const sourceSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-sourc
 
 export const metadata: Metadata = {
   title: { default: "Citrine Capitals", template: "%s · Citrine Capitals" },
-  description: "Hotels and resorts to buy or lease, with Citrine.",
+  description: "Hospitality real estate and investment advisory. An initiative of Citrine Hotels and Resorts Private Limited.",
 };
 
 export const viewport: Viewport = { themeColor: "#0E0E0E", viewportFit: "cover" };

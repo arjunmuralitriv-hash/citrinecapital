@@ -8,6 +8,15 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   partialPrefetching: true,
   // shortcut: no script-src yet (Next's inline scripts need nonces, which would make every page dynamic); add one if third-party HTML ever reaches a page
+  // the addresses before the repositioning (22 December 2026); the query string is carried across
+  async redirects() {
+    return [
+      { source: "/buy", destination: "/opportunities", permanent: true },
+      { source: "/lease", destination: "/opportunities/lease", permanent: true },
+      { source: "/own-a-part", destination: "/opportunities/own-a-part", permanent: true },
+      { source: "/list-your-property", destination: "/sell", permanent: true },
+    ];
+  },
   async headers() {
     return [{
       source: "/:path*",

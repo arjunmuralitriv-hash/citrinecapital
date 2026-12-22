@@ -7,7 +7,8 @@ import { placeOf, priceFor, waysOf } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
 import { MODE_INFO, MODES, parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
-import { criteriaOf, placeOfFacts } from "@/lib/owner-draft";
+import { currencyFor } from "@/lib/countries";
+import { criteriaOf, ownerFacts } from "@/lib/owner-draft";
 import { fileSize } from "@/lib/vault-rules";
 import { activityLabel } from "@/lib/back-office";
 
@@ -77,8 +78,6 @@ export async function demandRows(): Promise<{ misses: MissRow[]; interest: Inter
 }
 
 const SUB_STATE: Record<string, string> = { new: "New", contacted: "Contacted", converted: "Converted to draft", declined: "Declined" };
-const OFFER: Record<string, string> = { sale: "To sell", lease: "To lease", either: "Sell or lease" };
-const TRADING: Record<string, string> = { open: "Open and trading", opening: "Opening soon", not_built: "Not built yet" };
 
 export type OwnerRow = {
   id: string; open: boolean; state: string; received: string; owner: string; email: string; phone: string | null; company: string | null;
@@ -102,24 +101,12 @@ export async function ownerRows(): Promise<OwnerRow[]> {
     const v = (k: string) => (f[k] === undefined || f[k] === null || f[k] === "" ? null : String(f[k]));
     const ref = refs.find((r) => r.id === s.listingId);
     const by = log.find((l) => l.targetId === s.id);
-    const facts = ([
-      ["Property", [v("property"), f.type === "resort" ? "Resort" : "Hotel"].filter(Boolean).join(", ")],
-      ["Where", [placeOfFacts(f), v("country")].filter(Boolean).join(", ")],
-      ["Offered", OFFER[String(f.offer)] ?? null],
-      ["Keys", v("keys")],
-      ["Land", f.land ? `${f.land} ${f.landUnit ?? "acre"}` : null],
-      ["Trading", TRADING[String(f.operating)] ?? null],
-      ["Classification", v("classification")],
-      ["Daily sales (owner's figure)", v("dailySales")],
-      ["Terms in their words", v("terms")],
-      ["Anything else", v("about")],
-    ] as [string, string | null][]).filter((x): x is [string, string] => !!x[1]);
     return {
       id: s.id, open: s.state === "new" || s.state === "contacted", state: SUB_STATE[s.state] ?? s.state, received: day(s.createdAt),
-      owner: s.ownerName, email: s.email, phone: s.phone, company: s.company, facts, criteria: criteriaOf(f), photos: s.photos,
+      owner: s.ownerName, email: s.email, phone: s.phone, company: s.company, facts: ownerFacts(f), criteria: criteriaOf(f), photos: s.photos,
       declineReason: s.declineReason, listingRef: ref ? `CC-${String(ref.refNo).padStart(4, "0")}` : null,
       decidedBy: s.state === "converted" || s.state === "declined" ? (by ? `${by.name || by.email || "Someone"}, ${day(by.at)}` : null) : null,
-      currency: v("country") === "India" ? "INR" : "",
+      currency: v("currency") ?? currencyFor(v("country") ?? "") ?? "",
     };
   });
   return [...rows.filter((r) => r.open).reverse(), ...rows.filter((r) => !r.open)];

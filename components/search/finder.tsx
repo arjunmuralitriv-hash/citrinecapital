@@ -64,7 +64,7 @@ export function Finder({ pools }: { pools: Record<Mode, Entry[]> }) {
     if (s.multi) { setF(apply(o)); return; }
     setF(s.picked(o) ? { ...f, keysMin: undefined, keysMax: undefined } : apply(o));
   };
-  const href = mode ? `${MODE_INFO[mode].path}${toQuery(f) ? `?${toQuery(f)}` : ""}` : "/buy";
+  const href = mode ? `${MODE_INFO[mode].path}${toQuery(f) ? `?${toQuery(f)}` : ""}` : "/opportunities";
 
   return (
     <div className="mt-10 max-w-3xl">
