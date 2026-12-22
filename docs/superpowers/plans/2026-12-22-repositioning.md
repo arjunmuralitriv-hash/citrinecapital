@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- "33 years" appears nowhere on the site until the client confirms the figure and whose experience it is.
+- The 33 years in hospitality are Prasad Manyali's, the owner (user, 22 December): always credited to him, never to the company.
 - Never invent listings, figures, transactions, testimonials, people, reply times or fees.
 - Nothing at brand level names Kerala, India or one currency.
 - No eyebrow labels, italics or index numbers (01, 02). Tinted colours only in style sheets.
@@ -226,7 +226,7 @@ test("the assessment has the blueprint's eight stages, in order", () => {
 - [ ] **Step 3: Sell.** `h1` "Considering selling your hotel or resort?" with "Let us help you realise its true value." Before the form, "What Citrine does for a seller": the nine services in the blueprint's Sell Your Hotel paragraph, in its order. The page still says that leasing is possible.
 - [ ] **Step 4: Seller form, failing test.** In `lib/owner-submission.test.ts`, assert that `OwnerInput.parse({ ...base, ownership: "Family company", reason: " ", timeline: "under_6" })` keeps `ownership` and `timeline` and drops `reason`, and that `timeline: "soon"` fails. Run `npm test`. Expected: FAIL.
 - [ ] **Step 5:** Add optional `ownership` (160), `reason` (400) and `timeline` (`BUYER_TIMELINES` keys) to `OwnerInput` and to step 2 of `STEP_FIELDS`, the form, the email and the Owners queue. Labels: "How it is owned", "Why you are considering it", "When you would like to complete". The answers live in `facts`, so there is no migration. Run `npm test`. Expected: PASS.
-- [ ] **Step 6: About.** `h1` "Where hospitality expertise meets investment intelligence", then the existing introduction as left by Task 1. The founder section waits for the client. "Looking for a property?" links to `/buy-a-hotel`, `/opportunities` and `/find`.
+- [ ] **Step 6: About.** `h1` "Where hospitality expertise meets investment intelligence", then the existing introduction as left by Task 1. A short section names Prasad Manyali and his 33 years, and says he works with a group of hospitality professionals, unnamed until the client gives details. "Looking for a property?" links to `/buy-a-hotel`, `/opportunities` and `/find`.
 - [ ] **Step 7: Contact.** Under the general introduction, two links: "Register as a buyer" to `/buy-a-hotel#register` and "Tell us about your hotel" to `/sell`, then "For partnerships and anything else, write to us here."
 - [ ] **Step 8:** Load Home with no listings. Expected: no "· 0", no empty selection, and every other section in place.
 - [ ] **Step 9:** Run `npm test && npm run typecheck && npm run lint`, then commit "Home, Sell, About and Contact speak as an investment advisory".
@@ -260,9 +260,8 @@ None of these stops the build; the default is what gets built.
 
 | Question | Default until answered |
 |---|---|
-| Is 33 years correct, and whose experience is it? | Not stated |
 | Citrine Capital, as in the proposal, or Citrine Capitals, as in the logo? | Citrine Capitals |
 | Which tagline? | The promise "Where hospitality expertise meets investment intelligence" as About's headline only |
 | Does the site name Citrine Hotels and Resorts Private Limited as the parent, before the corporate checks? | Yes, in the footer |
-| Founder's name, photograph and background | No founder section |
+| Prasad Manyali's title, photograph and background; the other professionals' names | His name and 33 years only; the team unnamed |
 | Do owners still have to be open, classified and trading? The proposal also covers development projects. | The three criteria stay |

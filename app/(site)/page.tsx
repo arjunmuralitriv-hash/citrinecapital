@@ -13,7 +13,7 @@ import { MODE_INFO, SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib
 import { heroSlides } from "@/lib/slides";
 
 const HOW = [
-  ["Advice, not a sale", "Citrine is a hospitality investment consultancy with 33 years in hospitality. Its advice starts with whether a property is right for you."],
+  ["Advice, not a sale", "Citrine is a hospitality investment consultancy led by Prasad Manyali, who has 33 years in hospitality. Its advice starts with whether a property is right for you."],
   ["Only proven hotels", "Every property it takes on is running, classified and trading well. You start from figures, not from promises."],
   ["In confidence", "What owners and investors tell Citrine stays with Citrine's team. Details go to the people who need them, when they need them."],
 ] as const;

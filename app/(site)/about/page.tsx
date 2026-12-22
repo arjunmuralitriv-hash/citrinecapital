@@ -10,11 +10,12 @@ import { searchEntries } from "@/lib/listings";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Citrine Capitals is a hospitality investment consultancy with 33 years in hospitality. It advises on owning and leasing hotels and resorts, in confidence.",
+  description: "Citrine Capitals is a hospitality investment consultancy led by Prasad Manyali, who has 33 years in hospitality. It advises on owning and leasing hotels and resorts, in confidence.",
 };
 
 // Positioning (client meeting, 11 December 2026): an expert hospitality investment consultancy, not a commission broker,
-// with 33 years' experience. No figures, deals or people until the client supplies them.
+// not a listing portal. The 33 years are Prasad Manyali's own (user, 2026-12-22): always credit them to him, never to the company.
+// No other figures, deals or people until the client supplies them.
 // The engagement steps are a first draft for the client to confirm.
 const STEPS = [
   ["The brief", "What you want to own or lease, where, at what size and on what terms, and what return you expect."],
@@ -41,7 +42,7 @@ export default async function About() {
       <Section>
         <h1 className="font-heading text-h1">A hospitality investment consultancy</h1>
         <p className="mt-6 max-w-prose font-body text-body-lg text-fg-secondary">
-          Citrine Capitals advises investors who want to own or lease a hotel or resort, and owners who want to sell or lease one. It brings 33 years in hospitality to every decision, and its advice starts with whether a property is right for you, not with closing a sale. It belongs to the same family as{" "}
+          Citrine Capitals advises investors who want to own or lease a hotel or resort, and owners who want to sell or lease one. It is led by Prasad Manyali, who brings 33 years in hospitality, working with a group of hospitality professionals. Its advice starts with whether a property is right for you, not with closing a sale. It belongs to the same family as{" "}
           <a href="https://www.citrinehotels.com" className="text-fg-primary underline underline-offset-4">Citrine Hotels and Resorts</a>, so it looks at a property the way the people who run hotels do.
         </p>
         <dl data-no-overlap className="mt-14 grid gap-x-12 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">

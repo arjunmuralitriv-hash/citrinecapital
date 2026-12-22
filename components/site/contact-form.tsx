@@ -81,7 +81,7 @@ export function ContactForm({ listing, kind: initialKind, mode }: { listing: Lis
       </label>
       {err("consent")}
       {state.errors?.form && <p role="alert" className="font-ui text-ui font-medium">{state.errors.form}</p>}
-      {state.errors && !state.errors.form && <p role="alert" className="sr-only">Please check the fields marked above.</p>}
+      {state.errors && !state.errors.form && <p role="alert" className="font-ui text-ui font-medium">Something needs another look. Please check the form and send it again.</p>}
       <div><Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send"}</Button></div>
     </form>
   );
