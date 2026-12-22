@@ -224,6 +224,13 @@
   .pv-nav[data-scrolled] .pv-nav-links { max-width: 0; visibility: hidden; transition: max-width 500ms var(--pv-ease) 250ms, visibility 0s 750ms; }
 }
 @media (max-width: 1023px) { .pv-nav-links { display: none; } }
+/* enlarged text on a desktop: the links no longer fit, so the menu button stands in for them at the top of the page too */
+.pv-nav { container: site-nav / inline-size; }
+@container site-nav (max-width: 58rem) {
+  .pv-nav-links { display: none; }
+  .pv-nav:not([data-scrolled]) .pv-nav-toggle-slot { width: 2.75rem; margin-left: 0; }
+  .pv-nav:not([data-scrolled]) .pv-nav-toggle { transform: none; visibility: visible; }
+}
 @media (max-width: 639px) { .pv-nav-cta { display: none; } }
 /* the menu: the panel opens downward (rows 0fr to 1fr), then its items clear one by one; closing runs the other way round */
 .pv-nav-menu { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 400ms var(--pv-ease) 250ms, visibility 0s 650ms; }

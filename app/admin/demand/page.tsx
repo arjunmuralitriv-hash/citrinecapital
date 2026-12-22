@@ -40,9 +40,9 @@ async function Demand() {
       </section>
       <section className="mt-12" aria-labelledby="interest">
         <h2 id="interest" className="font-heading text-h4">Asked to hear when one fits</h2>
-        <p className="mt-2 max-w-prose text-fg-secondary">People who saved a search or registered interest, with their consent. Alerts by email come in Release 2.</p>
+        <p className="mt-2 max-w-prose text-fg-secondary">People who registered as a buyer or saved a search, with their consent. Alerts by email come in Release 2.</p>
         {interest.length
-          ? <Table caption="Registered interest" head={["Name", "Email", "Looking to", "For", "Received"]} rows={interest.map((i) => [i.name, <a key="e" href={`mailto:${i.email}`} className="text-link">{i.email}</a>, i.mode, i.what, i.received])} />
+          ? <Table caption="Registered interest" head={["Name", "Email", "Phone", "Company", "Looking to", "For", "Received"]} rows={interest.map((i) => [i.name, <a key="e" href={`mailto:${i.email}`} className="text-link">{i.email}</a>, i.phone, i.company, i.mode, i.what, i.received])} />
           : <p className="mt-5 text-fg-secondary">None yet.</p>}
       </section>
     </AdminFrame>

@@ -4,7 +4,7 @@ import { Body, Button, Container, Head, Hr, Html, Img, Preview, Section, Text } 
 const ink = "#1B1B1B";
 const muted = "#6B6B6B";
 
-export default function OwnerSubmissionEmail({ site, owner, lines, photos, heading = "A new property from an owner", preview = `${owner} sent a property to list with Citrine.`, from = "the List your property form" }: {
+export default function OwnerSubmissionEmail({ site, owner, lines, photos, heading = "A new property from an owner", preview = `${owner} told Citrine about a property.`, from = "the Sell your hotel page" }: {
   site: string; owner: string; lines: [string, string][]; photos?: number; heading?: string; preview?: string; from?: string;
 }) {
   return (

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   // PGlite (development database) ships WebAssembly; keep it out of the server bundle
   serverExternalPackages: ["@electric-sql/pglite"],
   partialPrefetching: true,
+  // PGlite takes one process at a time, so a local build (no DATABASE_URL) prerenders in a single worker
+  ...(process.env.DATABASE_URL ? {} : { experimental: { staticGenerationMinPagesPerWorker: 1000 } }),
   // shortcut: no script-src yet (Next's inline scripts need nonces, which would make every page dynamic); add one if third-party HTML ever reaches a page
   // the addresses before the repositioning (22 December 2026); the query string is carried across
   async redirects() {

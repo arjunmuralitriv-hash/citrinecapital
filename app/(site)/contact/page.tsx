@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Section } from "@/components/brand/section";
 import { ContactForm } from "@/components/site/contact-form";
@@ -36,8 +37,16 @@ function Intro({ listing }: { listing: { title: string } | null }) {
       <p className="mt-4 max-w-prose font-body text-body-lg text-fg-secondary">
         {listing
           ? "Tell us what you would like and someone from Citrine's team will reply. Only the team sees what you send."
-          : "Whether you are looking to buy or lease a hotel or resort, or thinking of selling your own, write to us and someone from Citrine's team will reply."}
+          : "Buying, selling, or thinking about working together: tell us a little and someone from Citrine's team will reply."}
       </p>
+      {!listing && (
+        <ul data-no-overlap className="mt-8 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
+          {[["/buy-a-hotel#register", "I want to buy", "Register as a buyer"], ["/sell", "I have a hotel", "Tell us about it"]].map(([href, title, note]) => (
+            <li key={href}><Link href={href} className="flex h-full flex-col gap-1 rounded-card bg-surface-raised p-5 ring-1 ring-line hover:bg-[var(--pv-gold-wash)]"><span className="pv-display text-[1.625rem] leading-[1.15]">{title}</span><span className="font-ui text-ui text-fg-secondary">{note}</span></Link></li>
+          ))}
+        </ul>
+      )}
+      {!listing && <p className="mt-8 max-w-prose font-body text-body text-fg-secondary">For partnerships and anything else, write to us here.</p>}
     </>
   );
 }

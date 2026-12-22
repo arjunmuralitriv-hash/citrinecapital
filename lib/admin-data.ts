@@ -7,6 +7,7 @@ import { placeOf, priceFor, waysOf } from "@/lib/listings";
 import { chipsFor } from "@/lib/search-chips";
 import { MODE_INFO, MODES, parseFilters } from "@/lib/search";
 import { statusLabel, type ListingStatus } from "@/lib/status";
+import { type Buyer, buyerFacts } from "@/lib/buyer";
 import { currencyFor } from "@/lib/countries";
 import { criteriaOf, ownerFacts } from "@/lib/owner-draft";
 import { fileSize } from "@/lib/vault-rules";
@@ -60,7 +61,7 @@ function describe(search: string | null) {
 }
 
 export type MissRow = { mode: string; what: string; count: number; last: string };
-export type InterestRow = { name: string; email: string; mode: string; what: string; received: string };
+export type InterestRow = { name: string; email: string; phone: string; company: string; mode: string; what: string; received: string };
 /** What visitors looked for and didn't find, and who asked to hear when it comes: the Demand panel. */
 export async function demandRows(): Promise<{ misses: MissRow[]; interest: InterestRow[] }> {
   const db = await getDb();
@@ -71,8 +72,8 @@ export async function demandRows(): Promise<{ misses: MissRow[]; interest: Inter
   return {
     misses: misses.map((m) => ({ ...describe(m.search), count: m.count, last: day(m.lastAt) })),
     interest: interest.map((i) => ({
-      name: i.name, email: i.email, received: day(i.createdAt),
-      ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease", i.share && "Own a part"].filter(Boolean).join(" · "), what: [...i.regions, ...i.countries].join(", ") || "Anything" }),
+      name: i.name, email: i.email, phone: i.phone ?? "", company: i.company ?? "", received: day(i.createdAt),
+      ...(i.search ? describe(i.search) : { mode: [i.buy && "Buy", i.lease && "Lease", i.share && "Own a part"].filter(Boolean).join(" · "), what: i.facts ? buyerFacts(i.facts as Partial<Buyer>).filter(([k]) => k !== "Looking to").map(([k, v]) => `${k}: ${v}`).join(" · ") : [...i.regions, ...i.countries].join(", ") || "Anything" }),
     })),
   };
 }

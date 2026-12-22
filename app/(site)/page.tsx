@@ -7,10 +7,18 @@ import { SelectionWheel } from "@/components/brand/selection-wheel";
 import { HeroReel } from "@/components/brand/hero-reel";
 import { LogoOpener } from "@/components/brand/logo-opener";
 import { Section } from "@/components/brand/section";
+import { ServiceList } from "@/components/site/service-list";
 import { Button } from "@/components/ui/button";
 import { searchEntries, type Entry } from "@/lib/listings";
 import { MODE_INFO, SETTING_LABEL, SETTINGS, SIZE_BANDS, type Mode } from "@/lib/search";
 import { heroSlides } from "@/lib/slides";
+
+// why an investor or owner would want an adviser at all (blueprint, 21 December 2026)
+const WHY = [
+  ["A property and a business", "The building and the trade inside it are bought together. Each has to be right, and each is judged differently."],
+  ["The figures behind the rooms", "Occupancy, rate and running costs decide what a hotel is worth, not its floor area."],
+  ["Licences and title", "Approvals, ownership and obligations are checked before anyone commits, not after."],
+] as const;
 
 const HOW = [
   ["Advice, not a sale", "Citrine is a hospitality investment consultancy led by Prasad Manyali, who has 33 years in hospitality. Its advice starts with whether a property is right for you."],
@@ -28,12 +36,12 @@ function exploreTiles(buy: Entry[], lease: Entry[]) {
     const cover = [...b, ...l].find((e) => e.card.image)?.card.image; // any matching photo, so a tile isn't left blank
     return b.length ? { mode: "buy" as const, n: b.length, cover } : l.length ? { mode: "lease" as const, n: l.length, cover } : null;
   };
-  const settings = SETTINGS.flatMap((s) => { const p = pick((e) => e.settings.includes(s)); return p ? [{ ...p, label: SETTING_LABEL[s], href: `/${p.mode}?setting=${s}` }] : []; });
+  const settings = SETTINGS.flatMap((s) => { const p = pick((e) => e.settings.includes(s)); return p ? [{ ...p, label: SETTING_LABEL[s], href: `${MODE_INFO[p.mode].path}?setting=${s}` }] : []; });
   const regions = [...new Set([...buy, ...lease].map((e) => e.region && `${e.region}|${e.country}`).filter(Boolean) as string[])].sort()
-    .flatMap((rc) => { const [r, c] = rc.split("|"); const p = pick((e) => e.region === r && e.country === c); return p ? [{ ...p, label: `${r}, ${c}`, href: `/${p.mode}?region=${encodeURIComponent(r)}` }] : []; });
+    .flatMap((rc) => { const [r, c] = rc.split("|"); const p = pick((e) => e.region === r && e.country === c); return p ? [{ ...p, label: `${r}, ${c}`, href: `${MODE_INFO[p.mode].path}?region=${encodeURIComponent(r)}` }] : []; });
   const sizes = SIZE_BANDS.flatMap((b) => {
     const p = pick((e) => e.keys !== null && (b.min === undefined || e.keys >= b.min) && (b.max === undefined || e.keys <= b.max));
-    return p ? [{ ...p, label: `${b.label}, ${b.note}`, href: `/${p.mode}?${new URLSearchParams({ ...(b.min ? { keysMin: String(b.min) } : {}), ...(b.max ? { keysMax: String(b.max) } : {}) })}` }] : [];
+    return p ? [{ ...p, label: `${b.label}, ${b.note}`, href: `${MODE_INFO[p.mode].path}?${new URLSearchParams({ ...(b.min ? { keysMin: String(b.min) } : {}), ...(b.max ? { keysMax: String(b.max) } : {}) })}` }] : [];
   });
   return { settings, regions, sizes };
 }
@@ -43,11 +51,7 @@ export default async function Home() {
   // A property offered both ways appears once, with its sale card
   const selection = [...buy, ...lease.filter((e) => !buy.some((x) => x.slug === e.slug))].sort((a, b) => b.publishedAt - a.publishedAt).slice(0, 12);
   const { settings, regions, sizes } = exploreTiles(buy, lease);
-  const choices = [
-    { mode: "buy" as const, title: "Hotels to own", n: buy.length },
-    { mode: "lease" as const, title: "Hotels to lease", n: lease.length },
-    { mode: "share" as const, title: "Own a part", n: share.length },
-  ];
+  const offered = new Set([...buy, ...lease, ...share].map((e) => e.slug)).size; // each property once, however it is offered
   return (
     <>
       {/* The opener plays on every visit and reload of the home page (user, 2026-12-13); without script it never shows */}
@@ -57,29 +61,58 @@ export default async function Home() {
       <HeroReel slides={heroSlides(buy, lease)} transition="aperture" className="-mt-[var(--nav-height-mobile)] min-h-svh pt-[var(--nav-height-mobile)] lg:-mt-[var(--nav-height)] lg:pt-[var(--nav-height)]">
         <div>
           <h1 className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.88] font-medium tracking-[-0.025em] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 0 } as React.CSSProperties}>
-            Own or lease <br className="lg:hidden" />a hotel.
+            Beyond property.
           </h1>
           <div className="mt-1 flex flex-wrap items-start justify-between gap-x-16 gap-y-8">
-            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] font-medium tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 1 } as React.CSSProperties}>Whole, or in part.</p>
+            <p className="pv-display pv-rise text-[clamp(3rem,12vw,10.5rem)] leading-[0.95] font-medium tracking-[-0.025em] text-[var(--pv-gold-hi)] lg:text-[clamp(3.5rem,min(6.4vw,11svh),9rem)]" style={{ "--i": 1 } as React.CSSProperties}>Into hospitality investment.</p>
             <div className="pv-rise max-w-[34rem] lg:pt-[1.4vw]" style={{ "--i": 2 } as React.CSSProperties}>
               <p className="font-body text-[1.0625rem] leading-relaxed text-[var(--pv-ivory)] lg:max-w-[30rem]">
-                Buy a hotel or resort outright, take a share in one, or lease one to run as your own. Citrine finds it, frames the terms and keeps every conversation private.
+                Strategic hospitality real estate advisory for investors, hotel owners and hospitality entrepreneurs.
               </p>
-              {/* the first screen is still the choice: one way in for each, with what is listed */}
+              {/* the first screen is the choice: what is offered, and advice for each side of a deal */}
               <ul data-no-overlap className="mt-7 flex flex-wrap gap-3">
-                {choices.map((c, k) => (
-                  <li key={c.mode}>
-                    <Link href={MODE_INFO[c.mode].path} className={`pv-btn ${k === 0 ? "pv-btn-gold" : "pv-glass"}`}>
-                      {c.title}{c.n > 0 && <span className="whitespace-nowrap opacity-70">· {c.n}</span>}
-                    </Link>
-                  </li>
-                ))}
+                <li><Link href="/opportunities" className="pv-btn pv-btn-gold">Investment opportunities{offered > 0 && <span className="whitespace-nowrap opacity-70">· {offered}</span>}</Link></li>
+                <li><Link href="/buy-a-hotel" className="pv-btn pv-glass">Buy a hotel</Link></li>
+                <li><Link href="/sell" className="pv-btn pv-glass">Sell your hotel</Link></li>
               </ul>
               <p className="mt-5 font-ui text-ui text-[var(--pv-muted-dark)]">Not sure where to start? <Link href="/find" className="text-[var(--pv-champagne)] underline underline-offset-4">Help me find a property</Link></p>
             </div>
           </div>
         </div>
       </HeroReel>
+
+      <section aria-labelledby="why" className="wrap section">
+        <h2 id="why" className="pv-display max-w-4xl text-[clamp(2.5rem,5.5vw,5rem)] leading-[1.02]">Why a hotel needs specialist advice</h2>
+        <dl data-no-overlap className="mt-12 grid gap-x-12 gap-y-10 [grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))]">
+          {WHY.map(([title, body], i) => (
+            <Reveal key={title} kind="rise" i={i}>
+              <dt className="border-t border-[var(--pv-rule)] pt-6 font-heading text-h3">{title}</dt>
+              <dd className="mt-3 max-w-prose font-body text-body text-fg-secondary">{body}</dd>
+            </Reveal>
+          ))}
+        </dl>
+      </section>
+
+      {/* The selection: the newest twelve listings, dealt onto a table and turned like a wheel as the page scrolls */}
+      {selection.length > 0 && (
+        <section aria-labelledby="selection" className="pt-[72px] lg:pt-[120px]">
+          <div data-no-overlap className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-10">
+            <h2 id="selection" className="font-heading text-h2">The selection</h2>
+            <Button asChild variant="secondary">
+              <Link href="/opportunities">See all opportunities <ArrowRightIcon aria-hidden="true" /></Link>
+            </Button>
+          </div>
+          <SelectionWheel cards={selection.map((e) => e.card)} />
+        </section>
+      )}
+
+      <Section>
+        <div data-no-overlap className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-10">
+          <h2 className="font-heading text-h2">What Citrine does</h2>
+          <Button asChild variant="secondary"><Link href="/advisory">All advisory services <ArrowRightIcon aria-hidden="true" /></Link></Button>
+        </div>
+        <ServiceList />
+      </Section>
 
       {/* Positioning (client meeting, 11 Dec): a consultancy, not a broker. A pinned split: the heading holds while the three points pass */}
       <section aria-labelledby="how" className="pv-dark pv-felt">
@@ -99,19 +132,6 @@ export default async function Home() {
           </dl>
         </div>
       </section>
-
-      {/* The selection: the newest twelve listings, dealt onto a table and turned like a wheel as the page scrolls */}
-      {selection.length > 0 && (
-        <section aria-labelledby="selection" className="pt-[72px] lg:pt-[120px]">
-          <div data-no-overlap className="wrap flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pb-10">
-            <h2 id="selection" className="font-heading text-h2">The selection</h2>
-            <Button asChild variant="secondary">
-              <Link href="/opportunities">See all properties <ArrowRightIcon aria-hidden="true" /></Link>
-            </Button>
-          </div>
-          <SelectionWheel cards={selection.map((e) => e.card)} />
-        </section>
-      )}
 
       {settings.length + regions.length + sizes.length > 0 && (
         <Section tone="subtle">
@@ -162,7 +182,7 @@ export default async function Home() {
         <Reveal kind="rise" i={1} className="min-w-0 flex-[5_1_20rem]">
           <p className="max-w-md font-body text-[1.125rem] leading-relaxed text-fg-secondary">Tell us about it, in confidence. We&rsquo;ll say plainly whether we can help you sell or lease it.</p>
           <div className="pv-rule mt-8 max-w-xs" />
-          <Link href="/sell" className="pv-btn pv-btn-gold mt-8">List it with Citrine</Link>
+          <Link href="/sell" className="pv-btn pv-btn-gold mt-8">Tell us about it</Link>
         </Reveal>
       </section>
     </>

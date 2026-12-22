@@ -56,6 +56,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const moved = useRef(false);
   const form = useRef<HTMLFormElement>(null);
   const thanks = useRef<HTMLDivElement>(null);
+  const top = useRef<HTMLDivElement>(null);
   useEffect(() => { if (done) pulse(thanks.current); }, [done]);
 
   useEffect(() => {
@@ -63,7 +64,13 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
     if (loaded && !done) localStorage.setItem(KEY, JSON.stringify({ values: { ...values, consent: undefined }, photos: photos.filter((p) => p.url), step, reached }));
   }, [values, photos, step, reached, done, loaded]);
   // a new chapter (or the thank-you) is announced by moving focus to its heading, not on first load
-  useEffect(() => { if (moved.current) heading.current?.focus(); moved.current = true; }, [step, done]);
+  useEffect(() => {
+    if (moved.current) {
+      heading.current?.focus({ preventScroll: true });
+      top.current?.scrollIntoView({ block: "start" });
+    }
+    moved.current = true;
+  }, [step, done]);
 
   const patch = (p: Values) => {
     setValues((s) => ({ ...s, ...p }));
@@ -117,12 +124,12 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
 
   const amount = parseAmount(v("amount"));
   const facts: Record<string, unknown> = { ...answers(), keys: Number(v("keys")) || undefined, yearBuilt: Number(v("yearBuilt")) || undefined, amount };
-  const contact = [v("name"), v("phone"), v("email")].filter(Boolean);
+  const contact = ([["You", v("name")], ["Phone", v("phone")], ["Email", v("email")]] as [string, string][]).filter(([, x]) => x);
   const file = <OwnerDossier facts={facts} contact={contact} cover={photos.find((p) => p.url)?.url} />;
 
   if (done) {
     return (
-      <div data-no-overlap className="flex flex-wrap items-start gap-x-16 gap-y-10">
+      <div ref={top} data-no-overlap className="flex scroll-mt-28 flex-wrap items-start gap-x-16 gap-y-10">
         <div ref={thanks} role="status" className="stagger min-w-0 flex-[7_1_min(100%,22rem)]">
           <h2 ref={heading} tabIndex={-1} className="pv-display text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.05] outline-none">It is with us</h2>
           <p className="mt-5 max-w-prose font-body text-body-lg text-fg-secondary">
@@ -149,7 +156,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const maybe = <span className="font-normal text-fg-muted"> (optional)</span>;
   const label = (k: string, text: string, optional?: boolean) => <label htmlFor={`${id}-${k}`} className="font-ui text-ui font-medium">{text}{optional && maybe}</label>;
   const hint = (k: string, h?: React.ReactNode) => h && <p id={`${id}-${k}-h`} className="font-ui text-caption text-fg-muted">{h}</p>;
-  const box = "h-14 text-[1.0625rem]";
+  const box = "h-14! text-[1.0625rem]";
   const text = (k: string, t: string, { optional, hint: h, ...rest }: { optional?: boolean; hint?: React.ReactNode } & React.ComponentProps<"input"> = {}) => (
     <div className="grid content-start gap-1.5">
       {label(k, t, optional)}
@@ -200,13 +207,13 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const waiting = photos.some((p) => !p.url && !p.error);
 
   return (
-    <div data-no-overlap className="flex flex-wrap items-start gap-x-16 gap-y-10">
+    <div ref={top} data-no-overlap className="flex scroll-mt-28 flex-wrap items-start gap-x-16 gap-y-10">
       <div className="min-w-0 flex-[7_1_min(100%,22rem)]">
         {/* where you are: a gold line that grows, and the chapters; any chapter already seen can be reopened */}
         <nav aria-label="Chapters">
           <div aria-hidden="true" className="h-px bg-[var(--pv-rule)]"><div className="h-[3px] -translate-y-px bg-[var(--pv-gold)] transition-[width] duration-700 motion-reduce:transition-none" style={{ width: `${((step + 1) / CHAPTERS.length) * 100}%` }} /></div>
           <p className="mt-3 font-ui text-ui text-fg-secondary md:hidden">{CHAPTERS[step].title}, {step + 1} of {CHAPTERS.length}</p>
-          <ol data-no-overlap className="mt-2 hidden flex-wrap gap-x-6 font-ui text-ui md:flex">
+          <ol data-no-overlap className="mt-2 hidden flex-wrap gap-x-4 font-ui text-ui md:flex">
             {CHAPTERS.map((c, i) => (
               <li key={c.title}>
                 <button type="button" disabled={i > reached} aria-current={i === step ? "step" : undefined} onClick={() => { setErrors({}); setStep(i); }}
@@ -218,7 +225,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
           </ol>
         </nav>
 
-        <form ref={form} noValidate onSubmit={(e) => { e.preventDefault(); if (step < LAST) next(); else send(); }} aria-labelledby={`${id}-q`} className="mt-8 grid gap-8 md:mt-10">
+        <form ref={form} noValidate onSubmit={(e) => { e.preventDefault(); if (step < LAST) next(); else send(); }} aria-labelledby={`${id}-q`} className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:mt-10">
           <h2 id={`${id}-q`} ref={heading} tabIndex={-1} className="pv-display text-[clamp(2rem,4vw,3.25rem)] leading-[1.08] outline-none">{CHAPTERS[step].question}</h2>
           <input id={`${id}-website`} type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
 
@@ -260,17 +267,17 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
               <div className="grid content-start gap-1.5">
                 {label("keys", "Keys", true)}
                 <div className="flex gap-2">
-                  <button type="button" aria-label="One key fewer" disabled={keys < 2} onClick={() => set("keys", String(keys - 1))} className={cn(chip, "size-14 shrink-0 px-0 disabled:opacity-40")}><MinusIcon aria-hidden="true" className="size-4" /></button>
+                  <button type="button" aria-label="One key fewer" disabled={keys < 2} onClick={() => set("keys", String(keys - 1))} className={cn(chip, "size-[56px] shrink-0 px-0 disabled:opacity-40")}><MinusIcon aria-hidden="true" className="size-4" /></button>
                   <Input {...field("keys")} inputMode="numeric" autoComplete="off" className={cn(box, "min-w-0 flex-1 text-center tabular-nums")} />
-                  <button type="button" aria-label="One key more" onClick={() => set("keys", String(keys + 1))} className={cn(chip, "size-14 shrink-0 px-0")}><PlusIcon aria-hidden="true" className="size-4" /></button>
+                  <button type="button" aria-label="One key more" onClick={() => set("keys", String(keys + 1))} className={cn(chip, "size-[56px] shrink-0 px-0")}><PlusIcon aria-hidden="true" className="size-4" /></button>
                 </div>
                 {hint("keys", "Rooms, suites and villas together")}
                 {err("keys")}
               </div>
               <div className="grid content-start gap-1.5">
                 {label("land", "Land", true)}
-                <div className="flex gap-2">
-                  <Input {...field("land")} inputMode="decimal" autoComplete="off" className={cn(box, "min-w-0 flex-1")} />
+                <div className="flex flex-wrap gap-2">
+                  <Input {...field("land")} inputMode="decimal" autoComplete="off" className={cn(box, "min-w-0 flex-[1_1_7rem]")} />
                   <select {...field("landUnit")} aria-label="Unit of land" className={unit}>
                     {Object.entries(AREA_UNITS).map(([x, l]) => <option key={x} value={x}>{l}</option>)}
                   </select>
@@ -299,7 +306,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
                   <Input {...field("amount")} disabled={v("wantsView") === "on"} autoComplete="off" placeholder="45 crore, or 18.5 million" className={cn(box, "min-w-0 flex-[1_1_12rem]")} />
                 </div>
                 {/* read back in full, so a missing or extra zero is seen before it is sent */}
-                <p id={`${id}-amount-h`} aria-live="polite" className="pv-display min-h-9 text-[1.5rem] text-[var(--pv-deep-gold)] [overflow-wrap:anywhere]">
+                <p id={`${id}-amount-h`} aria-live="polite" className="pv-display min-h-9 text-[min(1.5rem,7vw)] text-[var(--pv-deep-gold)] [overflow-wrap:anywhere]">
                   {amount ? (v("currency") ? formatPrice({ amount, currency: v("currency"), period: v("offer") === "lease" ? "year" : undefined }) : amount.toLocaleString("en")) : ""}
                 </p>
                 {err("amount")}
@@ -313,7 +320,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
           )}
 
           {step === 4 && (
-            <div key="photos" className="stagger grid gap-8">
+            <div key="photos" className="stagger grid grid-cols-[minmax(0,1fr)] gap-8">
               <OwnerPhotos photos={photos} setPhotos={setPhotos} error={errors.photos} id={`${id}-photos`} />
               <div className="grid gap-1.5">
                 {label("about", "Anything a photograph can't show", true)}
@@ -370,7 +377,7 @@ function Describe({ onRead }: { onRead: (p: ReturnType<typeof parseDescription>)
     const p = parseDescription(said);
     onRead(p);
     const got = ownerFacts({ ...p, keys: Number(p.keys) || undefined, yearBuilt: Number(p.yearBuilt) || undefined, amount: Number(p.amount) || undefined })
-      .filter(([k]) => k !== "Property" || p.type).map(([, x]) => x);
+      .filter(([k]) => k !== "Property" || p.type).map(([k, x]) => (k === "Keys" ? `${x} keys` : x));
     setRead(got.length ? `Filled in: ${got.join(" · ")}. Please check each one as you go.` : "No facts to fill in there. Try the number of keys, the land, the place and the price, or carry on below.");
   };
   return (

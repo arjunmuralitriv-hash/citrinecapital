@@ -305,6 +305,10 @@ export const interestProfile = pgTable("interest_profile", {
   keysMin: integer("keys_min"),
   keysMax: integer("keys_max"),
   search: text("search"), // the saved Buy/Lease search, as its query string
+  // a buyer registered on /buy-a-hotel (22 December 2026); null for a saved search
+  phone: text("phone"),
+  company: text("company"),
+  facts: jsonb("facts").$type<Record<string, unknown>>(),
   consentAt: at("consent_at").notNull(),
   unsubscribedAt: at("unsubscribed_at"),
   createdAt: now("created_at"),

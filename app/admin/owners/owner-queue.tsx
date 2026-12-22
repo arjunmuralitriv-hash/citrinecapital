@@ -14,7 +14,7 @@ const MARK = {
 
 /** The Owners queue: each submission with its facts, photos, criteria marker and, while it waits, the two decisions. */
 export function OwnerQueue({ rows }: { rows: OwnerRow[] }) {
-  if (!rows.length) return <p className="text-fg-muted">No owner has sent a property yet. Submissions from List your property appear here.</p>;
+  if (!rows.length) return <p className="text-fg-muted">No owner has sent a property yet. Submissions from Sell your hotel appear here.</p>;
   return <ol data-no-overlap className="grid gap-6">{rows.map((r) => <li key={r.id}><Submission r={r} /></li>)}</ol>;
 }
 
