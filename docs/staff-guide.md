@@ -86,3 +86,10 @@ an action or a property. Nobody can edit or delete these entries.
 - "Not allowed": your role can't do that (for example, deleting a file as an Agent). Ask an Admin.
 - An upload says "can't go in the vault": the file type isn't accepted. Save it as PDF and try again.
 - Anything else: note what you clicked and the message you saw, and send it to the developer.
+
+## Owners and buyers who write in
+
+- **Owner submissions** come from Sell your hotel. Each shows everything the owner answered, including how it is owned, why now and when.
+- **Convert to draft** carries over the facts, photographs and the owner's price. The price is carried over only if you keep the currency the owner gave; a rent is for a whole year. Always check the price before publishing.
+- **Buyers** who register on Buy a hotel are listed in **Demand**, under Asked to hear when one fits, with what they want to own and their budget in their own words.
+- Both are emailed to the addresses in Settings.

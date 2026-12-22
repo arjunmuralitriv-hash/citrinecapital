@@ -30,6 +30,11 @@ export function ownPhoto(url: string): boolean {
 
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const opt = <T extends z.ZodType>(s: T) => z.preprocess(blank, s.optional());
+/** A number as people type it: "12,000" and "1,20,000" are read, anything else is refused with `error`, never the parser's own words. */
+export const typedNumber = (error: string, min: number, max: number, whole = true) => {
+  const n = z.coerce.number({ error }).min(min, error).max(max, error);
+  return z.preprocess((v) => (typeof v !== "string" ? v : v.trim() === "" ? undefined : /^\d{1,3}(,\d{2,3})*,\d{3}(\.\d+)?$/.test(v.trim()) ? v.replace(/,/g, "") : v), (whole ? n.int(error) : n).optional());
+};
 
 export const OwnerInput = z.object({
   name: z.string({ error: "Please give your name" }).trim().min(1, "Please give your name").max(120),
@@ -41,20 +46,20 @@ export const OwnerInput = z.object({
   type: z.enum(["hotel", "resort"], { error: "Please choose hotel or resort" }),
   country: z.string({ error: "Please give the country" }).trim().min(1, "Please give the country").max(80),
   place: z.string({ error: "Please give the town or region" }).trim().min(1, "Please give the town or region").max(120),
-  keys: opt(z.coerce.number().int("Keys are a whole number").min(1).max(5000)),
-  land: opt(z.coerce.number().positive().max(1e9)),
+  keys: typedNumber("Keys are a whole number, up to 5,000", 1, 5000),
+  land: typedNumber("Please give the land as a number, such as 3.5", 0.001, 1e9, false),
   landUnit: z.enum(Object.keys(AREA_UNITS) as [keyof typeof AREA_UNITS]).default("acre"),
   settings: z.array(z.enum(SETTINGS)).max(SETTINGS.length).default([]),
   offer: oneOf(OFFERS, "Please choose what you would like to do"),
   timeline: opt(oneOf(TIMELINES)),
   reason: opt(z.string().trim().max(400)),
   ownership: opt(oneOf(OWNERSHIP)),
-  yearBuilt: opt(z.coerce.number().int("A year, such as 1998").min(1500, "A year, such as 1998").max(2100, "A year, such as 1998")),
+  yearBuilt: typedNumber("Please give a year, such as 1998", 1500, 2100),
   amenities: z.array(z.enum(AMENITIES)).max(AMENITIES.length).default([]),
   occupancy: opt(oneOf(OCCUPANCY)),
   averageRate: opt(z.string().trim().max(120)),
   // the price as they think of it: "45 crore" is read as a number; for a lease it is the rent for a year
-  amount: opt(z.string().trim().transform((s, ctx) => {
+  amount: opt(z.string().trim().max(60, "Please give one figure, such as 45 crore or 18.5 million").transform((s, ctx) => {
     const n = parseAmount(s);
     if (n === undefined || n > 1e13) { ctx.addIssue({ code: "custom", message: "Please give one figure, such as 45 crore or 18.5 million" }); return z.NEVER; }
     return n;

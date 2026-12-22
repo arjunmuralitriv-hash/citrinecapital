@@ -50,3 +50,10 @@ test("a price is read as typed; blanks drop out; unknown answers are refused", (
 test("every answer belongs to exactly one chapter", () => {
   assert.deepEqual(CHAPTERS.flatMap((c) => c.fields).sort(), Object.keys(OwnerInput.shape).sort());
 });
+
+test("numbers may carry thousands commas, and a wrong one is explained in plain words", () => {
+  const r = OwnerInput.parse({ ...base, land: "12,000", keys: "1,200", landUnit: "sqft" });
+  assert.deepEqual([r.land, r.keys], [12000, 1200]);
+  for (const [k, v] of [["land", "12,5"], ["keys", "6000"], ["keys", "forty"], ["yearBuilt", "1998 or so"]])
+    assert.doesNotMatch(OwnerInput.safeParse({ ...base, [k]: v }).error!.issues[0].message, /expected|Invalid|NaN/, `${k} ${v}`);
+});

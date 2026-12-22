@@ -6,8 +6,11 @@ import { SERVICES } from "@/lib/services";
 // role on the server (lib/auth/guard.ts), so a forged cookie gets no further than this redirect.
 export function proxy(req: NextRequest) {
   // an unknown service answers 404: with Cache Components the page's own notFound() comes after a 200 has been sent
-  const service = /^\/advisory\/([^/]+)$/.exec(req.nextUrl.pathname)?.[1];
-  if (service) return SERVICES.some((s) => s.slug === service) ? NextResponse.next() : NextResponse.rewrite(new URL("/not-found", req.url));
+  const { pathname } = req.nextUrl;
+  if (pathname.startsWith("/advisory/")) {
+    const service = /^\/advisory\/([^/]+)$/.exec(pathname)?.[1]; // anything deeper is Next's own prefetching
+    return !service || SERVICES.some((s) => s.slug === service) ? NextResponse.next() : NextResponse.rewrite(new URL("/not-found", req.url));
+  }
   if (getSessionCookie(req)) return NextResponse.next();
   const url = new URL("/sign-in", req.url);
   url.searchParams.set("next", req.nextUrl.pathname);

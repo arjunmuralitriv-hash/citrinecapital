@@ -1,6 +1,6 @@
 // What a buyer sends from /buy-a-hotel, checked on the server; and the same answers in words for the team.
 import { z } from "zod";
-import { TIMELINES } from "./owner-submission.ts";
+import { TIMELINES, typedNumber } from "./owner-submission.ts";
 import { MODE_INFO, MODES } from "./search.ts";
 
 export const BUYER_TYPES = { first_time: "First-time investor", hotel_group: "Hotel group or operator", family_office: "Family office or private investor", developer: "Developer", other: "Something else" } as const;
@@ -10,7 +10,7 @@ export const BUYER_STAGES = { operating: "Open and trading", development: "To bu
 const blank = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const opt = <T extends z.ZodType>(s: T) => z.preprocess(blank, s.optional());
 const oneOf = <T extends Record<string, string>>(o: T, error?: string) => z.enum(Object.keys(o) as [keyof T & string, ...(keyof T & string)[]], error ? { error } : undefined);
-const keys = () => opt(z.coerce.number({ error: "Keys are a whole number" }).int("Keys are a whole number").min(1).max(5000));
+const keys = () => typedNumber("Keys are a whole number, up to 5,000", 1, 5000);
 
 export const BuyerInput = z.object({
   name: z.string({ error: "Please give your name" }).trim().min(1, "Please give your name").max(120),

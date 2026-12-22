@@ -24,7 +24,13 @@ type Draft = { values: Values; photos: Photo[]; step: number; reached?: number }
 const KEY = "cc:owner-draft:2"; // 2: the six chapters of 22 December 2026
 const EMPTY: Values = { landUnit: "acre" };
 let first: string | undefined;
-const readDraft = () => (first ??= localStorage.getItem(KEY) ?? "");
+const readDraft = () => {
+  if (first === undefined) {
+    localStorage.removeItem("cc:owner-draft"); // the three-step form's draft: names and numbers that would otherwise stay here
+    first = localStorage.getItem(KEY) ?? "";
+  }
+  return first;
+};
 const LAST = CHAPTERS.length - 1;
 
 const AIM: Record<keyof typeof OFFERS, string> = {
@@ -53,7 +59,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  const at = useRef(`${step}`);
   const form = useRef<HTMLFormElement>(null);
   const thanks = useRef<HTMLDivElement>(null);
   const top = useRef<HTMLDivElement>(null);
@@ -61,16 +67,19 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
 
   useEffect(() => {
     // only once the saved draft has been read, or the first (server-shaped) render would overwrite it with nothing
-    if (loaded && !done) localStorage.setItem(KEY, JSON.stringify({ values: { ...values, consent: undefined }, photos: photos.filter((p) => p.url), step, reached }));
+    if (!loaded || done) return;
+    first = JSON.stringify({ values: { ...values, consent: undefined }, photos: photos.filter((p) => p.url), step, reached }); // kept in step, so coming back to the page finds this draft
+    localStorage.setItem(KEY, first);
   }, [values, photos, step, reached, done, loaded]);
   // a new chapter (or the thank-you) is announced by moving focus to its heading, not on first load
   useEffect(() => {
-    if (moved.current) {
-      heading.current?.focus({ preventScroll: true });
-      top.current?.scrollIntoView({ block: "start" });
-    }
-    moved.current = true;
-  }, [step, done]);
+    const now = done ? "done" : `${step}`;
+    if (at.current === now) return; // Next re-runs effects when a kept page is shown again: only a real move counts
+    at.current = now;
+    const bad = CHAPTERS[step].fields.find((f) => f in errors);
+    ((!done && bad && document.getElementById(`${id}-${bad}`)) || heading.current)?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ block: "start" });
+  }, [step, done, errors, id]);
 
   const patch = (p: Values) => {
     setValues((s) => ({ ...s, ...p }));
@@ -82,7 +91,11 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
   const trading = !["opening", "not_built"].includes(v("operating"));
 
   // questions that no longer apply are left out of what is sent, whatever was typed before
-  const answers = (): Values => (trading ? values : { ...values, occupancy: undefined, averageRate: undefined, dailySales: undefined });
+  const answers = (): Values => ({
+    ...values,
+    ...(trading ? {} : { occupancy: undefined, averageRate: undefined, dailySales: undefined }),
+    ...(v("wantsView") === "on" ? { amount: undefined } : {}),
+  });
   const data = () => ({ ...answers(), photos: photos.filter((p) => p.url).map(({ url, width, height }) => ({ url, width, height })) });
   const check = (fields: (keyof Owner)[]) => {
     const r = OwnerInput.pick(Object.fromEntries(fields.map((f) => [f, true])) as Record<keyof Owner, true>).safeParse(data());
@@ -116,13 +129,13 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
       const e = res.errors ?? {};
       setErrors(e);
       shake(form.current);
-      const at = chapterOf(e);
-      if (at >= 0) setStep(at);
+      const where = chapterOf(e);
+      if (where >= 0) setStep(where);
     });
   };
-  const restart = () => { setValues(EMPTY); setPhotos([]); setErrors({}); setReached(0); setStep(0); };
+  const restart = () => { setValues(EMPTY); setPhotos([]); setErrors({}); setReached(0); setStep(0); setDone(false); };
 
-  const amount = parseAmount(v("amount"));
+  const amount = parseAmount((answers().amount as string | undefined) ?? "");
   const facts: Record<string, unknown> = { ...answers(), keys: Number(v("keys")) || undefined, yearBuilt: Number(v("yearBuilt")) || undefined, amount };
   const contact = ([["You", v("name")], ["Phone", v("phone")], ["Email", v("email")]] as [string, string][]).filter(([, x]) => x);
   const file = <OwnerDossier facts={facts} contact={contact} cover={photos.find((p) => p.url)?.url} />;
@@ -141,7 +154,10 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
             <li className="border-t border-[var(--pv-rule)] pt-4">If it suits both sides, the terms are agreed in writing first.</li>
             <li className="border-t border-[var(--pv-rule)] pt-4">Nothing about your property is published from this form.</li>
           </ol>
-          <Link href="/" className="btn btn-secondary mt-8">Back to the home page</Link>
+          <div data-no-overlap className="mt-8 flex flex-wrap gap-3">
+            <Link href="/" className="btn btn-secondary">Back to the home page</Link>
+            <Button type="button" variant="ghost" onClick={restart}>Tell us about another property</Button>
+          </div>
         </div>
         <div className="min-w-0 flex-[4_1_min(100%,20rem)]">{file}</div>
       </div>
@@ -175,7 +191,8 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
         {options.map(([x, l], i) => (
           <label key={x} className={chip}>
             {/* an optional answer can be taken back: choosing it again clears it */}
-            <input type="radio" id={i === 0 ? `${id}-${k}` : undefined} name={k} value={x} checked={v(k) === x} onChange={() => set(k, x)} onClick={() => { if (o.optional && v(k) === x) set(k, undefined); }} className="sr-only" />
+            <input type="radio" id={i === 0 ? `${id}-${k}` : undefined} name={k} value={x} checked={v(k) === x} onChange={() => set(k, x)} onClick={() => { if (o.optional && v(k) === x) set(k, undefined); }}
+              onKeyDown={(e) => { if (e.key === " " && o.optional && v(k) === x) { e.preventDefault(); set(k, undefined); } }} className="sr-only" />
             {l}
           </label>
         ))}
@@ -231,7 +248,7 @@ function Chapters({ draft, loaded }: { draft: Draft | null; loaded: boolean }) {
 
           {step === 0 && (
             <div key="aim" className={grid}>
-              <Describe onRead={(p) => patch(p)} />
+              <Describe onRead={(p) => patch(p.amount ? { ...p, wantsView: undefined } : p)} />
               <fieldset aria-describedby={errors.offer ? `${id}-offer-e` : undefined} className="col-span-full grid min-w-0 gap-2">
                 <legend className="mb-2 font-ui text-ui font-medium">You would like to</legend>
                 <div data-no-overlap className="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
