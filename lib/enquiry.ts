@@ -18,7 +18,7 @@ export const EnquiryInput = z.object({
   phone: opt(z.string().trim().max(40)),
   company: opt(z.string().trim().max(160)),
   kind: z.enum(["enquiry", "viewing", "documents", "general"]).default("general"),
-  mode: opt(z.enum(["buy", "lease"])),
+  mode: opt(z.enum(["buy", "lease", "share"])),
   ref: opt(z.string().max(20)),
   dates: opt(z.string().trim().max(200)),
   message: opt(z.string().trim().max(4000)),

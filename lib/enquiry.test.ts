@@ -21,6 +21,10 @@ test("a general message needs words; a property request does not", () => {
   assert.equal(viewing.phone, undefined);
 });
 
+test("an Own a part request is accepted", () => {
+  assert.equal(EnquiryInput.parse({ ...base, kind: "enquiry", ref: "CC-0008", mode: "share" }).mode, "share");
+});
+
 test("consent, a real email and known kinds are required", () => {
   const r = EnquiryInput.safeParse({ ...base, email: "nope", consent: undefined, kind: "call-me", message: "Hi" });
   assert.deepEqual(new Set(r.error!.issues.map((i) => i.path[0])), new Set(["email", "consent", "kind"]));
