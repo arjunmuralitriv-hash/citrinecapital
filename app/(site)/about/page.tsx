@@ -11,11 +11,11 @@ import { searchEntries } from "@/lib/listings";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "Citrine Capitals is a hospitality investment consultancy led by Prasad Manyali, who has 33 years in hospitality. It advises on owning and leasing hotels and resorts, in confidence.",
+  description: "Citrine Capitals is a hospitality investment consultancy run by an experienced team of hospitality professionals. It advises on owning and leasing hotels and resorts, in confidence.",
 };
 
 // Positioning (client meeting, 11 December 2026): an expert hospitality investment consultancy, not a commission broker,
-// not a listing portal. The 33 years are Prasad Manyali's own (user, 2026-12-22): always credit them to him, never to the company.
+// not a listing portal. The team leads, never one person (user, 2026-12-24). The 33 years are Prasad Manjali's own: said once, as his, never as the company's.
 // No other figures, deals or people until the client supplies them.
 // The engagement steps are a first draft for the client to confirm.
 const STEPS = [
@@ -52,11 +52,11 @@ export default async function About() {
           ))}
         </dl>
       </Section>
-      {/* his name, the 33 years and the group are the user's own words (22 December 2026); a title, photograph and background are still to come */}
-      <section aria-labelledby="lead" className="pv-dark">
+      {/* the team first (user, 24 December 2026); names, photographs and backgrounds of the others are still to come from the client */}
+      <section aria-labelledby="team" className="pv-dark">
         <div className="wrap section flex flex-wrap items-end gap-x-16 gap-y-8">
-          <h2 id="lead" className="pv-display min-w-0 flex-[6_1_18rem] text-[clamp(2.75rem,7vw,6rem)] leading-[1] text-[var(--pv-gold-hi)]">Prasad Manyali</h2>
-          <p className="min-w-0 flex-[5_1_18rem] font-body text-[1.1875rem] leading-relaxed text-[var(--pv-ivory)]">Citrine Capitals is led by Prasad Manyali, who has 33 years in hospitality. He is joined by a group of hospitality professionals who have come together for this work.</p>
+          <h2 id="team" className="pv-display min-w-0 flex-[6_1_18rem] text-[clamp(2.75rem,7vw,6rem)] leading-[1] text-[var(--pv-gold-hi)]">An experienced team</h2>
+          <p className="min-w-0 flex-[5_1_18rem] font-body text-[1.1875rem] leading-relaxed text-[var(--pv-ivory)]">Citrine Capitals brings together a group of hospitality professionals who know hotels from the inside. Among them is Prasad Manjali, with 33 years in hospitality. You work with the team, not with a salesperson.</p>
         </div>
       </section>
       <Section className="bg-[var(--pv-parchment)]">
